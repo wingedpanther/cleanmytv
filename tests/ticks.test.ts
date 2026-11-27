@@ -17,6 +17,8 @@ describe('the defaults Clean up and the guided run switch off', () => {
     for (const pkg of ['com.google.android.apps.tv.dreamx', 'com.google.android.backdrop', 'com.google.android.tv.remote.service', 'com.google.android.apps.mediashell', 'com.google.android.katniss']) {
       expect(defaultTick(entry(pkg, 'enabled')), pkg).toBe(false)
     }
+    // Fire TV lists switch off Alexa Home Theater with the Alexa extras (#152).
+    expect(defaultTick(entry('com.amazon.audiohome', 'enabled'))).toBe(false)
     const section = choiceFor({ pkg: 'com.vendor.assistant', note: '', suggested: true, section: 'Personal choice: voice assistant' })
     expect(defaultTick({ ...entry('com.vendor.assistant', 'enabled'), choice: section })).toBe(false)
   })

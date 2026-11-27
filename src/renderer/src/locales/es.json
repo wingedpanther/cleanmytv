@@ -1511,5 +1511,9 @@
   "Off, the big headline shows only something to continue watching, not the focused app.": "Si está apagado, el título grande solo muestra algo para seguir viendo, no la app enfocada.",
   "Backdrop": "Fondo",
   "My wallpaper": "Mi fondo",
-  "Glass slate": "Pizarra de Glass"
+  "Glass slate": "Pizarra de Glass",
+  "Alexa Home Theater: Echo speakers playing the TV's sound": "Alexa Home Theater: altavoces Echo que reproducen el sonido del TV",
+  "Alexa Home Theater, which plays a Fire TV's sound on Echo speakers.": "Alexa Home Theater, que reproduce el sonido de un Fire TV en altavoces Echo.",
+  "On Fire TV sticks, Alexa Home Theater stopped working with this off.": "En Fire TV Stick, Alexa Home Theater dejó de funcionar con esto desactivado.",
+  "Alexa's media player on Fire TV. Also off on the sticks where Alexa Home Theater stopped.": "El reproductor multimedia de Alexa en Fire TV. También estaba desactivado en los Stick donde Alexa Home Theater dejó de funcionar."
 }

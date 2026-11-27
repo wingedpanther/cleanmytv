@@ -1511,5 +1511,9 @@
   "Off, the big headline shows only something to continue watching, not the focused app.": "Aus zeigt die große Überschrift nur, was du weiterschauen kannst, nicht die fokussierte App.",
   "Backdrop": "Hintergrund",
   "My wallpaper": "Mein Hintergrundbild",
-  "Glass slate": "Glass-Schiefer"
+  "Glass slate": "Glass-Schiefer",
+  "Alexa Home Theater: Echo speakers playing the TV's sound": "Alexa Heimkino: Echo-Lautsprecher spielen den Ton des TVs",
+  "Alexa Home Theater, which plays a Fire TV's sound on Echo speakers.": "Alexa Heimkino, das den Ton eines Fire TV auf Echo-Lautsprechern abspielt.",
+  "On Fire TV sticks, Alexa Home Theater stopped working with this off.": "Auf Fire TV Sticks funktionierte Alexa Heimkino ohne dieses Paket nicht mehr.",
+  "Alexa's media player on Fire TV. Also off on the sticks where Alexa Home Theater stopped.": "Alexas Mediaplayer auf Fire TV. War auch auf den Sticks aus, auf denen Alexa Heimkino nicht mehr ging."
 }

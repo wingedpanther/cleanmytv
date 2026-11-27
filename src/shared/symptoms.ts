@@ -55,7 +55,14 @@ export const SYMPTOMS: Symptom[] = [
         warn: () => t('On China-market Xiaomi TVs, Settings froze and the Sound page crashed with this off.'), brands: ['xiaomi']
       },
       { pkg: LAUNCHERX, step: 2, issue: 99, why: () => `${t("A Xiaomi TV refused Apple TV's Dolby sound while Google TV's launcher was off.")} ${keepsLauncher()}` },
-      { pkg: 'com.tcl.t_solo', step: 3, why: () => t("TCL's T-Solo, which plays the TV's sound on Bluetooth headphones.") }
+      { pkg: 'com.tcl.t_solo', step: 3, why: () => t("TCL's T-Solo, which plays the TV's sound on Bluetooth headphones.") },
+      {
+        pkg: 'com.amazon.audiohome', step: 1, issue: 152, why: () => t("Alexa Home Theater, which plays a Fire TV's sound on Echo speakers."),
+        warn: () => t('On Fire TV sticks, Alexa Home Theater stopped working with this off.'), brands: ['amazon']
+      },
+      ...many(['com.amazon.alexamediaplayer.runtime.ftv', 'com.amazon.alexa.externalmediaplayer.fireos'], {
+        step: 2, issue: 152, why: () => t("Alexa's media player on Fire TV. Also off on the sticks where Alexa Home Theater stopped.")
+      })
     ]
   },
   {

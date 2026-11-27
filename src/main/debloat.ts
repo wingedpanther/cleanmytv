@@ -531,6 +531,8 @@ const FEATURES: Record<string, () => string> = {
   // carries TCL's viewing analytics, so it's still there to tick for anyone who doesn't use the app.
   'com.tcl.ttvs': () => t("TCL's phone app (TCL Home), which also sends TCL viewing data"),
   'com.tcl.magiconnectfree': () => t("TCL's phone app (T-Cast) and phone mirroring"),
+  // Fire TV lists call it Alexa extras, but it's how Echo speakers play the TV's sound (#152).
+  'com.amazon.audiohome': () => t('Alexa Home Theater: Echo speakers playing the TV\'s sound'),
   // Streaming apps: people pick their TV's list for the bloat, not to lose what they watch. Many lists
   // switch these off, so they were ticked and had to be turned back on by hand.
   'com.netflix.ninja': () => 'Netflix',
