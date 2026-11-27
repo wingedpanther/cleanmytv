@@ -128,6 +128,24 @@ describe('on a TV', () => {
     expect(D.savedListPath('acme-shared', probe)).toBe(shared)
   })
 
+  it('finds the restore point after the app moves, so Restore stays (#152)', () => {
+    const probe = T.getStatus().probe!
+    // The same list in the folder of an older install, and in the new one.
+    const before = join(home, 'old-install', 'examples', 'acme-tv', 'debloat.txt')
+    const after = join(home, 'new-install', 'examples', 'acme-tv', 'debloat.txt')
+    for (const f of [before, after]) { mkdirSync(join(f, '..'), { recursive: true }); writeFileSync(f, 'com.sony.dtv.promos\n') }
+    const rec = { version: 1, created: '2026-01-01T00:00:00+0000', host: '127.0.0.1', home: null, settings: {}, packages: { 'com.sony.dtv.promos': 'enabled' as const }, device: probe.device }
+    D.writeRecord(D.recordPath(before, '127.0.0.1'), { ...rec, list: realpathSync.native(before) })
+    const found = D.findRecord(after, '127.0.0.1', probe.device)
+    expect(found.record?.packages['com.sony.dtv.promos']).toBe('enabled')
+    expect(found.record?.list).toBe(realpathSync.native(after))
+    expect(D.findRecord(after, '127.0.0.1', probe.device).path).toBe(D.recordPath(after, '127.0.0.1'))
+    // Another list with the same file name is not this one.
+    const other = join(home, 'new-install', 'examples', 'other-tv', 'debloat.txt')
+    mkdirSync(join(other, '..'), { recursive: true }); writeFileSync(other, 'com.sony.dtv.promos\n')
+    expect(D.findRecord(other, '127.0.0.1', probe.device).record).toBeNull()
+  })
+
   it("won't use or move the restore point of another TV of the same model", () => {
     const probe = T.getStatus().probe!
     const list = join(home, '.cleanyourtv', 'lists', 'other.txt')

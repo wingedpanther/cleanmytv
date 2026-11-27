@@ -350,9 +350,19 @@ export function loadRecord(path: string): RecoveryRecord {
 }
 
 /**
- * The record for this TV and list. Records are named after the TV's address, as upstream names them;
- * when the TV got a new address, its record is found by device and list and moved to the new name, so
- * undo keeps the state from before the first cleanup. A record taken from another device is refused.
+ * A list by its folder and file name, wherever it sits: the bundled lists live inside the installed app, which
+ * moves (an AppImage mounts at a new folder each launch, a DMG carries its version, Windows lets the owner pick
+ * the folder), and a record matched by the whole path was lost and Restore greyed out (#152).
+ */
+function listKey(path: string): string {
+  return path.split(/[\\/]/).filter(Boolean).slice(-2).join('/')
+}
+
+/**
+ * The record for this TV and list. Records are named after the TV's address and the list's path, as upstream
+ * names them; when the TV got a new address or the app a new folder, its record is found by device and list
+ * and moved to the new name, so undo keeps the state from before the first cleanup. A record taken from
+ * another device is refused.
  */
 export function findRecord(listPath: string, host: string, device: string | undefined): { path: string; record: RecoveryRecord | null } {
   const path = recordPath(listPath, host)
@@ -376,11 +386,13 @@ export function findRecord(listPath: string, host: string, device: string | unde
       const old = join(cytvDir(), name)
       let record: RecoveryRecord
       try { record = loadRecord(old) } catch { continue }
-      if (record.list !== list || record.device !== device || otherTv(record)) continue
-      log(TASK, 'info', `this TV moved from ${record.host} to ${host}; keeping its restore record from ${record.created}`)
-      writeRecord(path, { ...record, host })
+      if (listKey(record.list) !== listKey(list) || record.device !== device || otherTv(record)) continue
+      log(TASK, 'info', record.host === host
+        ? `the list moved from ${record.list} to ${list}; keeping this TV's restore record from ${record.created}`
+        : `this TV moved from ${record.host} to ${host}; keeping its restore record from ${record.created}`)
+      writeRecord(path, { ...record, host, list })
       renameSync(old, old + '.moved')
-      return { path, record: { ...record, host } }
+      return { path, record: { ...record, host, list } }
     }
   }
   return { path, record: null }
