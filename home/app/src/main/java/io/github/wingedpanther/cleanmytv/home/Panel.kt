@@ -89,7 +89,7 @@ fun SettingsPanel(accent: Color, bau: Boolean = false, onFind: () -> Unit = {}, 
                 }
                 // Read again after every change, so each row shows what the TV has now.
                 val choices = remember(tick) {
-                    listOf(TvSettings.volume(ctx), TvSettings.brightness(ctx), TvSettings.screensaver(ctx), TvSettings.saverApp(ctx), TvSettings.sleep(ctx),
+                    listOfNotNull(TvSettings.volume(ctx).takeIf { TvSettings.hasVolume(ctx) }, TvSettings.brightness(ctx).takeIf { TvSettings.hasBrightness() }, TvSettings.screensaver(ctx), TvSettings.saverApp(ctx), TvSettings.sleep(ctx),
                         TvSettings.dns(ctx), TvSettings.animations(ctx), TvSettings.clock(ctx))
                 }
                 val network = remember(tick) { TvSettings.network(ctx) }
@@ -215,8 +215,8 @@ private fun BauButton(label: String, modifier: Modifier, onClick: () -> Unit) {
         shape = ClickableSurfaceDefaults.shape(androidx.compose.ui.graphics.RectangleShape), scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
         colors = ClickableSurfaceDefaults.colors(containerColor = Color.Transparent, focusedContainerColor = BAU_INK)
     ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(label.lowercase(), color = if (focused) BAU_CREAM else BAU_INK, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+        Box(Modifier.fillMaxSize().padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+            FitLine(label.lowercase(), if (focused) BAU_CREAM else BAU_INK, 16.sp, FontWeight.ExtraBold)
         }
     }
 }

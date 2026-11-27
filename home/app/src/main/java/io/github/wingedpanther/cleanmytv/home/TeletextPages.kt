@@ -245,7 +245,7 @@ internal fun TextSettings(onEditor: () -> Unit, onClose: () -> Unit) {
         val left = sleepAt?.let { ((it - System.currentTimeMillis() + 59_999) / 60_000L).toInt() }?.takeIf { it > 0 }
         val steps = listOf<Int?>(null) + SleepTimer.CHOICES
         val cur = if (left == null) 0 else steps.indexOfFirst { it != null && it >= left }.let { if (it < 0) steps.size - 1 else it }
-        listOf(
+        listOfNotNull(
             SetLine(tr("Network"), TvSettings.network(ctx)) { open(Intent(Settings.ACTION_WIFI_SETTINGS)) },
             SetLine(tr("Remotes & Bluetooth"), tr("open")) { quickActions()["bluetooth"]?.let { a -> resolve(ctx, a)?.let { open(it) } } },
             SetLine(tr("Ad-blocking DNS"), "", on = dns.current == 1) { dns.set?.let { it(1 - dns.current); tick++ } ?: open(Intent(Settings.ACTION_WIRELESS_SETTINGS)) },
@@ -259,8 +259,10 @@ internal fun TextSettings(onEditor: () -> Unit, onClose: () -> Unit) {
             },
             SetLine(tr("Sleep timer"), left?.let { tr("In {time}", "time" to Limits.words(it)) } ?: tr("Off"),
                 step = { d -> val i = (cur + d).coerceIn(0, steps.size - 1); if (i != cur) SleepTimer.set(ctx, steps[i]) }) { SleepTimer.set(ctx, steps[(cur + 1) % steps.size]) },
-            SetLine(volume.label, volume.options.getOrElse(volume.current) { "" }, bar = volume, step = stepper(volume)) { open(volume.fallback) },
-            SetLine(brightness.label, brightness.options.getOrElse(brightness.current) { "" }, bar = brightness, step = stepper(brightness)) { open(brightness.fallback) },
+            if (!TvSettings.hasVolume(ctx)) null
+            else SetLine(volume.label, volume.options.getOrElse(volume.current) { "" }, bar = volume, step = stepper(volume)) { open(volume.fallback) },
+            if (!TvSettings.hasBrightness()) null
+            else SetLine(brightness.label, brightness.options.getOrElse(brightness.current) { "" }, bar = brightness, step = stepper(brightness)) { open(brightness.fallback) },
             SetLine(tr("Customize Home"), "") { onClose(); onEditor() },
         )
     }

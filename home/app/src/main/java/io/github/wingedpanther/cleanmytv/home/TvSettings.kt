@@ -100,6 +100,21 @@ object TvSettings {
             if (!ok) null else { i -> guarded("clock") { Settings.System.putString(ctx.contentResolver, Settings.System.TIME_12_24, if (i == 1) "24" else "12") } })
     }
 
+    /**
+     * A stick or box rather than a TV: Android's HDMI type is set and has no 0, the desktop app's checkup rule. It sends
+     * its picture to a TV, so it has no brightness of its own, and the TV keeps the volume. Unknown counts as a TV.
+     */
+    val playback: Boolean by lazy {
+        val type = runCatching { ProcessBuilder("getprop", "ro.hdmi.device_type").start().inputStream.bufferedReader().use { it.readText() }.trim() }.getOrDefault("")
+        type.isNotEmpty() && "0" !in type.split(',').map(String::trim)
+    }
+
+    /** Whether Volume does anything here: on a stick the sound goes to the TV at full, and the TV's remote sets it. */
+    fun hasVolume(ctx: Context): Boolean = !playback && ctx.getSystemService(AudioManager::class.java)?.isVolumeFixed == false
+
+    /** Whether Brightness does anything here: a stick or box has no screen of its own. */
+    fun hasBrightness(): Boolean = !playback
+
     fun volume(ctx: Context): Choice {
         val am = ctx.getSystemService(AudioManager::class.java)
         val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)

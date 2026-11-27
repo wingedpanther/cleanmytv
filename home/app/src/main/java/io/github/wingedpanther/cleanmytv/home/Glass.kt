@@ -75,10 +75,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -88,6 +91,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.zIndex
 import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.LocalTextStyle
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import java.text.DateFormat
@@ -247,8 +251,9 @@ private fun GlassHome(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (Qu
             }
             // All apps stays in place during a move, so the tray keeps its width.
             Box(Modifier.graphicsLayer { alpha = if (movingApp != null) 0.5f else 1f }) {
-                // The ends of the tray stop the arrows; the usual search jumped from here up to the top bar.
-                GlassTile(12.dp, Modifier.width(104.dp).height(59.dp).focusProperties { right = FocusRequester.Cancel; down = FocusRequester.Cancel; up = if (hasShelf) shelf else top }, onClick = onAllApps) { f ->
+                // The ends of the tray stop the arrows; the usual search jumped from here up to the top bar. With no
+                // apps in the dock, Down from the cards and the top bar comes here: it went nowhere and All apps was out of reach.
+                GlassTile(12.dp, Modifier.width(104.dp).height(59.dp).then(if (shownApp == null) Modifier.focusRequester(dockBack) else Modifier).focusProperties { right = FocusRequester.Cancel; down = FocusRequester.Cancel; up = if (hasShelf) shelf else top }, onClick = onAllApps) { f ->
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(tr("All apps"), color = if (f) GLASS_INK else Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.01).em)
                     }
@@ -705,8 +710,8 @@ internal fun GlassControl(onFind: () -> Unit, onEditor: (() -> Unit)?, onClose: 
                         if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
-                GlassBar(volume) { tick++ }
-                GlassBar(brightness) { tick++ }
+                if (TvSettings.hasVolume(ctx)) GlassBar(volume) { tick++ }
+                if (TvSettings.hasBrightness()) GlassBar(brightness) { tick++ }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     GlassHalf(tr("Picture & sound"), remember { displayLine(ctx) } ?: tr("Open"), Modifier.weight(1f)) { quickActions()["display"]?.let { a -> resolve(ctx, a)?.let { open(it) } } }
                     GlassHalf(tr("Network"), remember(tick) { TvSettings.network(ctx).substringBefore(" · ") }, Modifier.weight(1f)) { open(Intent(Settings.ACTION_WIFI_SETTINGS)) }
@@ -714,7 +719,7 @@ internal fun GlassControl(onFind: () -> Unit, onEditor: (() -> Unit)?, onClose: 
                 Spacer(Modifier.weight(1f))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     onEditor?.let { go -> GlassCapsule(tr("Customize"), Modifier.weight(1f)) { onClose(); go() } }
-                    GlassCapsule(tr("All settings"), Modifier.weight(1f)) { open(Intent(Settings.ACTION_SETTINGS)) }
+                    GlassCapsule(tr("Settings"), Modifier.weight(1f)) { open(Intent(Settings.ACTION_SETTINGS)) }
                     if (KeyService.running != null) GlassCapsule(tr("Sleep now"), Modifier.weight(1f)) { onClose(); KeyService.sleep(ctx) }
                 }
             }
@@ -815,11 +820,28 @@ private fun GlassBar(c: TvSettings.Choice, changed: () -> Unit) {
 @Composable
 private fun GlassCapsule(label: String, modifier: Modifier, onClick: () -> Unit) {
     GlassTile(22.dp, modifier.height(44.dp), focusScale = 1.04f, lift = 0.dp, onClick = onClick) { f ->
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(label, color = if (f) GLASS_INK else Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Box(Modifier.fillMaxSize().padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+            FitLine(label, if (f) GLASS_INK else Color.White, 13.sp, FontWeight.SemiBold)
         }
     }
 }
+
+/**
+ * [text] on one line, its font stepped down as far as [min] until it fits the width: a German "Alle Einstellungen"
+ * wrapped and slid out of a Control centre button. Past [min] it ends in an ellipsis.
+ */
+@Composable
+internal fun FitLine(text: String, color: Color, size: TextUnit, weight: FontWeight, min: TextUnit = 9.sp) =
+    BoxWithConstraints(contentAlignment = Alignment.Center) {
+        val measurer = rememberTextMeasurer()
+        val base = LocalTextStyle.current
+        fun style(sp: Float) = base.merge(TextStyle(fontSize = sp.sp, fontWeight = weight))
+        val fit = remember(text, size, base, constraints.maxWidth) {
+            generateSequence(size.value) { it - 0.5f }.takeWhile { it >= min.value }
+                .firstOrNull { sp -> measurer.measure(text, style(sp), maxLines = 1, softWrap = false).size.width <= constraints.maxWidth } ?: min.value
+        }
+        Text(text, color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, style = style(fit))
+    }
 
 /** [GlassMenu] in its own dialog, for hold OK on a card. Only an OK press that starts inside it counts. */
 @Composable
