@@ -132,12 +132,19 @@ export async function status(): Promise<HomeStatus> {
   }
 }
 
+/** The Android version each SDK level below CleanMyTV Home's ships as. */
+const ANDROID: Record<number, string> = { 25: '7.1', 24: '7.0', 23: '6.0', 22: '5.1', 21: '5.0', 20: '4.4W', 19: '4.4', 18: '4.3', 17: '4.2', 16: '4.1' }
+
 /** Why CleanMyTV Home can't go on the connected TV, or null when it can. */
 export function unsupported(): string | null {
   const probe = T.getStatus().probe
   // An unknown SDK (0) is let through: pm install gives its own answer.
   if (!probe?.sdk || probe.sdk >= MIN_SDK) return null
-  return t('CleanMyTV Home needs Android 8 or newer, and this TV runs Android {release} (SDK {sdk}). Clean up still works on it.', { release: probe.release || '?', sdk: probe.sdk })
+  const real = ANDROID[probe.sdk]
+  // Some boxes, like an Amlogic TX3 Mini, call themselves Android 8.1 on an SDK 25 system. The SDK is what counts.
+  if (real && probe.release && parseInt(probe.release) !== parseInt(real))
+    return t('CleanMyTV Home needs Android 8 or newer. This TV calls itself Android {release}, but its system is Android {real} (SDK {sdk}). Clean up still works on it.', { release: probe.release, real, sdk: probe.sdk })
+  return t('CleanMyTV Home needs Android 8 or newer, and this TV runs Android {release} (SDK {sdk}). Clean up still works on it.', { release: probe.release || real || '?', sdk: probe.sdk })
 }
 
 // "Requested internal only, but not enough space" on older Android, INSTALL_FAILED_INSUFFICIENT_STORAGE on newer (#48).

@@ -232,6 +232,7 @@
   "CleanMyTV Home is not installed yet.": "CleanMyTV Home ist noch nicht installiert.",
   "CleanMyTV Home is the TV's new home screen: no ads, your apps, your layout. Install it once, then change anything here; the TV shows it straight away and keeps it after a reboot. The stock launcher is one click away on the Overview tab.": "CleanMyTV Home ist der neue Startbildschirm des TV: keine Werbung, deine Apps, dein Layout. Einmal installieren, dann hier alles anpassen; der TV zeigt es sofort an und behält es nach einem Neustart bei. Der Standard-Launcher ist im Tab „Übersicht“ nur einen Klick entfernt.",
   "CleanMyTV Home needs Android 8 or newer, and this TV runs Android {release} (SDK {sdk}). Clean up still works on it.": "CleanMyTV Home benötigt Android 8 oder neuer, und auf diesem TV läuft Android {release} (SDK {sdk}). Bereinigen funktioniert darauf trotzdem.",
+  "CleanMyTV Home needs Android 8 or newer. This TV calls itself Android {release}, but its system is Android {real} (SDK {sdk}). Clean up still works on it.": "CleanMyTV Home benötigt Android 8 oder neuer. Dieser TV nennt sich Android {release}, sein System ist aber Android {real} (SDK {sdk}). Bereinigen funktioniert darauf trotzdem.",
   "CleanMyTV Home opens on the Home button.": "CleanMyTV Home öffnet sich bei der Home-Taste.",
   "CleanMyTV Home stays installed. Remove it from the TV's Settings → Apps if you want it gone.": "CleanMyTV Home bleibt installiert. Entferne es unter TV-Einstellungen → Apps, wenn du es nicht mehr möchtest.",
   "CleanMyTV theme": "CleanMyTV-Theme",

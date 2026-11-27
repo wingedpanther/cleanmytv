@@ -630,6 +630,12 @@ describe('CleanMyTV Home', () => {
     expect(r.ok).toBe(false)
     expect(r.summary).toMatch(/needs Android 8 or newer, and this TV runs Android 7\.0 \(SDK 24\)/)
     expect((await H.status()).unsupported).toMatch(/Android 8/)
+    // An Amlogic TX3 Mini calls itself 8.1.0 on an SDK 25 system.
+    tv.sdk = '25'
+    tv.release = '8.1.0'
+    expect((await T.connect(host)).state).toBe('connected')
+    expect((await H.status()).unsupported).toMatch(/calls itself Android 8\.1\.0, but its system is Android 7\.1 \(SDK 25\)/)
+    tv.release = undefined
     tv.sdk = '26'
     expect((await T.connect(host)).state).toBe('connected')
     expect((await H.status()).unsupported).toBeUndefined()
