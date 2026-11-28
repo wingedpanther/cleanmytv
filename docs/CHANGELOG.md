@@ -4,6 +4,23 @@ What changed in each CleanMyTV release, newest first. The latest one is at the t
 [README](../README.md), and every release with its downloads is on the
 [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 
+## 0.14.0
+
+Three new home screen layouts, themes people share, and screen time. The new layouts and themes are
+fresh, so expect a few small glitches, and please [report them](https://github.com/wingedpanther/cleanmytv/issues).
+
+- **Glass, Teletext and Bauhaus:** three new layouts for CleanMyTV Home. Pictures are under
+  [CleanMyTV Home](../README.md#cleanmytv-home).
+- **Community themes:** themes shared by other people come with the app. The first is Glass.
+- **Frosted glass (#151):** the dock and the clock can sit on frosted glass made from your wallpaper.
+- **Clock font**, menus in the theme's colours (#150), and a way to hide the All apps heading.
+- **Screen time:** how long each app is on each day, with daily limits, a goal and a PIN, on the TV and
+  in a new Screen time tab here.
+- **Search this TV**, weather for the week (#143), a slideshow screensaver, notes on the TV and guest mode.
+- **Something broke**, Share my list and a Health card in the desktop app, and Spanish (#138).
+- CleanMyTV Home runs on Android 8, and fixes for YouTube TV (#140), remote buttons (#148) and the
+  fireplace (#144).
+
 ## 0.13.4
 
 - **Hold a button for a second job:** each remote button can do one thing when pressed and another

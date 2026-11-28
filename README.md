@@ -15,22 +15,19 @@ Questions, help and home-screen setups: join the **[CleanMyTV Discord](https://d
 Bugs and feature requests go to [GitHub issues](https://github.com/wingedpanther/cleanmytv/issues).
 If CleanMyTV made your TV nicer to use, you can [buy me a coffee](https://buymeacoffee.com/wingedpanther).
 
-### New in 0.14.0
+### New in 0.14.1
 
-Three new home screen layouts, themes people share, and screen time. The new layouts and themes are
-fresh, so expect a few small glitches, and please [report them](https://github.com/wingedpanther/cleanmytv/issues).
+Fixes from your reports after 0.14.0. CleanMyTV Home is now 1.13.52.
 
-- **Glass, Teletext and Bauhaus:** three new layouts for CleanMyTV Home. Pictures are under
-  [CleanMyTV Home](#cleanmytv-home).
-- **Community themes:** themes shared by other people come with the app. The first is Glass.
-- **Frosted glass (#151):** the dock and the clock can sit on frosted glass made from your wallpaper.
-- **Clock font**, menus in the theme's colours (#150), and a way to hide the All apps heading.
-- **Screen time:** how long each app is on each day, with daily limits, a goal and a PIN, on the TV and
-  in a new Screen time tab here.
-- **Search this TV**, weather for the week (#143), a slideshow screensaver, notes on the TV and guest mode.
-- **Something broke**, Share my list and a Health card in the desktop app, and Spanish (#138).
-- CleanMyTV Home runs on Android 8, and fixes for YouTube TV (#140), remote buttons (#148) and the
-  fireplace (#144).
+- **Restore after an update (#152):** Restore no longer greys out after the app is updated or installed
+  in another folder. It finds the restore point it saved before.
+- **Alexa Home Theater (#152):** Clean up leaves it on unless you tick it, warns about it on Fire TV, and
+  Something broke > No sound turns it back on.
+- **Another TV (#155):** click the TV's name in the sidebar to switch to another TV or add one.
+- **Turning a package back on:** the Already off tab in Clean up says how.
+- **Control centre:** the buttons at the bottom fit in every language, sticks and boxes no longer show
+  volume and brightness they can't change, and All apps can be reached in Glass with an empty dock.
+- **Boxes that report a newer Android than they run:** the app names the real version when Home can't go on.
 
 Older releases: the [changelog](docs/CHANGELOG.md) or the [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 
