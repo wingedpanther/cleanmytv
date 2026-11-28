@@ -381,6 +381,8 @@ export interface HomeConfig {
   tilt: boolean
   /** Glass's dock and All apps show banners instead of name tiles (launcher 1.13.23). */
   glass_banners: boolean
+  /** Carousel and Fan: the app's banner or icon on each card; off, a plain colour. */
+  card_icons: boolean
   /** Glass over the owner's wallpaper, or over its own slate (launcher 1.13.23). */
   glass_backdrop: 'wallpaper' | 'slate'
   /** Glass shows the focused app's name big above the dock; off, only a continue-watching headline (launcher 1.13.36). */

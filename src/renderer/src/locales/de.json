@@ -1524,5 +1524,8 @@
   "Carousel": "Karussell",
   "Fan": "Fächer",
   "The dock's apps as cards in one row, like a phone's recent apps. The one you are on is large in the middle and says what it has to continue. Its own dark room: the wallpaper doesn't apply.": "Die Apps im Dock als Karten in einer Reihe, wie die zuletzt verwendeten Apps auf einem Handy. Die aktuelle ist groß in der Mitte und zeigt, was sie fortsetzen kann. Eigener dunkler Raum: Das Hintergrundbild gilt hier nicht.",
-  "The dock's apps as overlapping cards, the one you are on in front, with its name large on the left. Its own dark room: the wallpaper doesn't apply.": "Die Apps im Dock als überlappende Karten, die aktuelle vorn, ihr Name groß links. Eigener dunkler Raum: Das Hintergrundbild gilt hier nicht."
+  "The dock's apps as overlapping cards, the one you are on in front, with its name large on the left. Its own dark room: the wallpaper doesn't apply.": "Die Apps im Dock als überlappende Karten, die aktuelle vorn, ihr Name groß links. Eigener dunkler Raum: Das Hintergrundbild gilt hier nicht.",
+  "App icons on the cards": "App-Icons auf den Karten",
+  "Each card shows the app's banner, or its icon in the Icon style from Look & wallpaper. Off, each card is a plain colour.": "Jede Karte zeigt das Banner der App oder ihr Symbol im Symbolstil aus Aussehen & Hintergrund. Aus: jede Karte in einer einfachen Farbe.",
+  "Carousel and Fan keep the TV's usual sans. The font here is for the other layouts.": "Karussell und Fächer behalten die übliche Schrift des Fernsehers. Die Schrift hier gilt für die anderen Layouts."
 }

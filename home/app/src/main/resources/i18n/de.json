@@ -845,5 +845,7 @@
   "Glass behind the clock": "Glas hinter der Uhr",
   "Carousel": "Karussell",
   "Fan": "Fächer",
-  "Carousel and Fan draw their own dark room. The wallpaper here applies to the other layouts.": "Karussell und Fächer zeichnen ihren eigenen dunklen Raum. Das Hintergrundbild hier gilt für die anderen Layouts."
+  "Carousel and Fan draw their own dark room and keep the TV's usual sans. The wallpaper and font here apply to the other layouts.": "Karussell und Fächer zeichnen ihren eigenen dunklen Raum und behalten die übliche Schrift des Fernsehers. Hintergrundbild und Schrift hier gelten für die anderen Layouts.",
+  "App icons on the cards": "App-Icons auf den Karten",
+  "Off: each card in a plain colour": "Aus: jede Karte in einer einfachen Farbe"
 }

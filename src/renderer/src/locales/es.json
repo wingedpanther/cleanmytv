@@ -1524,5 +1524,8 @@
   "Carousel": "Carrusel",
   "Fan": "Abanico",
   "The dock's apps as cards in one row, like a phone's recent apps. The one you are on is large in the middle and says what it has to continue. Its own dark room: the wallpaper doesn't apply.": "Las apps del dock como tarjetas en una fila, como las apps recientes de un móvil. La actual está grande en el centro y dice qué puede continuar. Su propia sala oscura: el fondo de pantalla no se aplica.",
-  "The dock's apps as overlapping cards, the one you are on in front, with its name large on the left. Its own dark room: the wallpaper doesn't apply.": "Las apps del dock como tarjetas superpuestas, la actual delante, con su nombre grande a la izquierda. Su propia sala oscura: el fondo de pantalla no se aplica."
+  "The dock's apps as overlapping cards, the one you are on in front, with its name large on the left. Its own dark room: the wallpaper doesn't apply.": "Las apps del dock como tarjetas superpuestas, la actual delante, con su nombre grande a la izquierda. Su propia sala oscura: el fondo de pantalla no se aplica.",
+  "App icons on the cards": "Iconos de aplicaciones en las tarjetas",
+  "Each card shows the app's banner, or its icon in the Icon style from Look & wallpaper. Off, each card is a plain colour.": "Cada tarjeta muestra el banner de la app, o su icono en el estilo de iconos de Aspecto y fondo. Desactivado, cada tarjeta es de un color liso.",
+  "Carousel and Fan keep the TV's usual sans. The font here is for the other layouts.": "Carrusel y Abanico mantienen la fuente habitual del televisor. La fuente de aquí es para los demás diseños."
 }

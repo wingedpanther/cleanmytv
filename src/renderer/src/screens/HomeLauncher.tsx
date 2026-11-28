@@ -845,6 +845,11 @@ function LayoutTab({ apps, cfg, set, sdk }: { apps: TvApp[]; cfg: HomeConfig; se
             <Toggle label={t('Banners in the Glass dock')} hint={t('Off, the dock and All apps show app names on glass, which turn white when focused.')} checked={cfg.glass_banners} onChange={(v) => set({ glass_banners: v })} />
           </div>
         )}
+        {(cfg.layout === 'carousel' || cfg.layout === 'fan') && (
+          <div style={{ marginTop: 14 }}>
+            <Toggle label={t("App icons on the cards")} hint={t("Each card shows the app's banner, or its icon in the Icon style from Look & wallpaper. Off, each card is a plain colour.")} checked={cfg.card_icons} onChange={(v) => set({ card_icons: v })} />
+          </div>
+        )}
         {cfg.layout === 'shelf' && (
           <div style={{ marginTop: 14 }}>
             <Slider label={t('Space above the apps')} hint={t('Open wallpaper between the top bar and the first row.')} value={cfg.top_space} min={0} max={80} unit="%" onChange={(v) => set({ top_space: v }, 250)} />
@@ -1321,7 +1326,7 @@ function LookTab(props: { cfg: HomeConfig; set: SetFn; busy: boolean; wallpaper:
 
       <div className="card">
         <h2>{t('Font')}</h2>
-        <p className="muted">{cfg.layout === 'teletext' ? t('Teletext keeps its own monospace type. The font here is for the other layouts.') : cfg.layout === 'glass' ? t('Glass keeps the TV\'s usual sans. The font here is for the other layouts.') : t('For names, headings and menus on the TV. The clock keeps its own.')}</p>
+        <p className="muted">{cfg.layout === 'teletext' ? t('Teletext keeps its own monospace type. The font here is for the other layouts.') : cfg.layout === 'glass' ? t('Glass keeps the TV\'s usual sans. The font here is for the other layouts.') : cfg.layout === 'carousel' || cfg.layout === 'fan' ? t("Carousel and Fan keep the TV's usual sans. The font here is for the other layouts.") : t('For names, headings and menus on the TV. The clock keeps its own.')}</p>
         <div className="seg" style={{ marginBottom: 18 }}>
           {([['default', t('Usual')], ['condensed', t('Condensed')], ['serif', t('Serif')], ['casual', t('Casual')]] as const).map(([id, label]) => (
             <button key={id} className={cfg.font === id ? 'on' : ''} onClick={() => set({ font: id })} style={{ fontFamily: FONT_CSS[id] }}>{label}</button>

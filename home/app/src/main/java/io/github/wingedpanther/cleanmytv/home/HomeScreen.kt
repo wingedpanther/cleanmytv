@@ -1720,7 +1720,7 @@ private fun LockBadge(modifier: Modifier) {
  * An app with no usable logo gets its first letter, in the same style.
  */
 @Composable
-private fun IconTile(app: TvApp, ui: Ui, inverted: Boolean = false) {
+internal fun IconTile(app: TvApp, ui: Ui, inverted: Boolean = false) {
     val accent = ui.accent
     val ground = Color(ui.cfg.background)
     // A picture icon has no logo to recolour: Mono and Duotone use the letter instead.

@@ -88,6 +88,13 @@ fun LayoutCustomization(config: HomeConfig, ctx: Context) {
             )
         }
 
+        if (config.layout == "carousel" || config.layout == "fan") TvSwitch(
+            title = tr("App icons on the cards"),
+            subtitle = tr("Off: each card in a plain colour"),
+            checked = config.cardIcons,
+            onCheckedChange = { ConfigStore.update(ctx, JSONObject().put("card_icons", it)) }
+        )
+
         // Glass and Teletext place their own rows, so they leave out the space and these sections (W5).
         val simple = config.layout in setOf("glass", "teletext", "carousel", "fan")
         if (!simple) TvSlider(

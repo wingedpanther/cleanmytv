@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,6 +45,10 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
@@ -146,7 +152,7 @@ internal fun CardsLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: 
             val faceH = p.width * 9f / 16f
             Column(Modifier.offset(x = p.left, y = middle - faceH / 2 - if (fan) 0.dp else CARDS_HEAD).width(p.width).zIndex(p.z).graphicsLayer { alpha = p.alpha }) {
                 if (!fan) CardName(app, used[app.pkg], cardColour(app))
-                CardFace(app, section, home.watch.firstOrNull { it.pkg == app.pkg }.takeIf { !fan && abs(rel) < 0.5f }, ui, p.width, if (fan) (1f - abs(rel)).coerceIn(0f, 1f) else 1f,
+                CardFace(app, section, home.watch.firstOrNull { it.pkg == app.pkg }.takeIf { !fan && abs(rel) < 0.5f }, ui, p.width,
                     Modifier.focusRequester(cards[i]).then(ui.focusFor(section, app)).focusProperties {
                         left = cards.getOrNull(i - 1) ?: FocusRequester.Cancel
                         right = cards.getOrNull(i + 1) ?: FocusRequester.Cancel
@@ -173,13 +179,17 @@ private fun CardName(app: TvApp, lastUsed: Long?, colour: Color) {
     }
 }
 
-/** A card's face: the app's colour and name, and, on the focused card, what it has to continue. A white edge and a shadow mark the focus. */
+/**
+ * A card's face. With "App icons on the cards" on, it is the app's banner, or its icon in the owner's icon
+ * style; off, a plain colour. The name is never on the face: Carousel has it on the line above the card and
+ * Fan large on the left. The focused card says what it has to continue. A white edge and a shadow mark the focus.
+ */
 @Composable
-private fun CardFace(app: TvApp, section: String, item: WatchItem?, ui: Ui, width: Dp, named: Float, modifier: Modifier, onFocus: () -> Unit) {
+private fun CardFace(app: TvApp, section: String, item: WatchItem?, ui: Ui, width: Dp, modifier: Modifier, onFocus: () -> Unit) {
     val ctx = LocalContext.current
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(20.dp)
-    val colour = cardColour(app)
+    val colour = if (ui.cfg.cardIcons) CARDS_PLATE else cardColour(app)
     val open = { launch(ctx, app) }
     val menu = { ui.onAppMenu(section, app) }
     Surface(
@@ -191,16 +201,35 @@ private fun CardFace(app: TvApp, section: String, item: WatchItem?, ui: Ui, widt
         border = ClickableSurfaceDefaults.border(focusedBorder = Border(BorderStroke(2.dp, Color.White.copy(alpha = 0.9f)), shape = shape)),
         colors = ClickableSurfaceDefaults.colors(containerColor = colour, focusedContainerColor = colour, pressedContainerColor = colour),
     ) {
-        Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(lerp(colour, Color.White, 0.08f), lerp(colour, Color.Black, 0.45f)))).drawBehind {
-            // A large pale circle off the top right corner, so a plain face isn't flat.
-            drawCircle(Color.White.copy(alpha = 0.1f), radius = size.width * 0.3f, center = Offset(size.width * 0.82f, size.height * 0.12f))
-        }.padding(horizontal = width * 0.07f, vertical = width * 0.05f)) {
-            // In Fan the waiting cards are half covered, so only the front one carries its name.
-            Text(app.label, color = Color.White.copy(alpha = named), fontSize = (width.value * 0.085f).sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.01).em, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (item != null) Column(Modifier.align(Alignment.BottomStart).fillMaxWidth()) {
-                Text(continueLine(item), color = Color.White.copy(alpha = 0.78f), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Box(Modifier.fillMaxSize()) {
+            if (ui.cfg.cardIcons) CardArt(app, ui)
+            else Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(lerp(colour, Color.White, 0.08f), lerp(colour, Color.Black, 0.45f)))).drawBehind {
+                // A large pale circle off the top right corner, so a plain face isn't flat.
+                drawCircle(Color.White.copy(alpha = 0.1f), radius = size.width * 0.3f, center = Offset(size.width * 0.82f, size.height * 0.12f))
+            })
+            // Over a dark foot, so the words read on any banner.
+            if (item != null) Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(CARD_FOOT).padding(start = width * 0.07f, end = width * 0.07f, top = 34.dp, bottom = width * 0.05f)) {
+                Text(continueLine(item), color = Color.White.copy(alpha = 0.82f), fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(item.title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 5.dp))
                 item.progress?.let { CardsProgress(it, Modifier.padding(top = 9.dp).fillMaxWidth()) }
+            }
+        }
+    }
+}
+
+private val CARDS_PLATE = Color(0xFF1B1D22)
+private val CARD_FOOT = Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.78f))
+
+/** The app's own picture: its TV banner, its icon in the chosen icon style, or, with no banner, its icon on its own colour. */
+@Composable
+private fun CardArt(app: TvApp, ui: Ui) {
+    when {
+        ui.cfg.iconStyle != "banner" -> IconTile(app, ui)
+        app.banner -> Image(app.art, app.label, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        else -> {
+            val base = app.tint?.let { Color(it) } ?: cardColour(app)
+            Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(lerp(base, Color.White, 0.12f), lerp(base, Color.Black, 0.35f)))), contentAlignment = Alignment.Center) {
+                Image(app.art, app.label, Modifier.fillMaxHeight(0.44f).aspectRatio(1f))
             }
         }
     }
@@ -246,23 +275,28 @@ private fun CardsTopBar(ui: Ui, quick: List<QuickAction>, onQuick: (QuickAction)
             if (line.isNotEmpty()) Text(line, color = CARDS_SOFT, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 10.dp))
         }
         Row(Modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CardsCapsule(tr("All apps"), Modifier.focusRequester(top).focusProperties { this.down = down(); left = FocusRequester.Cancel }, onAllApps)
-            quick.take(4).forEach { a -> CardsCapsule(a.label, Modifier.focusProperties { this.down = down() }) { onQuick(a) } }
+            CardsCapsule(tr("All apps"), Modifier.focusRequester(top).focusProperties { this.down = down(); left = FocusRequester.Cancel }, onClick = onAllApps)
+            // Icons only, so the date and weather keep their room; the focused one opens out to say what it is.
+            quick.take(6).forEach { a -> CardsCapsule(a.label, Modifier.focusProperties { this.down = down() }, a.icon, a.art) { onQuick(a) } }
         }
     }
 }
 
 @Composable
-private fun CardsCapsule(label: String, modifier: Modifier, onClick: () -> Unit) {
+private fun CardsCapsule(label: String, modifier: Modifier, icon: ImageVector? = null, art: ImageBitmap? = null, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(14.dp)
+    val pictured = icon != null || art != null
+    val ink = if (focused) CARDS_INK else Color.White
     Surface(
         onClick = onClick, modifier = modifier.height(28.dp).pointer(onLongClick = null, onClick = onClick).onFocusChanged { focused = it.isFocused },
         shape = ClickableSurfaceDefaults.shape(shape), scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f, pressedScale = 1f),
         colors = ClickableSurfaceDefaults.colors(containerColor = CARDS_FAINT, focusedContainerColor = Color.White),
     ) {
-        Box(Modifier.fillMaxHeight().padding(horizontal = 13.dp), contentAlignment = Alignment.Center) {
-            Text(label, color = if (focused) CARDS_INK else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+        Row(Modifier.fillMaxHeight().padding(horizontal = if (pictured && !focused) 6.dp else 13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            if (art != null) Image(art, null, Modifier.size(16.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+            else if (icon != null) Image(icon, null, Modifier.size(16.dp), colorFilter = ColorFilter.tint(ink))
+            if (!pictured || focused) Text(label, color = ink, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
         }
     }
 }

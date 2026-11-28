@@ -85,6 +85,7 @@ data class HomeConfig(
     val pinFocus: Boolean = false, // the focused tile stays put and the row slides under it
     val focusUsual: Boolean = false, // Home opens on the app usually opened at this hour (Usual)
     val tilt: Boolean = false, // with lift: the tile leans toward the move, then settles
+    val cardIcons: Boolean = true, // Carousel and Fan: the app's banner or icon on each card; off, a plain colour
     val glassBanners: Boolean = false, // Glass's dock and All apps show banners instead of name tiles
     val glassBackdrop: String = "slate", // Glass over its own slate, or over the owner's wallpaper ("wallpaper")
     val glassHeadline: Boolean = true, // Glass shows the focused app's name big; a continue-watching headline shows either way
@@ -219,6 +220,7 @@ data class HomeConfig(
         .put("focus_usual", focusUsual)
         .put("tilt", tilt)
         .put("glass_banners", glassBanners)
+        .put("card_icons", cardIcons)
         .put("glass_backdrop", glassBackdrop)
         .put("glass_headline", glassHeadline)
         .put("glass_backdrop_v", 2) // see ConfigStore.load
@@ -417,6 +419,7 @@ data class HomeConfig(
                 focusUsual = bool("focus_usual", base.focusUsual),
                 tilt = bool("tilt", base.tilt),
                 glassBanners = bool("glass_banners", base.glassBanners),
+                cardIcons = bool("card_icons", base.cardIcons),
                 glassBackdrop = choice("glass_backdrop", base.glassBackdrop, setOf("wallpaper", "slate")),
                 glassHeadline = bool("glass_headline", base.glassHeadline),
                 iconStyle = choice("icon_style", base.iconStyle, setOf("banner", "colour", "mono", "duo")),

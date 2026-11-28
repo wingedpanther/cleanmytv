@@ -845,5 +845,7 @@
   "Glass behind the clock": "Стекло за часами",
   "Carousel": "Карусель",
   "Fan": "Веер",
-  "Carousel and Fan draw their own dark room. The wallpaper here applies to the other layouts.": "Карусель и Веер рисуют собственный тёмный фон. Обои здесь применяются к остальным раскладкам."
+  "Carousel and Fan draw their own dark room and keep the TV's usual sans. The wallpaper and font here apply to the other layouts.": "Карусель и Веер рисуют собственный тёмный фон и сохраняют обычный шрифт телевизора. Обои и шрифт здесь применяются к остальным раскладкам.",
+  "App icons on the cards": "Значки приложений на карточках",
+  "Off: each card in a plain colour": "Выкл.: каждая карточка одного цвета"
 }
