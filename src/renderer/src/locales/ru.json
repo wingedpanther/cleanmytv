@@ -1515,5 +1515,10 @@
   "Alexa Home Theater: Echo speakers playing the TV's sound": "Alexa Home Theater: звук телевизора на колонках Echo",
   "Alexa Home Theater, which plays a Fire TV's sound on Echo speakers.": "Alexa Home Theater: выводит звук Fire TV на колонки Echo.",
   "On Fire TV sticks, Alexa Home Theater stopped working with this off.": "На Fire TV Stick без этого перестал работать Alexa Home Theater.",
-  "Alexa's media player on Fire TV. Also off on the sticks where Alexa Home Theater stopped.": "Медиаплеер Alexa на Fire TV. Он тоже был отключён на тех Stick, где перестал работать Alexa Home Theater."
+  "Alexa's media player on Fire TV. Also off on the sticks where Alexa Home Theater stopped.": "Медиаплеер Alexa на Fire TV. Он тоже был отключён на тех Stick, где перестал работать Alexa Home Theater.",
+  "Switch TV, or add another": "Сменить телевизор или добавить ещё один",
+  "Add another TV": "Добавить ещё телевизор",
+  "Disconnects this TV and opens Setup to find another": "Отключает этот телевизор и открывает настройку, чтобы найти другой",
+  "Untick a package to switch it back on, then press Apply to TV. One that was already off before your first clean-up stays off.": "Снимите отметку с пакета, чтобы снова включить его, и нажмите «Применить на телевизоре». Пакет, который был отключён ещё до первой очистки, останется отключённым.",
+  "Keep {pkg} off": "Оставить {pkg} отключённым"
 }

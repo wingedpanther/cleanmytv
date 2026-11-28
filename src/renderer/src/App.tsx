@@ -89,6 +89,8 @@ export default function App(): ReactNode {
   /** How many packages Clean up switched off are on again, for a note under that step. */
   const [cameBack, setCameBack] = useState(0)
   const [jumping, setJumping] = useState(false)
+  // The TV name opens the TV list, with a way to add another (#155).
+  const [tvMenu, setTvMenu] = useState(false)
   /** A Home tab asked for from ⌘K; n changes each time, so the same tab can be asked for twice. */
   const [homeTab, setHomeTab] = useState<{ tab: string; n: number } | null>(null)
 
@@ -215,8 +217,15 @@ export default function App(): ReactNode {
             <TvThumb tv={currentTv} />
           </button>
         )}
-        <ConnPill status={status} />
-        <SidebarTvs tvs={tvs} status={status} onChange={refreshTvs} onNeedsSetup={() => setStep('setup')} />
+        <ConnPill status={status} open={tvMenu} onToggle={() => setTvMenu((o) => !o)} />
+        <SidebarTvs
+          tvs={tvs}
+          status={status}
+          open={tvMenu}
+          onChange={() => { setTvMenu(false); refreshTvs() }}
+          onNeedsSetup={() => setStep('setup')}
+          onAdd={() => { setTvMenu(false); setStep('setup'); void window.cytv.disconnect() }}
+        />
         <button className="jump-btn" onClick={() => setJumping(true)}>
           <span>{t('Find a setting')}</span>
           <kbd>{MOD_KEY}K</kbd>
@@ -277,7 +286,8 @@ export default function App(): ReactNode {
   )
 }
 
-function ConnPill({ status }: { status: ConnStatus }): ReactNode {
+/** The TV this app talks to. Once connected it is a button: it opens the TV list, to switch or add one (#155). */
+function ConnPill({ status, open, onToggle }: { status: ConnStatus; open: boolean; onToggle: () => void }): ReactNode {
   const p = status.probe
   const [dot, text] =
     status.state === 'connected'
@@ -289,11 +299,20 @@ function ConnPill({ status }: { status: ConnStatus }): ReactNode {
           : status.state === 'error'
             ? ['err', t('Not connected')]
             : ['idle', t('No TV connected')]
+  if (status.state !== 'connected') {
+    return (
+      <div className="conn-pill" title={status.error ?? status.host}>
+        <span className={`dot ${dot}`} />
+        <span className="conn-name">{text}</span>
+      </div>
+    )
+  }
   return (
-    <div className="conn-pill" title={status.error ?? status.host}>
+    <button className="conn-pill as-button" aria-expanded={open} onClick={onToggle} title={t('Switch TV, or add another')}>
       <span className={`dot ${dot}`} />
-      <span>{text}</span>
-    </div>
+      <span className="conn-name">{text}</span>
+      <span className={`conn-chev${open ? ' up' : ''}`} aria-hidden />
+    </button>
   )
 }
 

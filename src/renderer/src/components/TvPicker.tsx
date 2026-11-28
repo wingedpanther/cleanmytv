@@ -26,13 +26,15 @@ const tvName = (tv: KnownTv): string => [tv.manufacturer, tv.model].filter(Boole
 
 /**
  * The other TVs in the sidebar: one click disconnects this one and connects to that one. Anything short of
- * connected (pairing, Allow, a new address) is Setup's job, so `onNeedsSetup` opens it.
+ * connected (pairing, Allow, a new address) is Setup's job, so `onNeedsSetup` opens it. Opened from the TV's
+ * name ([open]), it also offers Add another TV: Setup only looks for TVs while none is connected (#155).
  */
-export function SidebarTvs(props: { tvs: KnownTv[]; status: ConnStatus; onChange: () => void; onNeedsSetup: () => void }): ReactNode {
+export function SidebarTvs(props: { tvs: KnownTv[]; status: ConnStatus; open: boolean; onChange: () => void; onNeedsSetup: () => void; onAdd: () => void }): ReactNode {
   const [busy, setBusy] = useState<string | null>(null)
   const current = props.status.state === 'connected' ? props.status.host : undefined
   const list = props.tvs.filter((t) => t.host !== current)
-  if (!list.length || (!current && props.tvs.length < 2)) return null
+  const adding = props.open && !!current
+  if (!adding && (!list.length || (!current && props.tvs.length < 2))) return null
   const waiting = props.status.state === 'connecting' || props.status.state === 'waiting-auth'
 
   async function connect(host: string): Promise<void> {
@@ -50,13 +52,19 @@ export function SidebarTvs(props: { tvs: KnownTv[]; status: ConnStatus; onChange
 
   return (
     <div className="sidebar-tvs">
-      <span className="sidebar-tvs-head">{current ? t('Switch to') : t('Your TVs')}</span>
+      {list.length > 0 && <span className="sidebar-tvs-head">{current ? t('Switch to') : t('Your TVs')}</span>}
       {list.map((tv) => (
         <button key={tv.host} className="sidebar-tv-item" disabled={!!busy || waiting} onClick={() => void connect(tv.host)} title={t('Connect to {name}', { name: tvName(tv) })}>
           <TvThumb tv={tv} />
           <span>{busy === tv.host ? t('Connecting…') : tvName(tv)}</span>
         </button>
       ))}
+      {adding && (
+        <button className="sidebar-tv-item add" disabled={!!busy || waiting} onClick={props.onAdd} title={t('Disconnects this TV and opens Setup to find another')}>
+          <span className="tv-thumb add-thumb" aria-hidden>+</span>
+          <span>{t('Add another TV')}</span>
+        </button>
+      )}
     </div>
   )
 }

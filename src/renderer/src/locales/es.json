@@ -1515,5 +1515,10 @@
   "Alexa Home Theater: Echo speakers playing the TV's sound": "Alexa Home Theater: altavoces Echo que reproducen el sonido del TV",
   "Alexa Home Theater, which plays a Fire TV's sound on Echo speakers.": "Alexa Home Theater, que reproduce el sonido de un Fire TV en altavoces Echo.",
   "On Fire TV sticks, Alexa Home Theater stopped working with this off.": "En Fire TV Stick, Alexa Home Theater dejó de funcionar con esto desactivado.",
-  "Alexa's media player on Fire TV. Also off on the sticks where Alexa Home Theater stopped.": "El reproductor multimedia de Alexa en Fire TV. También estaba desactivado en los Stick donde Alexa Home Theater dejó de funcionar."
+  "Alexa's media player on Fire TV. Also off on the sticks where Alexa Home Theater stopped.": "El reproductor multimedia de Alexa en Fire TV. También estaba desactivado en los Stick donde Alexa Home Theater dejó de funcionar.",
+  "Switch TV, or add another": "Cambiar de TV o añadir otro",
+  "Add another TV": "Añadir otro TV",
+  "Disconnects this TV and opens Setup to find another": "Desconecta este TV y abre la Configuración para buscar otro",
+  "Untick a package to switch it back on, then press Apply to TV. One that was already off before your first clean-up stays off.": "Desmarca un paquete para volver a activarlo y luego pulsa Aplicar al TV. Uno que ya estaba desactivado antes de tu primera limpieza sigue desactivado.",
+  "Keep {pkg} off": "Mantener {pkg} desactivado"
 }

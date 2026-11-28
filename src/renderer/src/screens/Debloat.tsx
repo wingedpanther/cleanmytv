@@ -349,6 +349,13 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
             </button>
           </div>
 
+          {/* Unticking is how a package comes back on, and nothing said so (#152). */}
+          {filter === 'disabled' && counts.disabled > 0 && (
+            <p className="small muted" style={{ margin: '0 0 8px' }}>
+              {t('Untick a package to switch it back on, then press Apply to TV. One that was already off before your first clean-up stays off.')}
+            </p>
+          )}
+
           <div className="table-wrap">
             <table className="pkgs">
               <thead>
@@ -365,7 +372,7 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
                     <td>
                       <input
                         type="checkbox"
-                        aria-label={t('Switch off {pkg}', { pkg: e.pkg })}
+                        aria-label={e.state === 'disabled' ? t('Keep {pkg} off', { pkg: e.pkg }) : t('Switch off {pkg}', { pkg: e.pkg })}
                         checked={ticked.has(e.pkg)}
                         disabled={e.state === 'absent'}
                         onChange={(ev) => toggle(e.pkg, ev.target.checked)}
