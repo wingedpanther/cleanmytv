@@ -466,6 +466,20 @@ export function HomePreview({ apps, cfg }: { apps: TvApp[]; cfg: HomeConfig }): 
     const dock = model(apps, cfg).dock
     const fan = cfg.layout === 'fan'
     const mid = H * (fan ? 0.52 : 0.49)
+    // As on the TV: the banner or the icon in the chosen icon style, or a plain colour with "App icons on the cards" off.
+    // The preview has no banners or logos, so it writes the name for a banner and the first letter for an icon, as its tiles do.
+    const face = (a: TvApp, w: number): CSSProperties => {
+      const colour = cardColour(a.pkg)
+      if (!cfg.card_icons) return { background: `linear-gradient(150deg, ${colour}, #000 190%)` }
+      const tinted = cfg.icon_style === 'mono' || cfg.icon_style === 'duo'
+      return {
+        background: cfg.icon_style === 'mono' ? `linear-gradient(rgba(255,255,255,${(cfg.tile_glass ?? 10) / 100}), rgba(255,255,255,${(cfg.tile_glass ?? 10) / 200})), #1B1D22`
+          : cfg.icon_style === 'duo' ? `color-mix(in srgb, ${cfg.background} 70%, ${cfg.accent})`
+          : cfg.icon_style === 'colour' ? `linear-gradient(150deg, ${colour}, #000 220%)` : '#2D3A2E',
+        color: tinted ? `color-mix(in srgb, ${cfg.accent} 65%, white)` : '#FFFFFF',
+        fontWeight: 600, fontSize: cfg.icon_style === 'banner' ? w * 0.075 : w * 0.2, whiteSpace: 'nowrap'
+      }
+    }
     const card = (a: TvApp, left: number, w: number, alpha: number, z: number, on: boolean): ReactNode => (
       <div key={a.pkg} style={{ position: 'absolute', left, top: mid - (w * 9) / 32 - (fan ? 0 : 28), width: w, opacity: alpha, zIndex: z }}>
         {!fan && (
@@ -473,9 +487,11 @@ export function HomePreview({ apps, cfg }: { apps: TvApp[]; cfg: HomeConfig }): 
             <span style={{ width: 18, height: 18, borderRadius: 6, background: cardColour(a.pkg), flex: 'none' }} />{a.label}
           </div>
         )}
-        <div style={{ height: (w * 9) / 16, borderRadius: 20, boxSizing: 'border-box', padding: `${w * 0.05}px ${w * 0.07}px`, fontWeight: 700, fontSize: w * 0.085, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis',
-          background: `linear-gradient(150deg, ${cardColour(a.pkg)}, #000 190%)`, boxShadow: on ? '0 0 0 2px rgba(255,255,255,0.9), 0 16px 34px rgba(0,0,0,0.55)' : 'none' }}>
-          {a.label}
+        <div style={{ height: (w * 9) / 16, borderRadius: 20, overflow: 'hidden', display: 'grid', placeItems: 'center', position: 'relative', ...face(a, w),
+          boxShadow: on ? '0 0 0 2px rgba(255,255,255,0.9), 0 16px 34px rgba(0,0,0,0.55)' : 'none' }}>
+          {cfg.card_icons
+            ? cfg.icon_style === 'banner' ? a.label : a.label.charAt(0).toUpperCase()
+            : <span style={{ position: 'absolute', right: '-12%', top: '-42%', width: '60%', aspectRatio: '1', borderRadius: '50%', background: 'rgba(255,255,255,0.1)' }} />}
         </div>
       </div>
     )
@@ -487,7 +503,7 @@ export function HomePreview({ apps, cfg }: { apps: TvApp[]; cfg: HomeConfig }): 
           <Clock cfg={cfg} size={18} dateSize={13} align="left" />
           <div style={{ flex: 1 }} />
           <span style={capsule}>All apps</span>
-          {quick.slice(0, 4).map((q) => <span key={q} style={capsule}>{(!quickApp(q) && cfg.names[q as QuickId]) || quickLabel(q, apps)}</span>)}
+          {quick.slice(0, 6).map((q) => <span key={q} style={{ ...capsule, width: 28, padding: 0, justifyContent: 'center' }}><QuickMark q={q} apps={apps} size={14} /></span>)}
         </div>
         {fan && dock[0] && (
           <div style={{ position: 'absolute', left: SAFE_X, top: mid - 40, width: W * 0.365 - SAFE_X - 24, fontSize: 52, lineHeight: 1, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{dock[0].label}</div>
@@ -609,7 +625,7 @@ export function HomePreview({ apps, cfg }: { apps: TvApp[]; cfg: HomeConfig }): 
   }
   return (
     <div ref={box} className="home-preview" style={{ height: H * scale }} aria-label={t('Preview of the TV home screen')}>
-      <div style={{ width: W, height: H, transform: `scale(${scale})`, transformOrigin: '0 0', color: '#F0EBE5', fontFamily: cfg.layout === 'glass' ? PREVIEW_FONT.default : PREVIEW_FONT[cfg.font] ?? PREVIEW_FONT.default, ...ground }}>{body}</div>
+      <div style={{ width: W, height: H, transform: `scale(${scale})`, transformOrigin: '0 0', color: '#F0EBE5', fontFamily: ['glass', 'carousel', 'fan'].includes(cfg.layout) ? PREVIEW_FONT.default : PREVIEW_FONT[cfg.font] ?? PREVIEW_FONT.default, ...ground }}>{body}</div>
       <span className="home-preview-note">{t('Sample time and greeting · app art shows on the TV')}</span>
     </div>
   )
