@@ -1520,5 +1520,9 @@
   "Add another TV": "Añadir otro TV",
   "Disconnects this TV and opens Setup to find another": "Desconecta este TV y abre la Configuración para buscar otro",
   "Untick a package to switch it back on, then press Apply to TV. One that was already off before your first clean-up stays off.": "Desmarca un paquete para volver a activarlo y luego pulsa Aplicar al TV. Uno que ya estaba desactivado antes de tu primera limpieza sigue desactivado.",
-  "Keep {pkg} off": "Mantener {pkg} desactivado"
+  "Keep {pkg} off": "Mantener {pkg} desactivado",
+  "Carousel": "Carrusel",
+  "Fan": "Abanico",
+  "The dock's apps as cards in one row, like a phone's recent apps. The one you are on is large in the middle and says what it has to continue. Its own dark room: the wallpaper doesn't apply.": "Las apps del dock como tarjetas en una fila, como las apps recientes de un móvil. La actual está grande en el centro y dice qué puede continuar. Su propia sala oscura: el fondo de pantalla no se aplica.",
+  "The dock's apps as overlapping cards, the one you are on in front, with its name large on the left. Its own dark room: the wallpaper doesn't apply.": "Las apps del dock como tarjetas superpuestas, la actual delante, con su nombre grande a la izquierda. Su propia sala oscura: el fondo de pantalla no se aplica."
 }

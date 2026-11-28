@@ -738,7 +738,7 @@
   "This TV": "Этот ТВ",
   "OK again turns it off": "Ещё раз OK — выключить",
   "Sleep now": "Выключить",
-  "style arrangement sidebar left panel bau bauhaus clock glass teletext text": "стиль расположение боковая панель слева bau баухаус часы стекло телетекст текст",
+  "style arrangement sidebar left panel bau bauhaus clock glass teletext text carousel fan cards recent": "стиль расположение боковая панель слева bau баухаус часы стекло телетекст текст карусель веер карточки недавние",
   "today": "сегодня",
   "yesterday": "вчера",
   "{n} days ago": "{n} дн. назад",
@@ -842,5 +842,8 @@
   "Clock font": "Часы: шрифт",
   "Its own monospace": "Свой моноширинный",
   "Same as the rest": "Как остальное",
-  "Glass behind the clock": "Стекло за часами"
+  "Glass behind the clock": "Стекло за часами",
+  "Carousel": "Карусель",
+  "Fan": "Веер",
+  "Carousel and Fan draw their own dark room. The wallpaper here applies to the other layouts.": "Карусель и Веер рисуют собственный тёмный фон. Обои здесь применяются к остальным раскладкам."
 }

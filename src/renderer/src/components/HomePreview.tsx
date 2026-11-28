@@ -3,6 +3,14 @@ import type { HomeConfig, QuickEntry, QuickId, TvApp } from '@shared/api'
 import { t } from '../lib/i18n'
 import { cardColours } from '@shared/screentime'
 
+/** A card's colour in Carousel and Fan, when the TV has none for the app: one of six by its package, as on the TV. */
+const CARD_COLOURS = ['#B9552B', '#2C7396', '#7658C4', '#2F8A5B', '#C99A1E', '#AD4670']
+function cardColour(pkg: string): string {
+  let n = 0
+  for (let i = 0; i < pkg.length; i++) n = (Math.imul(n, 31) + pkg.charCodeAt(i)) | 0
+  return CARD_COLOURS[((n % CARD_COLOURS.length) + CARD_COLOURS.length) % CARD_COLOURS.length]
+}
+
 // The launcher lays out in dp on a 960x540 screen; the preview draws at that size and scales to fit.
 const W = 960
 const H = 540
@@ -451,6 +459,43 @@ export function HomePreview({ apps, cfg }: { apps: TvApp[]; cfg: HomeConfig }): 
           </div>
           <Sections apps={apps} cfg={cfg} width={W - SAFE_X - 56 - 24 - SAFE_X} dockW={196} showFolders={false} />
         </div>
+      </div>
+    )
+  } else if (cfg.layout === 'carousel' || cfg.layout === 'fan') {
+    // As on the TV: the dock's apps as cards in their own dark room, the first one focused.
+    const dock = model(apps, cfg).dock
+    const fan = cfg.layout === 'fan'
+    const mid = H * (fan ? 0.52 : 0.49)
+    const card = (a: TvApp, left: number, w: number, alpha: number, z: number, on: boolean): ReactNode => (
+      <div key={a.pkg} style={{ position: 'absolute', left, top: mid - (w * 9) / 32 - (fan ? 0 : 28), width: w, opacity: alpha, zIndex: z }}>
+        {!fan && (
+          <div style={{ height: 18, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500, whiteSpace: 'nowrap' }}>
+            <span style={{ width: 18, height: 18, borderRadius: 6, background: cardColour(a.pkg), flex: 'none' }} />{a.label}
+          </div>
+        )}
+        <div style={{ height: (w * 9) / 16, borderRadius: 20, boxSizing: 'border-box', padding: `${w * 0.05}px ${w * 0.07}px`, fontWeight: 700, fontSize: w * 0.085, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis',
+          background: `linear-gradient(150deg, ${cardColour(a.pkg)}, #000 190%)`, boxShadow: on ? '0 0 0 2px rgba(255,255,255,0.9), 0 16px 34px rgba(0,0,0,0.55)' : 'none' }}>
+          {a.label}
+        </div>
+      </div>
+    )
+    const capsule: CSSProperties = { height: 28, padding: '0 13px', borderRadius: 14, display: 'flex', alignItems: 'center', fontSize: 12, fontWeight: 500, background: 'rgba(255,255,255,0.14)' }
+    body = (
+      <div style={{ position: 'relative', height: '100%', color: '#FFFFFF', overflow: 'hidden',
+        background: `radial-gradient(400px 300px at ${fan ? 66 : 50}% 55%, ${dock[0] ? cardColour(dock[0].pkg) : '#16171B'}5C, transparent 70%), linear-gradient(#15171C, #0B0C0F)` }}>
+        <div style={{ position: 'absolute', left: SAFE_X, right: SAFE_X, top: SAFE_Y, height: 28, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Clock cfg={cfg} size={18} dateSize={13} align="left" />
+          <div style={{ flex: 1 }} />
+          <span style={capsule}>All apps</span>
+          {quick.slice(0, 4).map((q) => <span key={q} style={capsule}>{(!quickApp(q) && cfg.names[q as QuickId]) || quickLabel(q, apps)}</span>)}
+        </div>
+        {fan && dock[0] && (
+          <div style={{ position: 'absolute', left: SAFE_X, top: mid - 40, width: W * 0.365 - SAFE_X - 24, fontSize: 52, lineHeight: 1, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{dock[0].label}</div>
+        )}
+        {fan
+          ? dock.slice(0, 5).map((a, i) => card(a, W * 0.365 + 115 * i, 380 - 30 * i, Math.max(0.3, 1 - 0.15 * i), 10 - i, i === 0))
+          : dock.slice(0, 3).map((a, i) => card(a, W / 2 + (i === 0 ? 0 : 357 + 272 * (i - 1)) - (i === 0 ? 210 : 125), i === 0 ? 420 : 250, i === 0 ? 1 : i === 1 ? 0.5 : 0.28, 10 - i, i === 0))}
+        <div style={{ position: 'absolute', left: SAFE_X, bottom: SAFE_Y, fontSize: 12, color: 'rgba(255,255,255,0.68)' }}>OK · Open&nbsp;&nbsp;&nbsp;Hold OK · Options</div>
       </div>
     )
   } else if (cfg.layout === 'glass') {

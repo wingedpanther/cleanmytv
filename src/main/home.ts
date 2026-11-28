@@ -39,7 +39,7 @@ export const DEFAULTS: HomeConfig = {
 }
 
 const CHOICES = {
-  layout: ['shelf', 'split', 'rail', 'bau', 'glass', 'teletext'],
+  layout: ['shelf', 'split', 'rail', 'bau', 'glass', 'teletext', 'carousel', 'fan'],
   focus: ['lift', 'glow', 'outline', 'none'],
   clock: ['time_date', 'time', 'off'],
   clock_font: ['mono', 'ui'],
@@ -331,13 +331,13 @@ export function clean(o: Record<string, unknown>, lenient = false): Partial<Home
   for (const k of ['accent', 'background'] as const) {
     if (o[k] === undefined) continue
     if (typeof o[k] === 'string' && HEX.test(o[k] as string)) out[k] = (o[k] as string).toUpperCase()
-    else bad(`${k} must be a colour like #FF3000`)
+    else bad(`${k} must be a colour like #4CAF50`)
   }
   // The Screen time card's colours: empty puts the default back.
   for (const k of ['st_bg', 'st_text', 'st_bars'] as const) {
     if (o[k] === undefined) continue
     if (o[k] === '' || (typeof o[k] === 'string' && HEX.test(o[k] as string))) out[k] = (o[k] as string).toUpperCase()
-    else bad(`${k} must be a colour like #FF3000, or empty`)
+    else bad(`${k} must be a colour like #4CAF50, or empty`)
   }
   for (const [k, allowed] of Object.entries(CHOICES)) {
     if (o[k] === undefined) continue

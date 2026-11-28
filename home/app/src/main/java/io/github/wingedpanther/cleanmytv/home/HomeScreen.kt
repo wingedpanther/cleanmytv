@@ -356,7 +356,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
     // Continue watching: read when Home comes back, and when an app changes the list while Home is in front.
     // Changes while an app plays are left for the read when Home comes back, so playback isn't disturbed.
     // Glass and Teletext show what there is to continue whether or not the row is on.
-    val wantWatch = "watchnext" in cfg.sections || cfg.layout == "glass" || cfg.layout == "teletext"
+    val wantWatch = "watchnext" in cfg.sections || cfg.layout == "glass" || cfg.layout == "teletext" || cfg.layout == "carousel" || cfg.layout == "fan"
     var watching by remember { mutableStateOf<List<WatchItem>>(emptyList()) }
     var watchRemoved by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
     var watchChanged by remember { mutableIntStateOf(0) }
@@ -649,6 +649,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
                 "glass" -> GlassLayout(home, ui, listOfNotNull(all["panel"]?.copy(label = tr("Control centre")), all["find"]?.copy(label = tr("Search"), icon = Icons.Outlined.Search))
                     .filter { !guest } + quick.filter { it.id != "panel" && it.id != "find" }, onQuick, onAllApps = { showAllApps = true }, moving, appsVersion, glassOnPhoto)
                 "teletext" -> TeletextLayout(home, ui, appsVersion, moving, textPick, textActions)
+                "carousel", "fan" -> CardsLayout(home, ui, quick, onQuick, onAllApps = { showAllApps = true }, appsVersion, fan = cfg.layout == "fan")
                 else -> CompositionLocalProvider(LocalFrost provides frost) { ShelfLayout(home, ui, quick, onQuick) }
             }
             if (!text) shownCaption?.let { BingCaption(it, visualiser, cfg, Modifier.align(Alignment.BottomEnd).padding(start = SAFE_X, end = SAFE_X, bottom = SAFE_Y)) }
@@ -730,7 +731,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
         // All apps has no Move in Glass and Bauhaus: an app outside the dock gets there from its menu. When the
         // dock is full, the menu names the app it replaces.
         val cap = if (cfg.layout == "glass") minOf(cfg.dockSize, GLASS_DOCK) else cfg.dockSize
-        val toDock = if (cfg.layout !in setOf("glass", "bau") || app.pkg in dockPkgs || cap == 0) null else {
+        val toDock = if (cfg.layout !in setOf("glass", "bau", "carousel", "fan") || app.pkg in dockPkgs || cap == 0) null else {
             val out = home.dock.take(cap).takeIf { it.size >= cap }?.last()
             val what = if (cfg.layout == "bau") tr("Add to favourites") else tr("Add to the dock")
             (if (out != null) tr("{action}, in place of {app}", "action" to what, "app" to out.label) else what) to { pageMenu = null; addToDock(ctx, home, cfg, app.pkg, cap) }

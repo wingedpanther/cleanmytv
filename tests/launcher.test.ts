@@ -115,7 +115,7 @@ describe('CleanMyTV Home', () => {
 
   it('reads and changes CleanMyTV Home settings live, and refuses bad values', async () => {
     const first = await H.readConfig()
-    expect(first).toMatchObject({ accent: '#FF3000', focus: 'glow', visualiser: true, columns: 6, has_wallpaper: false })
+    expect(first).toMatchObject({ accent: '#E5484D', focus: 'glow', visualiser: true, columns: 6, has_wallpaper: false })
     const next = await H.setConfig({ accent: '#2ec4b6', focus: 'outline', columns: 12, viz_style: 'mirror', order: ['com.netflix.ninja'] })
     expect(next).toMatchObject({ accent: '#2EC4B6', focus: 'outline', columns: 8, viz_style: 'mirror', order: ['com.netflix.ninja'] })
     expect(tv.homeConfig.columns).toBe(8)
@@ -825,8 +825,8 @@ describe('Google TV 14, where setupwraith outranks the Home preference (#40)', (
 
 describe('theme files', () => {
   it('reads back what it writes and refuses anything else', () => {
-    const t = { name: 'Neon / night', look: { accent: '#FF3000', columns: 8 } as never, wallpaper: null }
-    expect(parseTheme(themeToFile(t))).toEqual({ name: 'Neon / night', look: { accent: '#FF3000' }, wallpaper: null })
+    const t = { name: 'Neon / night', look: { accent: '#E5484D', columns: 8 } as never, wallpaper: null }
+    expect(parseTheme(themeToFile(t))).toEqual({ name: 'Neon / night', look: { accent: '#E5484D' }, wallpaper: null })
     expect(themeFileName('Neon / night')).toBe('Neon - night.cmtvtheme')
     expect(() => parseTheme('{"look":{}}')).toThrow(/isn't a CleanMyTV theme/)
     expect(() => parseTheme('not json')).toThrow(/isn't a CleanMyTV theme/)

@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 320x180 TV banner: navy with a red dot, like the desktop app's icon. -->
+<!-- 320x180 TV banner: green-black with a leaf-green dot, Home's default look. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:width="320dp" android:height="180dp">
         <shape android:shape="rectangle">
-            <solid android:color="#07425C" />
+            <solid android:color="#1C2A1F" />
         </shape>
     </item>
     <item android:width="36dp" android:height="36dp" android:gravity="center">
         <shape android:shape="oval">
-            <solid android:color="#FF3000" />
+            <solid android:color="#4CAF50" />
         </shape>
     </item>
 </layer-list>
