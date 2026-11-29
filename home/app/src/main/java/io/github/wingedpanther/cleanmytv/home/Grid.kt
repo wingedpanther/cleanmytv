@@ -1,0 +1,233 @@
+package io.github.wingedpanther.cleanmytv.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.SkipNext
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.tv.material3.ClickableSurfaceDefaults
+import androidx.tv.material3.Surface
+import androidx.tv.material3.Text
+import kotlinx.coroutines.delay
+import org.json.JSONArray
+import org.json.JSONObject
+
+/*
+ * Grid: Home as the owner arranged it in the desktop app. The screen inside the safe area is 12 columns by
+ * 6 rows; each block sits on whole cells. The blocks are Home's usual parts (clock, weather, tiles, cards),
+ * so the wallpaper, accent, focus and icon style all apply. One screen, nothing scrolls: a block shows as
+ * many tiles as fit it, and All apps has the rest.
+ */
+
+/** One block: what it is, its top-left cell (from 1), and how many cells wide and tall. */
+data class GridBlock(val id: String, val c: Int, val r: Int, val w: Int, val h: Int) {
+    fun overlaps(o: GridBlock): Boolean = c < o.c + o.w && o.c < c + w && r < o.r + o.h && o.r < r + h
+}
+
+object GridBlocks {
+    const val COLS = 12
+    const val ROWS = 6
+    /** The smallest each block still reads at, as columns to rows. The desktop app's editor keeps the same list. */
+    val MIN: Map<String, Pair<Int, Int>> = mapOf(
+        "clock" to (3 to 1), "weather" to (3 to 1), "quick" to (2 to 1), "playing" to (3 to 2), "continue" to (4 to 2),
+        "apps" to (3 to 2), "recent" to (3 to 2), "screentime" to (3 to 2), "allapps" to (2 to 1),
+    )
+    val DEFAULT = listOf(
+        GridBlock("clock", 1, 1, 4, 2), GridBlock("weather", 5, 1, 4, 1), GridBlock("quick", 10, 1, 3, 1), GridBlock("playing", 9, 2, 4, 2),
+        GridBlock("continue", 1, 3, 8, 2), GridBlock("apps", 1, 5, 8, 2), GridBlock("screentime", 9, 4, 4, 3),
+    )
+
+    /** The blocks that are known, inside the screen, big enough, and clear of the ones before them. Null when the list isn't one. */
+    fun parse(a: JSONArray?): List<GridBlock>? {
+        a ?: return null
+        val kept = ArrayList<GridBlock>()
+        for (i in 0 until minOf(a.length(), 24)) {
+            val o = a.optJSONObject(i) ?: continue
+            val b = GridBlock(o.optString("id"), o.optInt("c"), o.optInt("r"), o.optInt("w"), o.optInt("h"))
+            val min = MIN[b.id] ?: continue
+            if (b.c < 1 || b.r < 1 || b.w < min.first || b.h < min.second || b.c + b.w - 1 > COLS || b.r + b.h - 1 > ROWS) continue
+            if (kept.any { it.id == b.id || it.overlaps(b) }) continue
+            kept += b
+        }
+        return kept
+    }
+
+    fun json(list: List<GridBlock>): JSONArray = JSONArray(list.map { JSONObject().put("id", it.id).put("c", it.c).put("r", it.r).put("w", it.w).put("h", it.h) })
+}
+
+private val GRID_X = 48.dp
+private val GRID_Y = 27.dp
+private val GRID_GAP = 12.dp
+private val GRID_TITLE = 26.dp
+
+@Composable
+internal fun GridLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (QuickAction) -> Unit, onAllApps: () -> Unit) {
+    val blocks = ui.cfg.gridBlocks
+    val start = remember { FocusRequester() }
+    var inside by remember { mutableStateOf(false) }
+    // Home's first focus can be on a tile no block shows: then the first thing in the grid takes it.
+    LaunchedEffect(blocks) { delay(120); if (!inside) runCatching { start.requestFocus() } }
+    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = GRID_X, vertical = GRID_Y).focusRequester(start).onFocusChanged { inside = it.hasFocus }.focusGroup()) {
+        val cw = (maxWidth + GRID_GAP) / GridBlocks.COLS
+        val rh = (maxHeight + GRID_GAP) / GridBlocks.ROWS
+        blocks.forEach { b ->
+            val w = cw * b.w - GRID_GAP
+            val h = rh * b.h - GRID_GAP
+            Box(Modifier.offset(cw * (b.c - 1), rh * (b.r - 1)).size(w, h)) {
+                when (b.id) {
+                    "clock" -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) { if (b.h >= 2) Clock(ui.cfg, 64.sp, 15.sp, Alignment.Start) else Clock(ui.cfg, 34.sp, 12.sp, Alignment.Start) }
+                    "weather" -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+                        WeatherLine(ui, 15.sp)
+                        if (b.h >= 2) HourLine(ui, 13.sp, Modifier.padding(top = 8.dp))
+                    }
+                    "quick" -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+                        quick.take(((w + 10.dp) / 50.dp).toInt().coerceAtLeast(1)).forEach { QuickButton(it, ui, onQuick) }
+                    }
+                    "playing" -> ui.track?.let { GridPlaying(it, ui) }
+                    "screentime" -> GridScreenTime(ui)
+                    "allapps" -> GridButton(tr("All apps"), ui, onAllApps)
+                    "continue" -> if (home.watch.isNotEmpty()) GridTitled(tr("Continue watching")) {
+                        // The picture, then two lines of words under it.
+                        val (cols, tw) = fit(w, h - GRID_TITLE, 190.dp, 46.dp, 1f)
+                        Row(horizontalArrangement = Arrangement.spacedBy(GAP)) { home.watch.take(cols).forEach { item -> Box(Modifier.width(tw)) { WatchTile(item, home.app(item.pkg), ui, tw) } } }
+                    }
+                    "apps" -> GridApps(tr("Favourites"), "dock", home.dock, ui, w, h)
+                    "recent" -> GridApps(tr("Recently used"), "recent", home.recent, ui, w, h)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * How many tiles go across a block [w] wide, and how wide each is, so that one row of them, [under] dp of
+ * words included, is no taller than [h]. [slot] is how much of its width a tile's picture takes.
+ */
+private fun fit(w: Dp, h: Dp, want: Dp, under: Dp, slot: Float): Pair<Int, Dp> {
+    val cols = ((w + GAP) / (want + GAP)).toInt().coerceAtLeast(1)
+    val wide = (w - GAP * (cols - 1)) / cols
+    val tallest = ((h - under).coerceAtLeast(40.dp)) * (if (slot == 1f) 16f / 9f else 1f / slot)
+    return if (wide <= tallest) cols to wide else ((w + GAP) / (tallest + GAP)).toInt().coerceAtLeast(1) to tallest
+}
+
+/** A row or a few rows of app tiles: as many as fit the block, the first of the list. */
+@Composable
+private fun GridApps(title: String, section: String, apps: List<TvApp>, ui: Ui, w: Dp, h: Dp) {
+    if (apps.isEmpty()) return
+    GridTitled(title) {
+        val wideTile = ui.shape == "wide"
+        val under = if (ui.cfg.showNames) 26.dp else 0.dp
+        val room = h - GRID_TITLE
+        // Two rows once each can be a fair size; else one row of larger tiles.
+        val rows = if (room >= 190.dp) (room / 105.dp).toInt().coerceIn(2, 4) else 1
+        val each = (room - GAP * (rows - 1)) / rows
+        val (cols, tw) = fit(w, each, if (wideTile) 130.dp else 96.dp, under, if (wideTile) 1f else 0.72f)
+        Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
+            apps.take(rows * cols).chunked(cols).forEach { line ->
+                Row(horizontalArrangement = Arrangement.spacedBy(GAP)) { line.forEach { app -> Tile(section, app, ui, Modifier.width(if (wideTile) tw else tw * 0.72f), big = false) } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GridTitled(title: String, content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.height(GRID_TITLE)) { Text(title, color = TEXT, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        content()
+    }
+}
+
+/** A panel that takes the focus the way Home's cards do. */
+@Composable
+private fun GridCard(ui: Ui, onClick: () -> Unit, content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    val (scale, glow, border) = focusStyle(ui, shape, zoom = 1.03f, lifted = true)
+    var focused by remember { mutableStateOf(false) }
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.pointer(onClick = onClick).fillMaxSize().onFocusChanged { focused = it.isFocused }.lift(ui, shape, focused),
+        shape = ClickableSurfaceDefaults.shape(shape), scale = scale, glow = glow, border = border,
+        colors = ClickableSurfaceDefaults.colors(containerColor = TILE, focusedContainerColor = TILE_FOCUSED),
+    ) { content() }
+}
+
+@Composable
+private fun GridButton(label: String, ui: Ui, onClick: () -> Unit) {
+    GridCard(ui, onClick) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(label, color = TEXT, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1) } }
+}
+
+/** What is playing, with pause and next. OK on the card opens the app that plays it. */
+@Composable
+private fun GridPlaying(t: Track, ui: Ui) {
+    val ctx = LocalContext.current
+    Column(Modifier.fillMaxSize().background(TILE, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 12.dp).focusGroup()) {
+        Text(listOf(tr("Now playing"), t.app).filter { it.isNotBlank() }.joinToString(" · "), color = MUTED, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(t.title, color = TEXT, fontSize = 20.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
+        if (t.artist.isNotBlank()) Text(t.artist, color = MUTED, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            RoundButton(if (t.playing) Icons.Outlined.Pause else Icons.Outlined.PlayArrow, if (t.playing) tr("Pause") else tr("Play"), ui) { NowPlaying.playPause() }
+            RoundButton(Icons.Outlined.SkipNext, tr("Next"), ui) { NowPlaying.next() }
+        }
+    }
+}
+
+/** Screen time today, yesterday under it, and the week's days as bars with today in the accent. OK opens the dashboard. */
+@Composable
+private fun GridScreenTime(ui: Ui) {
+    val ctx = LocalContext.current
+    val (today, yesterday) = screenMinutes(ui.screenTime) ?: (0 to null)
+    val week = ui.screenTime?.week.orEmpty().takeLast(7).map { it.total }
+    val most = (week.maxOrNull() ?: 0L).coerceAtLeast(1L)
+    GridCard(ui, { ScreenTimeApps.open(ctx) }) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Text(tr("Screen time today"), color = MUTED, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(Limits.words(today), color = TEXT, fontSize = 22.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
+            yesterday?.let { Text(tr("Yesterday {time}", "time" to shortTime(it)), color = MUTED, fontSize = 12.sp, maxLines = 1) }
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = 10.dp)) {
+                val tall = minOf(maxHeight, 90.dp)
+                Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(tall), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.Bottom) {
+                    week.forEachIndexed { i, ms ->
+                        Box(Modifier.weight(1f).height(maxOf(4.dp, tall * (ms.toFloat() / most))).clip(RoundedCornerShape(4.dp))
+                            .background(if (i == week.lastIndex) ui.accent else ui.accent.copy(alpha = 0.45f)))
+                    }
+                }
+            }
+        }
+    }
+}

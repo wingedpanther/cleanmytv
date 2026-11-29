@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import type { HomeConfig, QuickEntry, QuickId, TvApp } from '@shared/api'
 import { t } from '../lib/i18n'
 import { cardColours } from '@shared/screentime'
+import { gridRect, type GridBlock } from '@shared/grid'
 
 /** A card's colour in Carousel and Fan, when the TV has none for the app: one of six by its package, as on the TV. */
 const CARD_COLOURS = ['#B9552B', '#2C7396', '#7658C4', '#2F8A5B', '#C99A1E', '#AD4670']
@@ -328,6 +329,96 @@ const greetingText = (cfg: HomeConfig): string | null => (cfg.greeting.trim() ? 
  * A picture of the TV's home screen from the same settings the launcher reads: layout, sections, sizes
  * and colours. App art is a coloured monogram, since the desktop app can't read the TV's banners.
  */
+/** How many tiles go across a Grid block, and how wide each is, so one row with [under] px of words fits [h]. As on the TV (Grid.kt). */
+function gridTiles(w: number, h: number, want: number, under: number, slot: number): [number, number] {
+  const cols = Math.max(1, Math.floor((w + GAP) / (want + GAP)))
+  const wide = (w - GAP * (cols - 1)) / cols
+  const tallest = Math.max(40, h - under) * (slot === 1 ? 16 / 9 : 1 / slot)
+  return wide <= tallest ? [cols, wide] : [Math.max(1, Math.floor((w + GAP) / (tallest + GAP))), tallest]
+}
+
+const GRID_PANEL: CSSProperties = { height: '100%', boxSizing: 'border-box', borderRadius: 14, background: 'rgba(45,58,46,0.9)', padding: '12px 14px', display: 'flex', flexDirection: 'column', overflow: 'hidden' }
+
+/** One block of the Grid layout, drawn to fill a box [w] by [h] px on the 960x540 screen. The editor draws the same faces. */
+export function GridFace({ b, w, h, cfg, apps }: { b: GridBlock; w: number; h: number; cfg: HomeConfig; apps: TvApp[] }): ReactNode {
+  const muted = '#D7CFC4'
+  const title = (text: string): ReactNode => <div style={{ height: 26, fontSize: 15, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{text}</div>
+  const tiles = (list: TvApp[], name: string): ReactNode => {
+    const wide = cfg.icon_style === 'banner' || cfg.tile_shape === 'wide'
+    const room = h - 26
+    const rows = room >= 190 ? Math.min(4, Math.max(2, Math.floor(room / 105))) : 1
+    const [cols, tw] = gridTiles(w, (room - GAP * (rows - 1)) / rows, wide ? 130 : 96, cfg.show_names ? 26 : 0, wide ? 1 : 0.72)
+    return (
+      <>
+        {title(name)}
+        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, ${tw}px)`, gap: GAP }}>
+          {list.slice(0, rows * cols).map((a, i) => <Tile key={a.pkg} app={a} w={tw} names={cfg.show_names} focused={i === 0 && b.id === 'apps'} cfg={cfg} />)}
+        </div>
+      </>
+    )
+  }
+  switch (b.id) {
+    case 'clock':
+      return <div style={{ height: '100%', display: 'flex', alignItems: 'center' }}><Clock cfg={cfg} size={b.h >= 2 ? 64 : 34} dateSize={b.h >= 2 ? 15 : 12} align="left" /></div>
+    case 'weather':
+      return <div style={{ height: '100%', display: 'flex', alignItems: 'center', fontSize: 15, color: muted, whiteSpace: 'nowrap' }}>14°&nbsp;&nbsp;16° / 9°&nbsp;&nbsp;{cfg.weather_place || 'Dublin'}</div>
+    case 'quick':
+      return (
+        <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10 }}>
+          {cfg.quick.slice(0, Math.max(1, Math.floor((w + 10) / 50))).map((q) => (
+            <span key={q} style={{ width: 40, height: 40, borderRadius: 20, background: 'rgba(45,58,46,0.9)', display: 'grid', placeItems: 'center', flex: 'none' }}><QuickMark q={q} apps={apps} size={18} /></span>
+          ))}
+        </div>
+      )
+    case 'playing':
+      return (
+        <div style={GRID_PANEL}>
+          <span style={{ fontSize: 12, color: muted }}>Now playing · Radio</span>
+          <span style={{ fontSize: 20, fontWeight: 500, marginTop: 3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Harbour Lights</span>
+          <span style={{ fontSize: 13, color: muted }}>Tessel</span>
+          <div style={{ flex: 1 }} />
+          <div style={{ display: 'flex', gap: 10 }}>{[0, 1].map((i) => <span key={i} style={{ width: 40, height: 40, borderRadius: 20, background: `${cfg.accent}E6` }} />)}</div>
+        </div>
+      )
+    case 'screentime':
+      return (
+        <div style={GRID_PANEL}>
+          <span style={{ fontSize: 12, color: muted }}>Screen time today</span>
+          <span style={{ fontSize: 22, fontWeight: 500, marginTop: 3 }}>2 h 15 min</span>
+          <span style={{ fontSize: 12, color: muted }}>Yesterday 3 h</span>
+          <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'flex-end', gap: 7, marginTop: 10, maxHeight: 100 }}>
+            {[0.6, 0.9, 0.4, 0.75, 1, 0.5, 0.7].map((v, i) => <div key={i} style={{ flex: 1, height: `${v * 100}%`, maxHeight: 90, borderRadius: 4, background: cfg.accent, opacity: i === 6 ? 1 : 0.45 }} />)}
+          </div>
+        </div>
+      )
+    case 'allapps':
+      return <div style={{ ...GRID_PANEL, alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 500 }}>All apps</div>
+    case 'continue': {
+      const [cols, tw] = gridTiles(w, h - 26, 190, 46, 1)
+      return (
+        <>
+          {title('Continue watching')}
+          <div style={{ display: 'flex', gap: GAP }}>
+            {['The Long Way Home', 'Harbour Lights', 'Salt Road', 'Night Ferry', 'Low Tide', 'Paper Kites'].slice(0, cols).map((name, i) => (
+              <div key={name} style={{ width: tw, flex: 'none' }}>
+                <div style={{ height: (tw * 9) / 16, borderRadius: 10, background: 'linear-gradient(160deg, #3d5a45, #22302a)', position: 'relative' }}>
+                  <div style={{ position: 'absolute', left: 10, right: 10, bottom: 8, height: 4, borderRadius: 2, background: `linear-gradient(90deg, ${cfg.accent} ${20 + i * 17}%, rgba(0,0,0,0.55) ${20 + i * 17}%)` }} />
+                </div>
+                <div style={{ marginTop: 7, fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</div>
+                <div style={{ fontSize: 12, color: muted }}>S1 · E{i + 2}</div>
+              </div>
+            ))}
+          </div>
+        </>
+      )
+    }
+    case 'apps':
+      return tiles(model(apps, cfg).dock, 'Favourites')
+    case 'recent':
+      return tiles(apps.slice(0, 8), 'Recently used')
+  }
+}
+
 export function HomePreview({ apps, cfg }: { apps: TvApp[]; cfg: HomeConfig }): ReactNode {
   const box = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(0.5)
@@ -459,6 +550,16 @@ export function HomePreview({ apps, cfg }: { apps: TvApp[]; cfg: HomeConfig }): 
           </div>
           <Sections apps={apps} cfg={cfg} width={W - SAFE_X - 56 - 24 - SAFE_X} dockW={196} showFolders={false} />
         </div>
+      </div>
+    )
+  } else if (cfg.layout === 'grid') {
+    // As on the TV: each block on its cells, inside the safe area.
+    body = (
+      <div style={{ position: 'relative', height: '100%', background: `linear-gradient(${shade(cfg, cfg.shade_top)}, transparent ${cfg.shade_top_reach}%)` }}>
+        {cfg.grid_blocks.map((b) => {
+          const r = gridRect(b, W, H, SAFE_X, SAFE_Y)
+          return <div key={b.id} style={{ position: 'absolute', left: r.left, top: r.top, width: r.width, height: r.height }}><GridFace b={b} w={r.width} h={r.height} cfg={cfg} apps={apps} /></div>
+        })}
       </div>
     )
   } else if (cfg.layout === 'carousel' || cfg.layout === 'fan') {

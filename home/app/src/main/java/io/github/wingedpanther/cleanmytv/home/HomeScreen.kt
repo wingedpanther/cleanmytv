@@ -153,10 +153,10 @@ import java.util.Calendar
 import java.util.Date
 
 // CleanMyTV's dark world: warm off-white and sand text on the green-black ground.
-private val TEXT = Color(0xFFF0EBE5)
-private val MUTED = Color(0xFFD7CFC4)
-private val TILE: Color get() = HomeColours.panel.copy(alpha = 0.9f)
-private val TILE_FOCUSED: Color get() = HomeColours.raised
+internal val TEXT = Color(0xFFF0EBE5)
+internal val MUTED = Color(0xFFD7CFC4)
+internal val TILE: Color get() = HomeColours.panel.copy(alpha = 0.9f)
+internal val TILE_FOCUSED: Color get() = HomeColours.raised
 
 /** A focused row in Home's menus: the accent, mixed into the tile so the light text still reads (#112). */
 private fun menuFocus(ui: Ui): Color = lerp(TILE, ui.accent, 0.45f)
@@ -185,7 +185,7 @@ private fun scrim(cfg: HomeConfig, alpha: Float): Color {
 // A 1080p TV is 960x540 dp; 5% of each edge stays clear because some TVs crop it.
 private val SAFE_X = 48.dp
 private val SAFE_Y = 27.dp
-private val GAP = 16.dp
+internal val GAP = 16.dp
 // Room on each side of a row so a focused tile's glow, shadow and zoom aren't clipped.
 private val BLEED = 22.dp
 // The strip at the bottom kept for the Bing caption: the safe edge, its one line, and a gap above it.
@@ -338,12 +338,12 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
 
     // Read again each time Home comes back, which is when the list can have changed.
     var recentPkgs by remember { mutableStateOf<List<String>>(emptyList()) }
-    val wantRecent = "recent" in cfg.sections
+    val wantRecent = if (cfg.layout == "grid") cfg.gridBlocks.any { it.id == "recent" } else "recent" in cfg.sections
     LaunchedEffect(appsVersion, wantRecent, apps) {
         if (wantRecent) recentPkgs = withContext(Dispatchers.Default) { Recent.apps(ctx, apps.map { it.pkg }.toSet()) }
     }
     // Screen time: read when Home comes back, and every few minutes while it stays.
-    val wantScreen = "screentime" in cfg.sections
+    val wantScreen = if (cfg.layout == "grid") cfg.gridBlocks.any { it.id == "screentime" } else "screentime" in cfg.sections
     var screenTime by remember { mutableStateOf<ScreenSummary?>(null) }
     var screenSeen by remember { mutableStateOf(false) }
     LaunchedEffect(appsVersion, wantScreen) {
@@ -356,7 +356,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
     // Continue watching: read when Home comes back, and when an app changes the list while Home is in front.
     // Changes while an app plays are left for the read when Home comes back, so playback isn't disturbed.
     // Glass and Teletext show what there is to continue whether or not the row is on.
-    val wantWatch = "watchnext" in cfg.sections || cfg.layout == "glass" || cfg.layout == "teletext" || cfg.layout == "carousel" || cfg.layout == "fan"
+    val wantWatch = "watchnext" in cfg.sections || cfg.layout == "glass" || cfg.layout == "teletext" || cfg.layout == "carousel" || cfg.layout == "fan" || (cfg.layout == "grid" && cfg.gridBlocks.any { it.id == "continue" })
     var watching by remember { mutableStateOf<List<WatchItem>>(emptyList()) }
     var watchRemoved by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
     var watchChanged by remember { mutableIntStateOf(0) }
@@ -649,6 +649,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
                 "glass" -> GlassLayout(home, ui, listOfNotNull(all["panel"]?.copy(label = tr("Control centre")), all["find"]?.copy(label = tr("Search"), icon = Icons.Outlined.Search))
                     .filter { !guest } + quick.filter { it.id != "panel" && it.id != "find" }, onQuick, onAllApps = { showAllApps = true }, moving, appsVersion, glassOnPhoto)
                 "teletext" -> TeletextLayout(home, ui, appsVersion, moving, textPick, textActions)
+                "grid" -> GridLayout(home, ui, quick, onQuick, onAllApps = { showAllApps = true })
                 "carousel", "fan" -> CardsLayout(home, ui, quick, onQuick, onAllApps = { showAllApps = true }, appsVersion, fan = cfg.layout == "fan")
                 else -> CompositionLocalProvider(LocalFrost provides frost) { ShelfLayout(home, ui, quick, onQuick) }
             }
@@ -731,7 +732,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
         // All apps has no Move in Glass and Bauhaus: an app outside the dock gets there from its menu. When the
         // dock is full, the menu names the app it replaces.
         val cap = if (cfg.layout == "glass") minOf(cfg.dockSize, GLASS_DOCK) else cfg.dockSize
-        val toDock = if (cfg.layout !in setOf("glass", "bau", "carousel", "fan") || app.pkg in dockPkgs || cap == 0) null else {
+        val toDock = if (cfg.layout !in setOf("glass", "bau", "carousel", "fan", "grid") || app.pkg in dockPkgs || cap == 0) null else {
             val out = home.dock.take(cap).takeIf { it.size >= cap }?.last()
             val what = if (cfg.layout == "bau") tr("Add to favourites") else tr("Add to the dock")
             (if (out != null) tr("{action}, in place of {app}", "action" to what, "app" to out.label) else what) to { pageMenu = null; addToDock(ctx, home, cfg, app.pkg, cap) }
@@ -1459,7 +1460,7 @@ private fun TileRow(section: String, list: List<TvApp>, ui: Ui, w: Dp, big: Bool
 
 /** [lifted]: the caller zooms the tile itself with [lift], so the surface doesn't. [white]: a white glow, for [blackOnWhite]. */
 @Composable
-private fun focusStyle(ui: Ui, shape: Shape, zoom: Float = 1.08f, lifted: Boolean = false, white: Boolean = false) = Triple(
+internal fun focusStyle(ui: Ui, shape: Shape, zoom: Float = 1.08f, lifted: Boolean = false, white: Boolean = false) = Triple(
     ClickableSurfaceDefaults.scale(focusedScale = if (ui.cfg.focus == "none" || (lifted && ui.cfg.focus == "lift")) 1f else zoom),
     ClickableSurfaceDefaults.glow(
         focusedGlow = when (ui.cfg.focus) {
@@ -1495,7 +1496,7 @@ private object Motion {
 
 /** Lift: the tile springs up on a soft shadow and, with tilt on, leans toward the move and settles. */
 @Composable
-private fun Modifier.lift(ui: Ui, shape: Shape, focused: Boolean): Modifier {
+internal fun Modifier.lift(ui: Ui, shape: Shape, focused: Boolean): Modifier {
     if (ui.cfg.focus != "lift") return this
     val scale by animateFloatAsState(if (focused) 1.09f else 1f, if (ui.motion) spring(dampingRatio = 0.62f, stiffness = 420f) else androidx.compose.animation.core.snap(), label = "lift")
     val lean = remember { Animatable(0f) }
@@ -1549,7 +1550,7 @@ private val PINNED = object : BringIntoViewSpec {
 }
 
 @Composable
-private fun Tile(section: String, app: TvApp, ui: Ui, size: Modifier, big: Boolean) {
+internal fun Tile(section: String, app: TvApp, ui: Ui, size: Modifier, big: Boolean) {
     val ctx = LocalContext.current
     val shape = tileShape(ui.shape, big)
     // Mono icons with the Glow focus: the focused tile goes white with a black logo, as the top-bar icons do (#119).
@@ -1632,7 +1633,7 @@ private fun WatchRow(home: Home, ui: Ui, w: Dp, rowSpec: BringIntoViewSpec, pad:
  * PIN first, as its tile does.
  */
 @Composable
-private fun WatchTile(item: WatchItem, app: TvApp?, ui: Ui, w: Dp) {
+internal fun WatchTile(item: WatchItem, app: TvApp?, ui: Ui, w: Dp) {
     val ctx = LocalContext.current
     val shape = RoundedCornerShape(10.dp)
     val (scale, glow, border) = focusStyle(ui, shape, lifted = true)
@@ -1881,7 +1882,7 @@ private fun NowPlayingCard(t: Track, ui: Ui) {
 
 /** Icon, temperature, today's high and low, and the place, in one muted line. MET Norway's data asks for its name. */
 @Composable
-private fun WeatherLine(ui: Ui, size: androidx.compose.ui.unit.TextUnit, modifier: Modifier = Modifier) {
+internal fun WeatherLine(ui: Ui, size: androidx.compose.ui.unit.TextUnit, modifier: Modifier = Modifier) {
     val w = ui.weather ?: return
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Image(weatherIcon(w.code, w.day), null, Modifier.size(with(androidx.compose.ui.platform.LocalDensity.current) { size.toDp() * 1.3f }), colorFilter = ColorFilter.tint(MUTED))
@@ -1895,7 +1896,7 @@ private fun WeatherLine(ui: Ui, size: androidx.compose.ui.unit.TextUnit, modifie
  * weather line's quiet style and size, so it reads from the sofa without crowding the clock.
  */
 @Composable
-private fun HourLine(ui: Ui, size: androidx.compose.ui.unit.TextUnit, modifier: Modifier = Modifier) {
+internal fun HourLine(ui: Ui, size: androidx.compose.ui.unit.TextUnit, modifier: Modifier = Modifier) {
     val hours = ui.weather?.hours?.takeIf { ui.cfg.weatherHours && it.isNotEmpty() } ?: return
     val ctx = LocalContext.current
     // "21:00" or "9 PM", as the TV keeps its clock.
@@ -1997,7 +1998,7 @@ private fun buttonFill(ui: Ui) = if (blackOnWhite(ui)) Color.White else ui.accen
 private fun buttonInk(ui: Ui) = if (blackOnWhite(ui)) Color.Black else onAccent(ui.accent)
 
 @Composable
-private fun RoundButton(icon: ImageVector, label: String, ui: Ui, onClick: () -> Unit) {
+internal fun RoundButton(icon: ImageVector, label: String, ui: Ui, onClick: () -> Unit) {
     val (scale, glow, border) = focusStyle(ui, RoundedCornerShape(50), zoom = 1.12f, white = blackOnWhite(ui))
     var focused by remember { mutableStateOf(false) }
     Surface(
@@ -2013,7 +2014,7 @@ private fun RoundButton(icon: ImageVector, label: String, ui: Ui, onClick: () ->
 }
 
 @Composable
-private fun QuickButton(a: QuickAction, ui: Ui, onQuick: (QuickAction) -> Unit) {
+internal fun QuickButton(a: QuickAction, ui: Ui, onQuick: (QuickAction) -> Unit) {
     val (scale, glow, border) = focusStyle(ui, RoundedCornerShape(50), zoom = 1.12f, white = blackOnWhite(ui))
     var focused by remember { mutableStateOf(false) }
     Surface(
@@ -2078,7 +2079,7 @@ private fun Greeting(cfg: HomeConfig, size: androidx.compose.ui.unit.TextUnit) {
 }
 
 @Composable
-private fun Clock(cfg: HomeConfig, timeSize: androidx.compose.ui.unit.TextUnit, dateSize: androidx.compose.ui.unit.TextUnit, align: Alignment.Horizontal) {
+internal fun Clock(cfg: HomeConfig, timeSize: androidx.compose.ui.unit.TextUnit, dateSize: androidx.compose.ui.unit.TextUnit, align: Alignment.Horizontal) {
     if (cfg.clock == "off") return
     var now by remember { mutableStateOf(Date()) }
     LaunchedEffect(Unit) { while (true) { now = Date(); delay(1000L - System.currentTimeMillis() % 1000) } }

@@ -136,7 +136,7 @@ describe('CleanMyTV Home', () => {
     expect(cfg).toMatchObject({ layout: 'rail', quick: ['settings', 'wifi'], sections: ['grid', 'dock'], top_space: 80 })
     expect(cfg.rows).toEqual([{ name: 'Watch', apps: ['com.netflix.ninja'] }])
     expect(cfg.folders[0].name).toBe("Kids' stuff")
-    await expect(H.setConfig({ layout: 'grid' as never })).rejects.toThrow(/layout/)
+    await expect(H.setConfig({ layout: 'mosaic' as never })).rejects.toThrow(/layout/)
     await expect(H.setConfig({ quick: ['settings', 'reboot' as never] })).rejects.toThrow(/quick/)
     await expect(H.setConfig({ folders: [{ name: '', apps: [] }] })).rejects.toThrow(/folders/)
     await expect(H.setConfig({ rows: [{ name: 'x', apps: ['bad;pkg'] }] })).rejects.toThrow(/rows/)

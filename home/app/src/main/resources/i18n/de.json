@@ -738,7 +738,7 @@
   "This TV": "Dieser TV",
   "OK again turns it off": "Nochmal OK schaltet es aus",
   "Sleep now": "Ausschalten",
-  "style arrangement sidebar left panel bau bauhaus clock glass teletext text carousel fan cards recent": "Stil Anordnung Seitenleiste linke Leiste Bau Bauhaus Uhr Glas Teletext Text Karussell Fächer Karten zuletzt",
+  "style arrangement sidebar left panel bau bauhaus clock glass teletext text carousel fan cards recent grid blocks": "Stil Anordnung Seitenleiste linke Leiste Bau Bauhaus Uhr Glas Teletext Text Karussell Fächer Karten zuletzt Raster Blöcke",
   "today": "heute",
   "yesterday": "gestern",
   "{n} days ago": "vor {n} Tagen",
@@ -847,5 +847,7 @@
   "Fan": "Fächer",
   "Carousel and Fan draw their own dark room and keep the TV's usual sans. The wallpaper and font here apply to the other layouts.": "Karussell und Fächer zeichnen ihren eigenen dunklen Raum und behalten die übliche Schrift des Fernsehers. Hintergrundbild und Schrift hier gelten für die anderen Layouts.",
   "App icons on the cards": "App-Icons auf den Karten",
-  "Off: each card in a plain colour": "Aus: jede Karte in einer einfachen Farbe"
+  "Off: each card in a plain colour": "Aus: jede Karte in einer einfachen Farbe",
+  "Grid": "Raster",
+  "Grid shows the blocks where you put them in the CleanMyTV app on your computer. Arrange them there.": "Raster zeigt die Blöcke dort, wo du sie in der CleanMyTV-App auf deinem Computer platziert hast. Ordne sie dort an."
 }

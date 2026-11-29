@@ -85,6 +85,7 @@ data class HomeConfig(
     val pinFocus: Boolean = false, // the focused tile stays put and the row slides under it
     val focusUsual: Boolean = false, // Home opens on the app usually opened at this hour (Usual)
     val tilt: Boolean = false, // with lift: the tile leans toward the move, then settles
+    val gridBlocks: List<GridBlock> = GridBlocks.DEFAULT, // Grid: where each block sits, as arranged in the desktop app
     val cardIcons: Boolean = true, // Carousel and Fan: the app's banner or icon on each card; off, a plain colour
     val glassBanners: Boolean = false, // Glass's dock and All apps show banners instead of name tiles
     val glassBackdrop: String = "slate", // Glass over its own slate, or over the owner's wallpaper ("wallpaper")
@@ -221,6 +222,7 @@ data class HomeConfig(
         .put("tilt", tilt)
         .put("glass_banners", glassBanners)
         .put("card_icons", cardIcons)
+        .put("grid_blocks", GridBlocks.json(gridBlocks))
         .put("glass_backdrop", glassBackdrop)
         .put("glass_headline", glassHeadline)
         .put("glass_backdrop_v", 2) // see ConfigStore.load
@@ -383,7 +385,7 @@ data class HomeConfig(
                 powerOnInput = bool("power_on_input", base.powerOnInput),
                 powerOnTarget = if (o.has("power_on_target")) o.optString("power_on_target").takeIf { it.isEmpty() || INPUT_ID.matches(it) } ?: base.powerOnTarget else base.powerOnTarget,
                 powerOnWait = if (o.has("power_on_wait")) o.optInt("power_on_wait", -1).takeIf { it in POWER_ON_WAITS } ?: base.powerOnWait else base.powerOnWait,
-                layout = choice("layout", base.layout, setOf("shelf", "split", "rail", "bau", "glass", "teletext", "carousel", "fan")),
+                layout = choice("layout", base.layout, setOf("shelf", "split", "rail", "bau", "glass", "teletext", "carousel", "fan", "grid")),
                 sections = strings("sections", SECTIONS) ?: base.sections,
                 topSpace = int("top_space", base.topSpace, 0, 80),
                 quick = o.optJSONArray("quick")?.let { a ->
@@ -420,6 +422,7 @@ data class HomeConfig(
                 tilt = bool("tilt", base.tilt),
                 glassBanners = bool("glass_banners", base.glassBanners),
                 cardIcons = bool("card_icons", base.cardIcons),
+                gridBlocks = GridBlocks.parse(o.optJSONArray("grid_blocks")) ?: base.gridBlocks,
                 glassBackdrop = choice("glass_backdrop", base.glassBackdrop, setOf("wallpaper", "slate")),
                 glassHeadline = bool("glass_headline", base.glassHeadline),
                 iconStyle = choice("icon_style", base.iconStyle, setOf("banner", "colour", "mono", "duo")),

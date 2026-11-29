@@ -1527,5 +1527,18 @@
   "The dock's apps as overlapping cards, the one you are on in front, with its name large on the left. Its own dark room: the wallpaper doesn't apply.": "Las apps del dock como tarjetas superpuestas, la actual delante, con su nombre grande a la izquierda. Su propia sala oscura: el fondo de pantalla no se aplica.",
   "App icons on the cards": "Iconos de aplicaciones en las tarjetas",
   "Each card shows the app's banner, or its icon in the Icon style from Look & wallpaper. Off, each card is a plain colour.": "Cada tarjeta muestra el banner de la app, o su icono en el estilo de iconos de Aspecto y fondo. Desactivado, cada tarjeta es de un color liso.",
-  "Carousel and Fan keep the TV's usual sans. The font here is for the other layouts.": "Carrusel y Abanico mantienen la fuente habitual del televisor. La fuente de aquí es para los demás diseños."
+  "Carousel and Fan keep the TV's usual sans. The font here is for the other layouts.": "Carrusel y Abanico mantienen la fuente habitual del televisor. La fuente de aquí es para los demás diseños.",
+  "Grid": "Cuadrícula",
+  "Your own arrangement: drag the clock, weather, dock, Continue watching and the other blocks onto a grid of 12 by 6 cells, here in the app. One screen, nothing scrolls.": "Tu propia disposición: arrastra el reloj, el tiempo, el dock, Seguir viendo y los demás bloques a una cuadrícula de 12 por 6 celdas, aquí en la app. Una sola pantalla, nada se desplaza.",
+  "Arrange the blocks": "Coloca los bloques",
+  "Start again": "Empezar de nuevo",
+  "Drag a block to move it. Drag its corner to resize it. It turns red where it doesn't fit, and goes back when you let go there.": "Arrastra un bloque para moverlo. Arrastra su esquina para cambiar el tamaño. Se pone rojo donde no cabe y vuelve a su sitio si lo sueltas ahí.",
+  "The TV screen as a grid": "La pantalla del televisor como cuadrícula",
+  "Resize": "Cambiar tamaño",
+  "{name}: column {c}, row {r}, {w} wide, {h} tall": "{name}: columna {c}, fila {r}, {w} de ancho, {h} de alto",
+  "Pick a block to see where it is.": "Elige un bloque para ver dónde está.",
+  "No room. Move or shrink a block first.": "No hay sitio. Mueve o reduce un bloque primero.",
+  "Take off: {name}": "Quitar: {name}",
+  "Add: {name}": "Añadir: {name}",
+  "Top bar icons": "Iconos de la barra superior"
 }

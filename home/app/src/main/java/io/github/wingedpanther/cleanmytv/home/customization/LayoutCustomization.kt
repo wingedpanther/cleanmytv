@@ -62,10 +62,12 @@ fun LayoutCustomization(config: HomeConfig, ctx: Context) {
         // --- Layout Mode & Top Space ---
         TvRadioGroup(
             title = tr("Layout"),
-            options = listOf("shelf" to tr("Shelf"), "split" to tr("Split"), "rail" to tr("Rail"), "bau" to "Bauhaus", "glass" to tr("Glass"), "teletext" to "Teletext", "carousel" to tr("Carousel"), "fan" to tr("Fan")),
+            options = listOf("shelf" to tr("Shelf"), "split" to tr("Split"), "rail" to tr("Rail"), "bau" to "Bauhaus", "glass" to tr("Glass"), "teletext" to "Teletext", "carousel" to tr("Carousel"), "fan" to tr("Fan"), "grid" to tr("Grid")),
             current = config.layout,
             onSelect = { ConfigStore.update(ctx, JSONObject().put("layout", it)) }
         )
+
+        if (config.layout == "grid") Alert(text = tr("Grid shows the blocks where you put them in the CleanMyTV app on your computer. Arrange them there."), modifier = Modifier.fillMaxWidth())
 
         if (config.layout == "glass") {
             TvRadioGroup(
@@ -96,7 +98,7 @@ fun LayoutCustomization(config: HomeConfig, ctx: Context) {
         )
 
         // Glass and Teletext place their own rows, so they leave out the space and these sections (W5).
-        val simple = config.layout in setOf("glass", "teletext", "carousel", "fan")
+        val simple = config.layout in setOf("glass", "teletext", "carousel", "fan", "grid")
         if (!simple) TvSlider(
             title = tr("Space above the apps"),
             value = config.topSpace,

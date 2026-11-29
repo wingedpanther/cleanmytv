@@ -1,5 +1,6 @@
 // The contract between the main process (talks to the TV) and the renderer (the UI).
 // Every call goes through window.cytv, which the preload script builds from this interface.
+import type { GridBlock } from './grid'
 import type { Lang } from './i18n'
 import type { SymptomId } from './symptoms'
 
@@ -222,7 +223,7 @@ export interface HomeStatus {
   googleKept?: boolean
 }
 
-export type HomeLayout = 'shelf' | 'split' | 'rail' | 'bau' | 'glass' | 'teletext' | 'carousel' | 'fan'
+export type HomeLayout = 'shelf' | 'split' | 'rail' | 'bau' | 'glass' | 'teletext' | 'carousel' | 'fan' | 'grid'
 export type HomeSection = 'nowplaying' | 'recent' | 'screentime' | 'dock' | 'watchnext' | 'rows' | 'folders' | 'grid'
 export type QuickId = 'settings' | 'wifi' | 'inputs' | 'bluetooth' | 'display' | 'apps' | 'sleep' | 'search' | 'music' | 'panel' | 'themes' | 'fireplace' | 'memory' | 'customize' | 'timer' | 'screentime' | 'guest' | 'find' | 'allapps'
 /** A saved look for the day and night switch. */
@@ -383,6 +384,8 @@ export interface HomeConfig {
   glass_banners: boolean
   /** Carousel and Fan: the app's banner or icon on each card; off, a plain colour. */
   card_icons: boolean
+  /** Grid: where each block sits, as arranged in the editor. */
+  grid_blocks: GridBlock[]
   /** Glass over the owner's wallpaper, or over its own slate (launcher 1.13.23). */
   glass_backdrop: 'wallpaper' | 'slate'
   /** Glass shows the focused app's name big above the dock; off, only a continue-watching headline (launcher 1.13.36). */

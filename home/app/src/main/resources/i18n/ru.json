@@ -738,7 +738,7 @@
   "This TV": "Этот ТВ",
   "OK again turns it off": "Ещё раз OK — выключить",
   "Sleep now": "Выключить",
-  "style arrangement sidebar left panel bau bauhaus clock glass teletext text carousel fan cards recent": "стиль расположение боковая панель слева bau баухаус часы стекло телетекст текст карусель веер карточки недавние",
+  "style arrangement sidebar left panel bau bauhaus clock glass teletext text carousel fan cards recent grid blocks": "стиль расположение боковая панель слева bau баухаус часы стекло телетекст текст карусель веер карточки недавние сетка блоки",
   "today": "сегодня",
   "yesterday": "вчера",
   "{n} days ago": "{n} дн. назад",
@@ -847,5 +847,7 @@
   "Fan": "Веер",
   "Carousel and Fan draw their own dark room and keep the TV's usual sans. The wallpaper and font here apply to the other layouts.": "Карусель и Веер рисуют собственный тёмный фон и сохраняют обычный шрифт телевизора. Обои и шрифт здесь применяются к остальным раскладкам.",
   "App icons on the cards": "Значки приложений на карточках",
-  "Off: each card in a plain colour": "Выкл.: каждая карточка одного цвета"
+  "Off: each card in a plain colour": "Выкл.: каждая карточка одного цвета",
+  "Grid": "Сетка",
+  "Grid shows the blocks where you put them in the CleanMyTV app on your computer. Arrange them there.": "Сетка показывает блоки там, где вы разместили их в приложении CleanMyTV на компьютере. Расставляйте их там."
 }
