@@ -143,6 +143,13 @@ describe('upstream lists', () => {
     expect(inferred!.id).toBe('xiaomi-mitv-mssp3')
   })
 
+  it('offers the 4K Pro list to the first onn 4K Pro, and the 4K Plus list to other onn boxes (#159)', () => {
+    const pro = { host: '', model: 'onn. Streaming Device 4K pro', device: 'SNA', product: 'jarvis', manufacturer: 'onn', release: '12', sdk: 31, build: '', adbSecure: '1' }
+    const inferred = (probe: typeof pro): string | undefined => D.lists(probe).find((l) => l.title.startsWith('Inferred for your'))?.id
+    expect(inferred(pro)).toBe('onn-4k-pro-gen2')
+    expect(inferred({ ...pro, model: 'onn. 4K Streaming Stick', device: 'nowhere', product: 'nowhere' })).toBe('onn-4k-plus-2025')
+  })
+
   it("matches a model that only the list's tv.json names", () => {
     const all = D.lists({ host: '', model: '55PUS7906/12', device: '55PUS7906', product: 'PH_55PUS7906', manufacturer: 'Philips', release: '11', sdk: 30, build: '', adbSecure: '1' })
     expect(all[1].id).toBe('philips-50pud7406')

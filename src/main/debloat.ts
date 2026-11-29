@@ -240,7 +240,10 @@ const titleOf = (l: Upstream): string => (l.also ? `${l.title} ${t('Also fits th
  */
 const DEVICE_FAMILIES: Array<{ label: string; manufacturers: string[]; modelPrefixes: string[]; baseListId: string }> = [
   { label: 'Xiaomi / Mi TV', manufacturers: ['xiaomi', 'redmi'], modelPrefixes: ['mitv', 'mssp', 'mftr'], baseListId: 'xiaomi-mitv-mssp3' },
-  { label: 'TCL', manufacturers: ['tcl', 'thomson'], modelPrefixes: [], baseListId: 'tcl-c755-google-tv' }
+  { label: 'TCL', manufacturers: ['tcl', 'thomson'], modelPrefixes: [], baseListId: 'tcl-c755-google-tv' },
+  // The first 4K Pro (device SNA, Android 12) shares its build family (jarvis) with the Gen 2 list (#159).
+  { label: 'onn 4K Pro', manufacturers: [], modelPrefixes: ['onn. streaming device 4k pro', 'onn 4k pro'], baseListId: 'onn-4k-pro-gen2' },
+  { label: 'onn', manufacturers: ['onn'], modelPrefixes: [], baseListId: 'onn-4k-plus-2025' }
 ]
 
 /** tv.json brands read "Amazon Fire TV" or "SHARP"; ro.product.manufacturer reads "Amazon" or "Sharp". */
