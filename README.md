@@ -17,7 +17,7 @@ If CleanMyTV made your TV nicer to use, you can [buy me a coffee](https://buymea
 
 ### New in 0.14.1
 
-Fixes from your reports after 0.14.0. CleanMyTV Home is now 1.13.52.
+Fixes from your reports after 0.14.0. CleanMyTV Home is now 1.13.53.
 
 - **Restore after an update (#152):** Restore no longer greys out after the app is updated or installed
   in another folder. It finds the restore point it saved before.
@@ -28,6 +28,10 @@ Fixes from your reports after 0.14.0. CleanMyTV Home is now 1.13.52.
 - **Control centre:** the buttons at the bottom fit in every language, sticks and boxes no longer show
   volume and brightness they can't change, and All apps can be reached in Glass with an empty dock.
 - **Boxes that report a newer Android than they run:** the app names the real version when Home can't go on.
+- **onn boxes (#159):** an onn box the app doesn't know gets an onn list suggested.
+- **Music bars and surround sound (#154):** when the TV sends Dolby or DTS over HDMI, Home keeps the bars
+  off, since on some boxes they break that sound in other apps until a restart. Music bars has a switch to
+  use them anyway.
 
 Older releases: the [changelog](docs/CHANGELOG.md) or the [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 
