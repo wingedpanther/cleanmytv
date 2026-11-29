@@ -30,6 +30,7 @@ import androidx.tv.material3.Text
 import io.github.wingedpanther.cleanmytv.home.ConfigStore
 import io.github.wingedpanther.cleanmytv.home.Fire
 import io.github.wingedpanther.cleanmytv.home.HomeConfig
+import io.github.wingedpanther.cleanmytv.home.Surround
 import io.github.wingedpanther.cleanmytv.home.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -48,6 +49,21 @@ fun VisualizerCustomization(config: HomeConfig, ctx: Context) {
             checked = config.visualiser,
             onCheckedChange = { ConfigStore.update(ctx, JSONObject().put("visualiser", it)) }
         )
+
+        // #154: on some boxes the bars break Dolby and DTS in other apps until a restart.
+        if (remember { Surround.out(ctx) }) {
+            Text(
+                tr("This TV sends Dolby or DTS sound over HDMI. On some boxes the bars break that sound in other apps until a restart, so Home keeps them off."),
+                color = MUTED_COLOR, fontSize = 13.sp,
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0x11FFFFFF)).padding(14.dp)
+            )
+            TvSwitch(
+                title = tr("Use them with surround sound"),
+                subtitle = tr("Turn on if Dolby and DTS still play in your apps with the bars on"),
+                checked = config.vizSurround,
+                onCheckedChange = { ConfigStore.update(ctx, JSONObject().put("viz_surround", it)) }
+            )
+        }
 
         TvRadioGroup(
             title = tr("Style"),

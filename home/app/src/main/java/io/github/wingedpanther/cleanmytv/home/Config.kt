@@ -177,6 +177,7 @@ data class HomeConfig(
     val vizColour: String = "accent", // accent, rainbow, white
     val vizPeaks: Boolean = true,
     val vizSensitivity: Int = 100, // percent
+    val vizSurround: Boolean = false, // run the bars even when HDMI takes Dolby or DTS (#154)
     val editOnTv: Boolean = false, // the on-TV editor (experimental), off until the owner turns it on in the desktop app
 ) {
     fun toJson(): JSONObject = JSONObject()
@@ -292,6 +293,7 @@ data class HomeConfig(
         .put("viz_colour", vizColour)
         .put("viz_peaks", vizPeaks)
         .put("viz_sensitivity", vizSensitivity)
+        .put("viz_surround", vizSurround)
         .put("edit_on_tv", editOnTv)
 
     companion object {
@@ -493,6 +495,7 @@ data class HomeConfig(
                 vizColour = choice("viz_colour", base.vizColour, setOf("accent", "rainbow", "white")),
                 vizPeaks = bool("viz_peaks", base.vizPeaks),
                 vizSensitivity = int("viz_sensitivity", base.vizSensitivity, 25, 300),
+                vizSurround = bool("viz_surround", base.vizSurround),
                 editOnTv = bool("edit_on_tv", base.editOnTv),
             )
         }

@@ -117,7 +117,7 @@ val SETTINGS_INDEX: List<Findable> = run {
         Findable("The card on Home", "screen time card colour color background opacity transparent text bars", S),
         Findable("Daily goal", "screen time goal hours too much reminder note", S),
         Findable("Clear the history", "screen time delete history forget", S),
-        Findable("Music bars", "visualiser visualizer equaliser equalizer audio sound bars", V),
+        Findable("Music bars", "visualiser visualizer equaliser equalizer audio sound bars surround dolby dts", V),
         Findable("Music bars style and colour", "rainbow bars wave mirror height opacity sensitivity", V),
         Findable("Fireplace", "fire ambient cosy cozy log", F),
         Findable("Fireplace sound and timer", "crackle volume turn off timer", F),

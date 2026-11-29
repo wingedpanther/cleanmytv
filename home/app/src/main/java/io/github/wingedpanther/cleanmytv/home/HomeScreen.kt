@@ -292,7 +292,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
     var swallowUp by remember { mutableStateOf(false) }
     LaunchedEffect(appsVersion) { idle = false; lastPress = System.currentTimeMillis() } // Home came back into view
 
-    LaunchedEffect(cfg.vizBars, cfg.vizSensitivity, cfg.visualiser, idle) {
+    LaunchedEffect(cfg.vizBars, cfg.vizSensitivity, cfg.visualiser, cfg.vizSurround, idle) {
         visualiser.bars = cfg.vizBars
         visualiser.sensitivity = cfg.vizSensitivity / 100f
         if (cfg.visualiser && !idle) visualiser.start(ctx) else visualiser.stop()

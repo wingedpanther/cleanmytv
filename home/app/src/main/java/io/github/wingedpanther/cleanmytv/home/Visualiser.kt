@@ -22,7 +22,7 @@ import kotlin.math.sqrt
  * an automatic gain that follows how loud the song is, so quiet and loud tracks both fill the range.
  */
 class Visualiser {
-    enum class State { NO_PERMISSION, WAITING, LIVE, SILENT, FAILED }
+    enum class State { NO_PERMISSION, SURROUND, WAITING, LIVE, SILENT, FAILED }
 
     private val _levels = MutableStateFlow(FloatArray(0))
     /** Target heights, 0..1, updated at the capture rate. The UI eases toward them every frame. */
@@ -49,6 +49,11 @@ class Visualiser {
         if (viz != null || !inFront) return
         if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             _state.value = State.NO_PERMISSION
+            return
+        }
+        if (!ConfigStore.config.value.vizSurround && Surround.out(ctx)) {
+            _state.value = State.SURROUND
+            Log.i(TAG, "visualiser off: HDMI takes Dolby or DTS (#154)")
             return
         }
         audio = ctx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
