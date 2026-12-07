@@ -17,7 +17,7 @@ If CleanMyTV made your TV nicer to use, you can [buy me a coffee](https://buymea
 
 ### New in 0.14.1
 
-Fixes from your reports after 0.14.0. CleanMyTV Home is now 1.13.54.
+Fixes for bugs reported on GitHub and Discord since 0.14.0, and Brazilian Portuguese. CleanMyTV Home is now 1.13.54.
 
 - **Restore after an update (#152):** Restore no longer greys out after the app is updated or installed
   in another folder. It finds the restore point it saved before.
