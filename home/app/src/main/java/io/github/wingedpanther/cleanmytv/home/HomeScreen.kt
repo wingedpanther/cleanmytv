@@ -192,6 +192,9 @@ private val SAFE_Y = 27.dp
 
 /** How tall the music bars are when they're on, so a layout can keep its bottom row above them; 0 when they're off. */
 internal val LocalBarsRoom = compositionLocalOf { 0.dp }
+
+/** The music bars, for a layout that paints its own background and draws them just above it, behind its content. */
+internal val LocalBarsLayer = compositionLocalOf<(@Composable (Modifier) -> Unit)?> { null }
 internal val GAP = 16.dp
 // Room on each side of a row so a focused tile's glow, shadow and zoom aren't clipped.
 private val BLEED = 22.dp
@@ -653,9 +656,17 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
             if (!text && !glass && cfg.shadeBottom > 0 && cfg.shadeBottomReach > 0) {
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(1f - cfg.shadeBottomReach / 100f to Color.Transparent, 1f to scrim(cfg, cfg.shadeBottom / 100f))))
             }
-            // The music bars draw over the bottom of the screen: layouts lift what sits there above them (L1).
-            val barsRoom = if (cfg.visualiser && !text) (LocalConfiguration.current.screenHeightDp * cfg.vizHeight / 100f).dp else 0.dp
-            CompositionLocalProvider(LocalBarsRoom provides barsRoom) { when (cfg.layout) {
+            // The music bars and what sits at the bottom of the screen (L1, #176). Layouts lift their bottom row by the
+            // bars' usual height, 12% of the screen, never more, so a taller setting can't squash them. In Glass, Grid,
+            // Carousel and Fan the bars are drawn behind the content, so taller bars rise behind the dock and the cards
+            // instead of over them. Carousel and Fan paint their own room, so they draw the bars themselves, on top of it.
+            val barsOn = cfg.visualiser && !text
+            val screenH = LocalConfiguration.current.screenHeightDp
+            val barsRoom = if (barsOn) (screenH * minOf(cfg.vizHeight, 12) / 100f).dp else 0.dp
+            val barsBehind = cfg.layout in setOf("glass", "grid", "carousel", "fan")
+            val barsLayer: (@Composable (Modifier) -> Unit)? = if (barsOn && barsBehind) { m -> Bars(visualiser, cfg, accent, m) } else null
+            if (barsLayer != null && cfg.layout != "carousel" && cfg.layout != "fan") barsLayer(Modifier.align(Alignment.BottomCenter).fillMaxWidth())
+            CompositionLocalProvider(LocalBarsRoom provides barsRoom, LocalBarsLayer provides barsLayer) { when (cfg.layout) {
                 "split" -> SplitLayout(home, ui, quick, onQuick)
                 "rail" -> RailLayout(home, ui, quick, onQuick)
                 // Search is only in Quick settings (Control centre in Glass) in these two, so it always leads.
@@ -670,7 +681,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
                 else -> CompositionLocalProvider(LocalFrost provides frost) { ShelfLayout(home, ui, quick, onQuick) }
             } }
             if (!text) shownCaption?.let { BingCaption(it, visualiser, cfg, Modifier.align(Alignment.BottomEnd).padding(start = SAFE_X, end = SAFE_X, bottom = SAFE_Y)) }
-            if (cfg.visualiser && !text) Bars(visualiser, cfg, accent, Modifier.align(Alignment.BottomCenter).fillMaxWidth())
+            if (barsOn && !barsBehind) Bars(visualiser, cfg, accent, Modifier.align(Alignment.BottomCenter).fillMaxWidth())
         }
         if (shown < 1f) IdleScreen(ui, Modifier.fillMaxSize().graphicsLayer { alpha = 1f - shown })
         val tipShown by animateFloatAsState(if (tip && !idle && moving == null && !text) 1f else 0f, tween(400), label = "tip")

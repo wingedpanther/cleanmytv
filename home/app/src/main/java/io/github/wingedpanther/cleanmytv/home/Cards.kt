@@ -145,6 +145,7 @@ internal fun CardsLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: 
         val centre = Offset(size.width * (if (fan) 0.66f else 0.5f), size.height * 0.55f)
         drawRect(Brush.radialGradient(listOf(tint.copy(alpha = 0.36f), Color.Transparent), center = centre, radius = size.width * 0.42f))
     }) {
+        LocalBarsLayer.current?.invoke(Modifier.align(Alignment.BottomCenter).fillMaxWidth())
         val screen = maxWidth
         val middle = maxHeight * (if (fan) 0.52f else 0.49f)
         // Now playing and Screen time, when they're on in Sections, as a slim row under the top bar (L2).
