@@ -851,5 +851,6 @@
   "App icons on the cards": "App-Icons auf den Karten",
   "Off: each card in a plain colour": "Aus: jede Karte in einer einfachen Farbe",
   "Grid": "Raster",
-  "Grid shows the blocks where you put them in the CleanMyTV app on your computer. Arrange them there.": "Raster zeigt die Blöcke dort, wo du sie in der CleanMyTV-App auf deinem Computer platziert hast. Ordne sie dort an."
+  "Grid shows the blocks where you put them in the CleanMyTV app on your computer. Arrange them there.": "Raster zeigt die Blöcke dort, wo du sie in der CleanMyTV-App auf deinem Computer platziert hast. Ordne sie dort an.",
+  "Needs usage access. CleanMyTV on a computer turns it on when you pick this layout there.": "Braucht Zugriff auf die Nutzungsdaten. CleanMyTV am Computer schaltet ihn ein, wenn du dieses Layout dort wählst."
 }

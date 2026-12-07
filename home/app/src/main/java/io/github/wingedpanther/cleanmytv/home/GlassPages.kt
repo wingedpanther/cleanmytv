@@ -138,6 +138,7 @@ internal fun GlassApps(cfg: HomeConfig, apps: List<TvApp>, onOpen: (TvApp) -> Un
                                     Text(a.label, color = if (f) GLASS_INK else Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.01).em,
                                         textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }
+                                if (Lock.isLocked(cfg, a.pkg)) Box(Modifier.fillMaxSize()) { LockBadge(Modifier.align(Alignment.TopEnd)) }
                             }
                             // In the row gap under the focused tile: its name under a banner, else where it came from.
                             // It may run past the tile, so it starts at the left edge in the first column and

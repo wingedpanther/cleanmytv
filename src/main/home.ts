@@ -14,7 +14,7 @@ import { keepLauncher, keptLauncher, mustKeep } from './kept'
 import { themeName } from '@shared/themes'
 import { noteKeyboard } from './keyboard'
 import { englishOf, t, UiError } from './i18n'
-import type { ApplyResult, HomeButton, HomeConfig, HomeGroup, HomeStatus, InstallResult, KeyPress, LookSlot, QuickId, ScreenDay, ScreenTimeData, ThemePackItem, TvApp } from '@shared/api'
+import type { ApplyResult, HomeButton, HomeConfig, HomeGroup, HomeSection, HomeStatus, InstallResult, KeyPress, LookSlot, QuickId, ScreenDay, ScreenTimeData, ThemePackItem, TvApp } from '@shared/api'
 
 const TASK = 'install'
 const MAIN = `${HOME_PKG}/.MainActivity`
@@ -240,7 +240,7 @@ export async function install(chosen?: string): Promise<InstallResult> {
   if (cfg && cfg.stock_redirect !== (redirect ?? '')) cfg = await setConfig({ stock_redirect: redirect ?? '' }).catch(() => cfg)
   // Android switches accessibility services off when their app is reinstalled: turn the service back on.
   if (cfg && needsService(cfg)) await addService(KEY_SERVICE)
-  if (cfg) await nowPlayingAccess(cfg.sections.includes('nowplaying'))
+  if (cfg) await nowPlayingAccess(shows(cfg, 'nowplaying'))
   if (cfg) await usageAccess(wantsUsage(cfg))
   await noteKeyboard((await T.sh(TASK, 'settings get secure default_input_method', { quiet: true }).catch(() => '')).trim())
   const again = restored ? ` ${t("It started empty, so your settings and wallpaper came back from this computer's copy.")}` : ''
@@ -858,10 +858,12 @@ export async function setConfig(change: Partial<HomeConfig>): Promise<HomeConfig
   // People paste the activity log into public bug reports.
   log('theme', 'cmd', `set ${JSON.stringify(checked, (k, v) => (PRIVATE_SETTINGS.includes(k) ? '(hidden)' : v))}`)
   const cfg = keep(parse(await call('set64', Buffer.from(json).toString('base64'))))
-  if (change.sections) await nowPlayingAccess(cfg.sections.includes('nowplaying'))
-  if (change.sections || change.focus_usual !== undefined) await usageAccess(wantsUsage(cfg))
+  // Grid's blocks decide what it shows, so a new layout or new blocks can need a grant as much as Sections can.
+  const shown = change.sections !== undefined || change.layout !== undefined || change.grid_blocks !== undefined
+  if (shown) await nowPlayingAccess(shows(cfg, 'nowplaying'))
+  if (shown || change.focus_usual !== undefined) await usageAccess(wantsUsage(cfg))
   // A Home that updated itself never had the install's grant. Never taken back: Android stops Home to do that.
-  if (change.sections && cfg.sections.includes('watchnext')) await watchNextAccess('theme')
+  if (shown && wantsWatchNext(cfg)) await watchNextAccess('theme')
   // Going back to the input at power on (#94) is the remote-button service's job too.
   // So is bedtime: the service shows the note and puts the TV to sleep. And Screen time's daily goal note.
   const goal = checked.screen_goal as number | undefined
@@ -991,8 +993,18 @@ async function nowPlayingAccess(on: boolean): Promise<void> {
   await T.sh('theme', next.length ? `settings put secure enabled_notification_listeners ${next.join(':')}` : 'settings delete secure enabled_notification_listeners').catch(() => '')
 }
 
+/** Grid's blocks that show a section's data, by the section's name. */
+const GRID_SECTION: Partial<Record<HomeSection, string>> = { nowplaying: 'playing', watchnext: 'continue', recent: 'recent', screentime: 'screentime' }
+
+/** Whether Home shows [section]: as a block on Grid, which has no Sections list, and from Sections on the rest. */
+const shows = (cfg: HomeConfig, section: HomeSection): boolean =>
+  cfg.layout === 'grid' ? (cfg.grid_blocks ?? []).some((b) => b.id === GRID_SECTION[section]) : cfg.sections.includes(section)
+
 /** Recently used and Screen time read which apps the TV had in front. */
-const wantsUsage = (cfg: HomeConfig): boolean => cfg.sections.includes('recent') || cfg.sections.includes('screentime') || cfg.focus_usual
+const wantsUsage = (cfg: HomeConfig): boolean => shows(cfg, 'recent') || shows(cfg, 'screentime') || cfg.focus_usual
+
+/** Continue watching, which Teletext always has. */
+const wantsWatchNext = (cfg: HomeConfig): boolean => shows(cfg, 'watchnext') || cfg.layout === 'teletext'
 
 /** Lets the launcher see which apps the TV opened, for Recently used, Screen time and the usual app; on only while one of them is. */
 async function usageAccess(on: boolean): Promise<void> {

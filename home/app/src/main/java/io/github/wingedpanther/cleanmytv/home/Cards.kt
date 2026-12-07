@@ -228,6 +228,7 @@ private fun CardFace(app: TvApp, section: String, item: WatchItem?, ui: Ui, widt
                 Text(item.title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 5.dp))
                 item.progress?.let { CardsProgress(it, Modifier.padding(top = 9.dp).fillMaxWidth()) }
             }
+            if (Lock.isLocked(ui.cfg, app.pkg)) LockBadge(Modifier.align(Alignment.TopEnd).padding(6.dp))
         }
     }
 }

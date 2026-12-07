@@ -8,6 +8,7 @@ import { configurePaths } from '../src/main/paths'
 import { setSinks } from '../src/main/log'
 import * as T from '../src/main/tv'
 import * as L from '../src/main/launcher'
+import { GRID_DEFAULT } from '../src/shared/grid'
 import * as H from '../src/main/home'
 import * as D from '../src/main/debloat'
 import { bugReport } from '../src/main/report'
@@ -482,6 +483,28 @@ describe('CleanMyTV Home', () => {
     const grants = tv.commands.filter((c) => c.includes('READ_TV_LISTINGS')).length
     await H.setConfig({ sections: ['dock', 'grid'] })
     expect(tv.commands.filter((c) => c.includes('READ_TV_LISTINGS'))).toHaveLength(grants)
+  })
+
+  it('gives Grid the access its blocks need, since Grid has no Sections list', async () => {
+    const listener = 'io.github.wingedpanther.cleanmytv.home/io.github.wingedpanther.cleanmytv.home.NowPlayingListener'
+    await H.setConfig({ layout: 'shelf', sections: ['dock', 'grid'] })
+    expect(tv.commands.at(-1)).toBe('appops set io.github.wingedpanther.cleanmytv.home GET_USAGE_STATS default')
+    // The usual blocks: Now playing, Continue watching and Screen time, though Sections has none of them.
+    let from = tv.commands.length
+    await H.setConfig({ layout: 'grid', grid_blocks: GRID_DEFAULT })
+    expect(tv.commands.slice(from)).toEqual(expect.arrayContaining([
+      `cmd notification allow_listener ${listener}`,
+      'appops set io.github.wingedpanther.cleanmytv.home GET_USAGE_STATS allow',
+      'pm grant io.github.wingedpanther.cleanmytv.home android.permission.READ_TV_LISTINGS 2>/dev/null; echo listings-granted'
+    ]))
+    // Blocks taken off take their access with them, as Sections does.
+    from = tv.commands.length
+    await H.setConfig({ grid_blocks: GRID_DEFAULT.filter((b) => b.id !== 'playing' && b.id !== 'screentime') })
+    expect(tv.commands.slice(from)).toEqual(expect.arrayContaining([
+      `cmd notification disallow_listener ${listener}`,
+      'appops set io.github.wingedpanther.cleanmytv.home GET_USAGE_STATS default'
+    ]))
+    await H.setConfig({ layout: 'shelf', grid_blocks: GRID_DEFAULT })
   })
 
   it('reads every day of screen time 60 at a time, keeps only plain values, and saves CSV rows', async () => {

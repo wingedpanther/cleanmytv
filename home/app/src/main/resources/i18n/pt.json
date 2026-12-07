@@ -851,5 +851,6 @@
   "App icons on the cards": "Ícones de apps nos cartões",
   "Off: each card in a plain colour": "Desligado: cada cartão em uma cor só",
   "Grid": "Grade",
-  "Grid shows the blocks where you put them in the CleanMyTV app on your computer. Arrange them there.": "A Grade mostra os blocos onde você os colocou no app CleanMyTV do computador. Organize-os por lá."
+  "Grid shows the blocks where you put them in the CleanMyTV app on your computer. Arrange them there.": "A Grade mostra os blocos onde você os colocou no app CleanMyTV do computador. Organize-os por lá.",
+  "Needs usage access. CleanMyTV on a computer turns it on when you pick this layout there.": "Precisa de acesso ao uso. O CleanMyTV no computador ativa isso quando você escolhe este layout lá."
 }

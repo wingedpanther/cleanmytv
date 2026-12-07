@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
@@ -1623,7 +1624,9 @@ internal fun Tile(section: String, app: TvApp, ui: Ui, size: Modifier, big: Bool
         }
         if (ui.cfg.showNames) {
             Text(app.label, color = TEXT, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = if (wide) TextAlign.Start else TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(top = 7.dp, start = 2.dp).graphicsLayer { alpha = nameAlpha })
+                // With only the focused name showing, it may run past a narrow tile, as in Grid's Favourites.
+                modifier = Modifier.fillMaxWidth().then(if (ui.cfg.nameFocus && focused) Modifier.wrapContentWidth(if (wide) Alignment.Start else Alignment.CenterHorizontally, unbounded = true).widthIn(max = 240.dp) else Modifier)
+                    .padding(top = 7.dp, start = 2.dp).graphicsLayer { alpha = nameAlpha })
         }
     }
 }
@@ -1743,7 +1746,7 @@ private fun NewBadge(modifier: Modifier) {
 
 /** The small lock in a locked app's corner. */
 @Composable
-private fun LockBadge(modifier: Modifier) {
+internal fun LockBadge(modifier: Modifier) {
     Box(modifier.padding(6.dp).size(20.dp).background(Color.Black.copy(alpha = 0.6f), CircleShape), contentAlignment = Alignment.Center) {
         Image(Icons.Outlined.Lock, tr("Locked"), Modifier.size(12.dp), colorFilter = ColorFilter.tint(TEXT))
     }

@@ -851,5 +851,6 @@
   "App icons on the cards": "Значки приложений на карточках",
   "Off: each card in a plain colour": "Выкл.: каждая карточка одного цвета",
   "Grid": "Сетка",
-  "Grid shows the blocks where you put them in the CleanMyTV app on your computer. Arrange them there.": "Сетка показывает блоки там, где вы разместили их в приложении CleanMyTV на компьютере. Расставляйте их там."
+  "Grid shows the blocks where you put them in the CleanMyTV app on your computer. Arrange them there.": "Сетка показывает блоки там, где вы разместили их в приложении CleanMyTV на компьютере. Расставляйте их там.",
+  "Needs usage access. CleanMyTV on a computer turns it on when you pick this layout there.": "Нужен доступ к статистике использования. CleanMyTV на компьютере включит его, когда вы выберете там этот макет."
 }

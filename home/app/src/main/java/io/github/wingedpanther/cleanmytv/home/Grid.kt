@@ -252,6 +252,11 @@ private fun GridScreenTime(ui: Ui) {
     GridCard(ui, { ScreenTimeApps.open(ctx) }) {
         Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp)) {
             Text(tr("Screen time today"), color = MUTED, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Without usage access every day reads 0 min: say what's missing instead.
+            if (ui.screenTimeSeen && ui.screenTime == null) {
+                Text(tr("Needs usage access. CleanMyTV on a computer turns it on when you pick this layout there."), color = TEXT, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+                return@Column
+            }
             Text(Limits.words(today), color = TEXT, fontSize = 22.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
             yesterday?.let { Text(tr("Yesterday {time}", "time" to shortTime(it)), color = MUTED, fontSize = 12.sp, maxLines = 1) }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(top = 10.dp)) {

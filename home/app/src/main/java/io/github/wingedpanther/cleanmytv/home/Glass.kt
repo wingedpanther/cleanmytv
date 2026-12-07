@@ -626,6 +626,7 @@ private fun GlassDockTile(app: TvApp, ui: Ui, picked: Boolean, dimmed: Boolean, 
                     // Two lines at 13 sp before a long name is cut.
                     Text(app.label, color = ink, fontSize = 13.sp, lineHeight = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.01).em, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                 }
+                if (Lock.isLocked(ui.cfg, app.pkg)) Box(Modifier.fillMaxSize()) { LockBadge(Modifier.align(Alignment.TopEnd)) }
             }
         }
         if (picked) {
