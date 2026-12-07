@@ -17,7 +17,7 @@ If CleanMyTV made your TV nicer to use, you can [buy me a coffee](https://buymea
 
 ### New in 0.14.1
 
-Fixes from your reports after 0.14.0. CleanMyTV Home is now 1.13.53.
+Fixes from your reports after 0.14.0. CleanMyTV Home is now 1.13.54.
 
 - **Restore after an update (#152):** Restore no longer greys out after the app is updated or installed
   in another folder. It finds the restore point it saved before.
@@ -32,6 +32,13 @@ Fixes from your reports after 0.14.0. CleanMyTV Home is now 1.13.53.
 - **Music bars and surround sound (#154):** when the TV sends Dolby or DTS over HDMI, Home keeps the bars
   off, since on some boxes they break that sound in other apps until a restart. Music bars has a switch to
   use them anyway.
+- **Home that "does not exist" (#179):** a TV where another clean-up tool uninstalled CleanMyTV Home for its
+  user kept it hidden after a new install. Installing now brings it back.
+- **Glass and Continue watching (#162):** turning Continue watching off in Sections now takes it off Glass too.
+- **App lock for shared TVs (#170):** with App lock's Customize Home switch on, moving, docking and hiding
+  apps from the hold-OK menu ask for the PIN too.
+- **Low-memory TVs (#156):** Android gives no app what Now playing needs on these, so the app and Home now say
+  so instead of showing an empty section.
 
 Older releases: the [changelog](docs/CHANGELOG.md) or the [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 
