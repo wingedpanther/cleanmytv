@@ -2,6 +2,8 @@ package io.github.wingedpanther.cleanmytv.home
 
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SettingsEthernet
+import androidx.compose.material.icons.outlined.VpnLock
+import androidx.compose.material.icons.outlined.WifiLock
 import android.graphics.BitmapFactory
 import android.util.Log
 import androidx.compose.animation.animateColorAsState
@@ -412,14 +414,20 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
         val r = Updates.check(ctx) ?: return@LaunchedEffect
         if (Updates.announce(ctx, r)) android.widget.Toast.makeText(ctx, tr("CleanMyTV Home {version} is out. The update icon is first in the top bar.", "version" to r.version), android.widget.Toast.LENGTH_LONG).show()
     }
-    // On a cable, the Wi-Fi icon shows a plug and says Ethernet. It opens the same network screen.
-    val cable by remember { TvSettings.onCable(ctx) }.collectAsState(initial = false)
+    // On a cable, the Wi-Fi icon shows a plug and says Ethernet. A VPN adds a lock (discussion #13). It opens the
+    // same network screen either way.
+    val net by remember { TvSettings.onNetwork(ctx) }.collectAsState(initial = TvSettings.Net())
     // Debugging left on: a quiet icon after the update one, until it's off or the owner keeps it on.
     var debugging by remember { mutableStateOf(false) }
     LaunchedEffect(appsVersion) { debugging = withContext(Dispatchers.IO) { Debugging.shown(ctx) } }
     val quick = listOfNotNull(all["update"]?.takeIf { update != null }, all["debugging"]?.takeIf { debugging }) + cfg.quick.mapNotNull { id ->
         HomeConfig.quickApp(id)?.let { p -> byPkg[p]?.let { appAction(it, quickIcons[p]) } } ?: all[id]?.let { a ->
-            val b = if (id == "wifi" && cable) a.copy(label = "Ethernet", icon = Icons.Outlined.SettingsEthernet) else a
+            val b = when {
+                id != "wifi" -> a
+                net.vpn -> a.copy(label = "${if (net.cable) "Ethernet" else a.label} · VPN", icon = if (net.cable) Icons.Outlined.VpnLock else Icons.Outlined.WifiLock)
+                net.cable -> a.copy(label = "Ethernet", icon = Icons.Outlined.SettingsEthernet)
+                else -> a
+            }
             cfg.names[id]?.let { b.copy(label = it) } ?: b
         }
     }.filter { canOpen(ctx, it, inputs.isNotEmpty()) && (!guest || it.id in Guest.QUICK) }

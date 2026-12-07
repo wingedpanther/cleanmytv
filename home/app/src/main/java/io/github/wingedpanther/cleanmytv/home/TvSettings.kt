@@ -155,16 +155,19 @@ object TvSettings {
         return pct
     }
 
-    /** Whether the TV's network is a cable, kept up to date while Home is open: the Wi-Fi icon shows a plug then. */
-    fun onCable(ctx: Context): kotlinx.coroutines.flow.Flow<Boolean> = kotlinx.coroutines.flow.callbackFlow {
+    /** The TV's network as the Wi-Fi icon shows it: a plug on a cable, a lock while a VPN is on. */
+    data class Net(val cable: Boolean = false, val vpn: Boolean = false)
+
+    /** [Net], kept up to date while Home is open. Android 12 and later also name the cable or Wi-Fi under a VPN. */
+    fun onNetwork(ctx: Context): kotlinx.coroutines.flow.Flow<Net> = kotlinx.coroutines.flow.callbackFlow {
         val cm = ctx.getSystemService(ConnectivityManager::class.java)
         val cb = object : ConnectivityManager.NetworkCallback() {
             override fun onCapabilitiesChanged(n: android.net.Network, caps: NetworkCapabilities) {
-                trySend(caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))
+                trySend(Net(caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET), caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)))
             }
-            override fun onLost(n: android.net.Network) { trySend(false) }
+            override fun onLost(n: android.net.Network) { trySend(Net()) }
         }
-        runCatching { cm.registerDefaultNetworkCallback(cb) }.onFailure { trySend(false) }
+        runCatching { cm.registerDefaultNetworkCallback(cb) }.onFailure { trySend(Net()) }
         awaitClose { runCatching { cm.unregisterNetworkCallback(cb) } }
     }
 
