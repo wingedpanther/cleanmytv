@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
@@ -86,6 +87,23 @@ object GridBlocks {
         return kept
     }
 
+    /** The block next to [b] in [dir], from [blocks]: one that shares rows (or columns) first, then the nearest, the most shared, the highest and leftmost. */
+    fun beside(blocks: List<GridBlock>, b: GridBlock, dir: androidx.compose.ui.focus.FocusDirection): GridBlock? {
+        fun shared(a1: Int, n1: Int, a2: Int, n2: Int) = (minOf(a1 + n1, a2 + n2) - maxOf(a1, a2)).coerceAtLeast(0)
+        val near = blocks.filter { it.id != b.id }.mapNotNull { o ->
+            val (gap, share) = when (dir) {
+                androidx.compose.ui.focus.FocusDirection.Right -> (o.c - (b.c + b.w)) to shared(b.r, b.h, o.r, o.h)
+                androidx.compose.ui.focus.FocusDirection.Left -> (b.c - (o.c + o.w)) to shared(b.r, b.h, o.r, o.h)
+                androidx.compose.ui.focus.FocusDirection.Down -> (o.r - (b.r + b.h)) to shared(b.c, b.w, o.c, o.w)
+                androidx.compose.ui.focus.FocusDirection.Up -> (b.r - (o.r + o.h)) to shared(b.c, b.w, o.c, o.w)
+                else -> return null
+            }
+            if (gap < 0) null else Triple(o, gap, share)
+        }
+        val pool = near.filter { it.third > 0 }.ifEmpty { near }
+        return pool.minWithOrNull(compareBy<Triple<GridBlock, Int, Int>>({ it.second }, { -it.third }, { it.first.r }, { it.first.c }))?.first
+    }
+
     fun json(list: List<GridBlock>): JSONArray = JSONArray(list.map { JSONObject().put("id", it.id).put("c", it.c).put("r", it.r).put("w", it.w).put("h", it.h) })
 }
 
@@ -94,6 +112,7 @@ private val GRID_Y = 27.dp
 private val GRID_GAP = 12.dp
 private val GRID_TITLE = 26.dp
 
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 internal fun GridLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (QuickAction) -> Unit, onAllApps: () -> Unit) {
     val blocks = ui.cfg.gridBlocks
@@ -101,13 +120,27 @@ internal fun GridLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (
     var inside by remember { mutableStateOf(false) }
     // Home's first focus can be on a tile no block shows: then the first thing in the grid takes it.
     LaunchedEffect(blocks) { delay(120); if (!inside) runCatching { start.requestFocus() } }
-    BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = GRID_X, vertical = GRID_Y).focusRequester(start).onFocusChanged { inside = it.hasFocus }.focusGroup()) {
+    BoxWithConstraints(Modifier.fillMaxSize().padding(start = GRID_X, end = GRID_X, top = GRID_Y, bottom = GRID_Y + LocalBarsRoom.current).focusRequester(start).onFocusChanged { inside = it.hasFocus }.focusGroup()) {
         val cw = (maxWidth + GRID_GAP) / GridBlocks.COLS
         val rh = (maxHeight + GRID_GAP) / GridBlocks.ROWS
+        // The blocks that have something to focus. Leaving one goes to the block beside it that shares the most rows or
+        // columns, the higher or more left one on a tie: the usual search went past Now playing to Screen time (L5).
+        val live = blocks.filter { b -> when (b.id) {
+            "clock", "weather" -> false
+            "quick" -> quick.isNotEmpty()
+            "playing" -> ui.track != null
+            "continue" -> home.watch.isNotEmpty()
+            "apps" -> home.dock.isNotEmpty() || home.grid.isNotEmpty()
+            "recent" -> home.recent.isNotEmpty()
+            else -> true
+        } }
+        val doors = remember(blocks) { blocks.associate { it.id to FocusRequester() } }
         blocks.forEach { b ->
             val w = cw * b.w - GRID_GAP
             val h = rh * b.h - GRID_GAP
-            Box(Modifier.offset(cw * (b.c - 1), rh * (b.r - 1)).size(w, h)) {
+            @Suppress("DEPRECATION")
+            Box(Modifier.offset(cw * (b.c - 1), rh * (b.r - 1)).size(w, h).focusRequester(doors.getValue(b.id))
+                .focusProperties { exit = { dir -> GridBlocks.beside(live, b, dir)?.let { doors[it.id] } ?: FocusRequester.Default } }.focusGroup()) {
                 when (b.id) {
                     "clock" -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) { if (b.h >= 2) Clock(ui.cfg, 64.sp, 15.sp, Alignment.Start) else Clock(ui.cfg, 34.sp, 12.sp, Alignment.Start) }
                     "weather" -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
@@ -125,7 +158,7 @@ internal fun GridLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (
                         val (cols, tw) = fit(w, h - GRID_TITLE, 190.dp, 46.dp, 1f)
                         Row(horizontalArrangement = Arrangement.spacedBy(GAP)) { home.watch.take(cols).forEach { item -> Box(Modifier.width(tw)) { WatchTile(item, home.app(item.pkg), ui, tw) } } }
                     }
-                    "apps" -> GridApps(tr("Favourites"), "dock", home.dock, ui, w, h)
+                    "apps" -> if (home.dock.isNotEmpty()) GridApps(tr("Favourites"), "dock", home.dock, ui, w, h) else GridApps(tr("All apps"), "grid", home.grid, ui, w, h)
                     "recent" -> GridApps(tr("Recently used"), "recent", home.recent, ui, w, h)
                 }
             }
@@ -176,11 +209,13 @@ private fun GridTitled(title: String, content: @Composable () -> Unit) {
 @Composable
 private fun GridCard(ui: Ui, onClick: () -> Unit, content: @Composable () -> Unit) {
     val shape = RoundedCornerShape(14.dp)
-    val (scale, glow, border) = focusStyle(ui, shape, zoom = 1.03f, lifted = true)
+    // A whole block grows only a little: at 1.03 the Screen time block reached over the tile beside it.
+    val (scale, glow, border) = focusStyle(ui, shape, zoom = 1.01f, lifted = true)
     var focused by remember { mutableStateOf(false) }
     Surface(
         onClick = onClick,
-        modifier = Modifier.pointer(onClick = onClick).fillMaxSize().onFocusChanged { focused = it.isFocused }.lift(ui, shape, focused),
+        // No lift: Lift grows what has focus by 9%, which for a whole block covers its neighbours (L5).
+        modifier = Modifier.pointer(onClick = onClick).fillMaxSize().onFocusChanged { focused = it.isFocused },
         shape = ClickableSurfaceDefaults.shape(shape), scale = scale, glow = glow, border = border,
         colors = ClickableSurfaceDefaults.colors(containerColor = TILE, focusedContainerColor = TILE_FOCUSED),
     ) { content() }

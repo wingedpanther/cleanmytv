@@ -22,6 +22,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -187,6 +189,9 @@ private fun scrim(cfg: HomeConfig, alpha: Float): Color {
 // A 1080p TV is 960x540 dp; 5% of each edge stays clear because some TVs crop it.
 private val SAFE_X = 48.dp
 private val SAFE_Y = 27.dp
+
+/** How tall the music bars are when they're on, so a layout can keep its bottom row above them; 0 when they're off. */
+internal val LocalBarsRoom = compositionLocalOf { 0.dp }
 internal val GAP = 16.dp
 // Room on each side of a row so a focused tile's glow, shadow and zoom aren't clipped.
 private val BLEED = 22.dp
@@ -648,7 +653,9 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
             if (!text && !glass && cfg.shadeBottom > 0 && cfg.shadeBottomReach > 0) {
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(1f - cfg.shadeBottomReach / 100f to Color.Transparent, 1f to scrim(cfg, cfg.shadeBottom / 100f))))
             }
-            when (cfg.layout) {
+            // The music bars draw over the bottom of the screen: layouts lift what sits there above them (L1).
+            val barsRoom = if (cfg.visualiser && !text) (LocalConfiguration.current.screenHeightDp * cfg.vizHeight / 100f).dp else 0.dp
+            CompositionLocalProvider(LocalBarsRoom provides barsRoom) { when (cfg.layout) {
                 "split" -> SplitLayout(home, ui, quick, onQuick)
                 "rail" -> RailLayout(home, ui, quick, onQuick)
                 // Search is only in Quick settings (Control centre in Glass) in these two, so it always leads.
@@ -661,7 +668,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
                 "grid" -> GridLayout(home, ui, quick, onQuick, onAllApps = { showAllApps = true })
                 "carousel", "fan" -> CardsLayout(home, ui, quick, onQuick, onAllApps = { showAllApps = true }, appsVersion, fan = cfg.layout == "fan")
                 else -> CompositionLocalProvider(LocalFrost provides frost) { ShelfLayout(home, ui, quick, onQuick) }
-            }
+            } }
             if (!text) shownCaption?.let { BingCaption(it, visualiser, cfg, Modifier.align(Alignment.BottomEnd).padding(start = SAFE_X, end = SAFE_X, bottom = SAFE_Y)) }
             if (cfg.visualiser && !text) Bars(visualiser, cfg, accent, Modifier.align(Alignment.BottomCenter).fillMaxWidth())
         }
@@ -696,6 +703,14 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
                 note.lowercase(), color = BAU_INK, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.align(Alignment.TopStart).padding(start = SAFE_X, top = 136.dp).width(276.dp).background(BAU_CREAM).border(1.5.dp, BAU_INK).padding(horizontal = 18.dp, vertical = 10.dp)
             )
+            // Carousel and Fan have the date and weather in the middle of the top line: the note goes on the bottom line
+            // between the key hints and the count, above the music bars (L4).
+            else if (cfg.layout == "carousel" || cfg.layout == "fan") Text(
+                note, color = TEXT, fontSize = 15.sp,
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .padding(bottom = SAFE_Y - 8.dp + if (cfg.visualiser) (LocalConfiguration.current.screenHeightDp * cfg.vizHeight / 100f).dp else 0.dp)
+                    .background(PANEL, RoundedCornerShape(12.dp)).padding(horizontal = 16.dp, vertical = 8.dp)
+            )
             else Text(
                 note, color = TEXT, fontSize = 16.sp,
                 modifier = Modifier.align(Alignment.TopCenter).padding(top = SAFE_Y).background(PANEL, RoundedCornerShape(12.dp)).padding(horizontal = 18.dp, vertical = 10.dp)
@@ -715,7 +730,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
         AppMenu(app, ui, onMove = kind?.let { k -> { menuFor = null; openFolder = null; moving = Moving(k, app.pkg, app.label) } }) { menuFor = null }
     }
     if (showPanel) {
-        if (cfg.layout == "glass") GlassControl(onFind = { showFind = true }, onEditor = { openEditor() }.takeIf { cfg.editOnTv }) { showPanel = false }
+        if (glassPages(cfg)) GlassControl(onFind = { showFind = true }, onEditor = { openEditor() }.takeIf { cfg.editOnTv }) { showPanel = false }
         else if (text) TextSettings(onEditor = { openEditor() }) { showPanel = false }
         else SettingsPanel(accent, bau = cfg.layout == "bau", onFind = { showFind = true }, onEditor = { openEditor() }.takeIf { cfg.editOnTv }) { showPanel = false }
     }
@@ -750,7 +765,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
     }
     watchMenu?.let { item ->
         val remove = { WatchNext.remove(ctx, item); watchRemoved = watchRemoved + (item.key to System.currentTimeMillis()); watchMenu = null }
-        if (cfg.layout == "glass") GlassMenuDialog(item.title, tr("It comes back if you watch it again."),
+        if (glassPages(cfg)) GlassMenuDialog(item.title, tr("It comes back if you watch it again."),
             listOf(tr("Remove from Continue watching") to remove, tr("Cancel") to { watchMenu = null })) { watchMenu = null }
         else WatchMenu(item, accent, onRemove = remove) { watchMenu = null }
     }
@@ -995,7 +1010,7 @@ private fun RailLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (Q
 @Composable
 private fun BauLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (QuickAction) -> Unit) {
     val cfg = ui.cfg
-    Row(Modifier.fillMaxSize().background(BAU_INK).padding(start = SAFE_X, end = SAFE_X), horizontalArrangement = Arrangement.spacedBy(36.dp)) {
+    Row(Modifier.fillMaxSize().background(BAU_INK).padding(start = SAFE_X, end = SAFE_X, bottom = LocalBarsRoom.current), horizontalArrangement = Arrangement.spacedBy(36.dp)) {
         Column(Modifier.width(276.dp).fillMaxHeight().padding(top = SAFE_Y, bottom = SAFE_Y)) {
             BauClock(cfg)
             Row(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
@@ -2094,7 +2109,8 @@ internal fun Clock(cfg: HomeConfig, timeSize: androidx.compose.ui.unit.TextUnit,
     LaunchedEffect(Unit) { while (true) { now = Date(); delay(1000L - System.currentTimeMillis() % 1000) } }
     Column(horizontalAlignment = align) {
         Text(DateFormat.getTimeInstance(DateFormat.SHORT).format(now), color = TEXT, fontSize = timeSize, fontFamily = clockFamily(cfg), fontWeight = FontWeight.Light, maxLines = 1, softWrap = false)
-        if (cfg.clock == "time_date") Text(DateFormat.getDateInstance(DateFormat.FULL).format(now), color = MUTED, fontSize = dateSize, fontFamily = clockFamily(cfg))
+        // One line: a long date ("segunda-feira, 7 de dezembro de 2026") steps its size down instead of wrapping (L7).
+        if (cfg.clock == "time_date") FitLine(DateFormat.getDateInstance(DateFormat.FULL).format(now), MUTED, dateSize, FontWeight.Normal, min = dateSize * 0.7f, family = clockFamily(cfg))
     }
 }
 
@@ -2271,7 +2287,7 @@ private fun AppMenu(app: TvApp, ui: Ui, onMove: (() -> Unit)?, toDock: Pair<Stri
     var fresh by remember { mutableStateOf(false) }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
-            Modifier.fillMaxSize().background(when (ui.cfg.layout) { "glass" -> Color.Black.copy(alpha = 0.5f); "bau" -> BAU_INK.copy(alpha = 0.85f); else -> scrim(ui.cfg, 0.85f) }).onPreviewKeyEvent { e ->
+            Modifier.fillMaxSize().background(if (glassPages(ui.cfg)) Color.Black.copy(alpha = 0.5f) else if (ui.cfg.layout == "bau") BAU_INK.copy(alpha = 0.85f) else scrim(ui.cfg, 0.85f)).onPreviewKeyEvent { e ->
                 when {
                     e.key !in OK_KEYS -> false
                     e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0 -> { fresh = true; false }
@@ -2281,7 +2297,7 @@ private fun AppMenu(app: TvApp, ui: Ui, onMove: (() -> Unit)?, toDock: Pair<Stri
             contentAlignment = Alignment.Center
         ) {
             if (ui.cfg.layout == "teletext") TextMenu(tr("Menu"), app.label, items, focus, onClose)
-            else if (ui.cfg.layout == "glass") GlassMenu(app.label, null, items, focus)
+            else if (glassPages(ui.cfg)) GlassMenu(app.label, null, items, focus)
             else if (ui.cfg.layout == "bau") BauMenu(app.label, items, focus)
             else Column(Modifier.width(360.dp).background(PANEL, RoundedCornerShape(16.dp)).padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(app.label, color = TEXT, fontSize = 22.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 6.dp))
@@ -2311,7 +2327,7 @@ private fun InputsOverlay(inputs: List<Pair<String, String>>, ui: Ui, onClose: (
     val focus = remember { FocusRequester() }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         if (ui.cfg.layout == "teletext") TextMenu(tr("Inputs"), ui.cfg.names["inputs"] ?: tr("Inputs"), inputs.map { (id, label) -> label to { onClose(); openInput(ctx, id) } }, focus, onClose)
-        else if (ui.cfg.layout == "glass") Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
+        else if (glassPages(ui.cfg)) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
             GlassMenu(ui.cfg.names["inputs"] ?: tr("Inputs"), null, inputs.map { (id, label) -> label to { onClose(); openInput(ctx, id) } }, focus)
         }
         else Box(Modifier.fillMaxSize().background(scrim(ui.cfg, 0.9f)), contentAlignment = Alignment.Center) {

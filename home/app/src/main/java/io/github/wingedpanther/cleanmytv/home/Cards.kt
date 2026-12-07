@@ -9,9 +9,15 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.SkipNext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -141,7 +147,14 @@ internal fun CardsLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: 
     }) {
         val screen = maxWidth
         val middle = maxHeight * (if (fan) 0.52f else 0.49f)
-        CardsTopBar(ui, quick, onQuick, onAllApps, top, Modifier.padding(horizontal = CARDS_X, vertical = CARDS_Y)) { cards.getOrNull(index) ?: FocusRequester.Cancel }
+        // Now playing and Screen time, when they're on in Sections, as a slim row under the top bar (L2).
+        val playing = ui.track.takeIf { "nowplaying" in ui.cfg.sections }
+        val minutes = if ("screentime" in ui.cfg.sections && ui.screenTimeSeen) screenMinutes(ui.screenTime)?.first else null
+        val strip = remember { FocusRequester() }
+        val hasStrip = playing != null || minutes != null
+        val card = { cards.getOrNull(index) ?: FocusRequester.Cancel }
+        CardsTopBar(ui, quick, onQuick, onAllApps, top, Modifier.padding(horizontal = CARDS_X, vertical = CARDS_Y)) { if (hasStrip) strip else card() }
+        if (hasStrip) CardsWidgets(ui, playing, minutes, strip, top, card, Modifier.padding(start = CARDS_X, top = CARDS_Y + 28.dp + 14.dp))
         if (fan && current != null) FanLead(current, home.watch.firstOrNull { it.pkg == current.pkg }, used[current.pkg],
             Modifier.padding(start = CARDS_X).width(screen * 0.365f - CARDS_X - 24.dp).align(Alignment.CenterStart))
         apps.forEachIndexed { i, app ->
@@ -156,16 +169,17 @@ internal fun CardsLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: 
                     Modifier.focusRequester(cards[i]).then(ui.focusFor(section, app)).focusProperties {
                         left = cards.getOrNull(i - 1) ?: FocusRequester.Cancel
                         right = cards.getOrNull(i + 1) ?: FocusRequester.Cancel
-                        up = top
+                        up = if (hasStrip) strip else top
                         down = FocusRequester.Cancel
                     }) { at = i; ui.onFocusApp(app) }
             }
         }
-        Row(Modifier.align(Alignment.BottomStart).padding(horizontal = CARDS_X, vertical = CARDS_Y), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        val lift = LocalBarsRoom.current
+        Row(Modifier.align(Alignment.BottomStart).padding(start = CARDS_X, end = CARDS_X, bottom = CARDS_Y + lift), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             CardsKey("OK", tr("Open"))
             CardsKey(tr("Hold OK"), tr("Options"))
         }
-        if (apps.isNotEmpty()) Text("${index + 1} / ${apps.size}", color = CARDS_SOFT, fontSize = 12.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(horizontal = CARDS_X, vertical = CARDS_Y))
+        if (apps.isNotEmpty()) Text("${index + 1} / ${apps.size}", color = CARDS_SOFT, fontSize = 12.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(end = CARDS_X, bottom = CARDS_Y + lift))
     }
 }
 
@@ -283,7 +297,7 @@ private fun CardsTopBar(ui: Ui, quick: List<QuickAction>, onQuick: (QuickAction)
 }
 
 @Composable
-private fun CardsCapsule(label: String, modifier: Modifier, icon: ImageVector? = null, art: ImageBitmap? = null, onClick: () -> Unit) {
+private fun CardsCapsule(label: String, modifier: Modifier, icon: ImageVector? = null, art: ImageBitmap? = null, always: Boolean = false, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(14.dp)
     val pictured = icon != null || art != null
@@ -293,10 +307,32 @@ private fun CardsCapsule(label: String, modifier: Modifier, icon: ImageVector? =
         shape = ClickableSurfaceDefaults.shape(shape), scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f, pressedScale = 1f),
         colors = ClickableSurfaceDefaults.colors(containerColor = CARDS_FAINT, focusedContainerColor = Color.White),
     ) {
-        Row(Modifier.fillMaxHeight().padding(horizontal = if (pictured && !focused) 6.dp else 13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        Row(Modifier.fillMaxHeight().padding(horizontal = if (pictured && !focused && !always) 6.dp else 13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             if (art != null) Image(art, null, Modifier.size(16.dp).clip(CircleShape), contentScale = ContentScale.Crop)
             else if (icon != null) Image(icon, null, Modifier.size(16.dp), colorFilter = ColorFilter.tint(ink))
-            if (!pictured || focused) Text(label, color = ink, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            if (!pictured || focused || always) Text(label, color = ink, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+        }
+    }
+}
+
+/** What's playing, with Pause and Next, and today's screen time, in the order of Sections. OK on the time opens the dashboard. */
+@Composable
+private fun CardsWidgets(ui: Ui, playing: Track?, minutes: Int?, first: FocusRequester, up: FocusRequester, down: () -> FocusRequester, modifier: Modifier) {
+    val ctx = LocalContext.current
+    var lead = true
+    fun nav(m: Modifier): Modifier = (if (lead) m.focusRequester(first) else m).focusProperties { this.up = up; this.down = down() }.also { lead = false }
+    Row(modifier.focusGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        for (s in ui.cfg.sections) when (s) {
+            "nowplaying" -> if (playing != null) {
+                Row(Modifier.height(28.dp).widthIn(max = 340.dp).background(CARDS_FAINT, RoundedCornerShape(14.dp)).padding(start = 6.dp, end = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                    playing.art?.let { Image(it, null, Modifier.size(18.dp).clip(RoundedCornerShape(4.dp)), contentScale = ContentScale.Crop) }
+                    Text(listOf(playing.title, playing.artist).filter { it.isNotBlank() }.joinToString(" · "), color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(start = if (playing.art != null) 8.dp else 7.dp))
+                }
+                CardsCapsule(if (playing.playing) tr("Pause") else tr("Play"), nav(Modifier), if (playing.playing) Icons.Outlined.Pause else Icons.Outlined.PlayArrow) { NowPlaying.playPause() }
+                CardsCapsule(tr("Next"), nav(Modifier), Icons.Outlined.SkipNext) { NowPlaying.next() }
+            }
+            "screentime" -> if (minutes != null) CardsCapsule(tr("{time} today", "time" to Limits.words(minutes)), nav(Modifier), Icons.Outlined.BarChart, always = true) { ScreenTimeApps.open(ctx) }
         }
     }
 }

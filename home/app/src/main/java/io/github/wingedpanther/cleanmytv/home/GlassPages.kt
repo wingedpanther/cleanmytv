@@ -107,7 +107,7 @@ internal fun GlassApps(cfg: HomeConfig, apps: List<TvApp>, onOpen: (TvApp) -> Un
     LaunchedEffect(Unit) { focusWhenReady(first) }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize()) {
-            GlassPageBackdrop(backdrop)
+            GlassPageBackdrop(backdrop, room = cfg.layout != "glass")
             Column(Modifier.fillMaxSize().padding(horizontal = PAGE_X, vertical = PAGE_Y)) {
                 Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(tr("Apps"), color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.035).em)
@@ -238,7 +238,7 @@ internal fun GlassFind(cfg: HomeConfig, apps: List<TvApp>, dock: Set<String>, on
                 else -> false
             }
         }) {
-            GlassPageBackdrop(backdrop)
+            GlassPageBackdrop(backdrop, room = cfg.layout != "glass")
             Column(Modifier.fillMaxSize().padding(horizontal = PAGE_X, vertical = PAGE_Y)) {
                 Row(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp)).background(GLASS_FILL).border(1.dp, Color.White.copy(alpha = 0.2f), RoundedCornerShape(26.dp)).padding(horizontal = 18.dp),
                     verticalAlignment = Alignment.CenterVertically) {

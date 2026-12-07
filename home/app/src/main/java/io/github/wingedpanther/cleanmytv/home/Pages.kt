@@ -201,7 +201,7 @@ internal val DIGITS = listOf("1234567", "890&'+!", "?:/@#()", "\"_=*,;%")
  */
 @Composable
 internal fun FindPage(cfg: HomeConfig, apps: List<TvApp>, dock: Set<String>, onApp: (TvApp) -> Unit, backdrop: ImageBitmap? = null, onClose: () -> Unit) {
-    if (cfg.layout == "glass") return GlassFind(cfg, apps, dock, onApp, backdrop, onClose)
+    if (glassPages(cfg)) return GlassFind(cfg, apps, dock, onApp, backdrop, onClose)
     val ctx = LocalContext.current
     val look = remember(cfg.layout, cfg.accent) { PageLook.of(cfg) }
     var query by remember { mutableStateOf("") }
@@ -393,7 +393,7 @@ internal fun appFacts(ctx: Context, pkg: String): AppFacts? = runCatching {
  */
 @Composable
 internal fun AppsPage(cfg: HomeConfig, apps: List<TvApp>, onOpen: (TvApp) -> Unit, onMenu: (TvApp) -> Unit, onFind: () -> Unit, backdrop: ImageBitmap? = null, onClose: () -> Unit) {
-    if (cfg.layout == "glass") return GlassApps(cfg, apps, onOpen, onMenu, onFind, backdrop, onClose)
+    if (glassPages(cfg)) return GlassApps(cfg, apps, onOpen, onMenu, onFind, backdrop, onClose)
     val ctx = LocalContext.current
     val look = remember(cfg.layout, cfg.accent) { PageLook.of(cfg) }
     val real = remember(apps) { apps.filter { !InputTiles.isInput(it.pkg) }.sortedBy { it.label.lowercase() } }

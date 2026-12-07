@@ -127,6 +127,9 @@ private val GLASS_SHEET = Color(0xF03B404C)
 private val GLASS_SHEET_EDGE = Color.White.copy(alpha = 0.24f)
 
 /** Amber, unless the owner picked an accent of their own. */
+/** Glass's pages (All apps, Search, the menus, Control centre) also serve Carousel and Fan, which share its dark room and sans (L3). */
+internal fun glassPages(cfg: HomeConfig): Boolean = cfg.layout == "glass" || cfg.layout == "carousel" || cfg.layout == "fan"
+
 internal fun glassAccent(cfg: HomeConfig): Color = if (cfg.accent == HomeConfig().accent) GLASS_AMBER else Color(cfg.accent)
 
 /** Glass's own picture when the owner hasn't set one: slate into near black, a plum glow low left, light high right. */
@@ -157,7 +160,9 @@ internal fun GlassScrim() {
 
 /** All apps and Search: Home's wallpaper under a 60% scrim, or Glass's own slate when there's none. */
 @Composable
-internal fun GlassPageBackdrop(picture: ImageBitmap?) {
+internal fun GlassPageBackdrop(picture: ImageBitmap?, room: Boolean = false) {
+    // Carousel and Fan: their own dark room, not Glass's slate.
+    if (room) return Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF15171C), Color(0xFF0B0C0F)))))
     if (picture == null) return GlassBackdrop()
     Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)))
@@ -222,7 +227,7 @@ private fun GlassHome(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (Qu
     val start = remember { FocusRequester() }
     val ownStart = ui.focusKey?.startsWith("dock:") != true
     LaunchedEffect(ownStart, dock.firstOrNull()?.pkg) { if (ownStart && dock.isNotEmpty()) { delay(60); runCatching { start.requestFocus() } } }
-    Column(Modifier.fillMaxSize().padding(horizontal = GLASS_X, vertical = GLASS_Y)) {
+    Column(Modifier.fillMaxSize().padding(start = GLASS_X, end = GLASS_X, top = GLASS_Y, bottom = GLASS_Y + LocalBarsRoom.current)) {
         // Focus paths set by hand: a lifted, scaled tile makes its neighbours look lower than it, so the
         // usual search sends Down sideways along the top bar instead of to the shelf or the dock, and
         // along the dock itself, where Down now stops.
@@ -831,12 +836,12 @@ private fun GlassCapsule(label: String, modifier: Modifier, onClick: () -> Unit)
  * wrapped and slid out of a Control centre button. Past [min] it ends in an ellipsis.
  */
 @Composable
-internal fun FitLine(text: String, color: Color, size: TextUnit, weight: FontWeight, min: TextUnit = 9.sp) =
+internal fun FitLine(text: String, color: Color, size: TextUnit, weight: FontWeight, min: TextUnit = 9.sp, family: androidx.compose.ui.text.font.FontFamily? = null) =
     BoxWithConstraints(contentAlignment = Alignment.Center) {
         val measurer = rememberTextMeasurer()
         val base = LocalTextStyle.current
-        fun style(sp: Float) = base.merge(TextStyle(fontSize = sp.sp, fontWeight = weight))
-        val fit = remember(text, size, base, constraints.maxWidth) {
+        fun style(sp: Float) = base.merge(TextStyle(fontSize = sp.sp, fontWeight = weight, fontFamily = family))
+        val fit = remember(text, size, base, family, constraints.maxWidth) {
             generateSequence(size.value) { it - 0.5f }.takeWhile { it >= min.value }
                 .firstOrNull { sp -> measurer.measure(text, style(sp), maxLines = 1, softWrap = false).size.width <= constraints.maxWidth } ?: min.value
         }
