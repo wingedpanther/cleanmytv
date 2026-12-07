@@ -203,6 +203,10 @@ export async function install(chosen?: string): Promise<InstallResult> {
   if (!out.includes('Success')) {
     return { ok: false, summary: t('Install failed; Home was left as it was.'), warnings: [out.trim()] }
   }
+  // A copy uninstalled for the TV's user (`pm uninstall --user 0`, often by another clean-up tool) stays hidden
+  // after an install that says Success, and Home then "does not exist" (#179). This brings it back; where it's
+  // already there it changes nothing.
+  await T.sh(TASK, `pm install-existing --user 0 ${HOME_PKG} 2>/dev/null; echo existing`).catch(() => '')
   // The music bars read the TV's sound output. Granted here so the TV never asks.
   await T.sh(TASK, `pm grant ${HOME_PKG} android.permission.RECORD_AUDIO 2>/dev/null; echo audio-granted`)
   // Continue watching reads the TV's Watch Next list, which shows Home only its own entries without this.

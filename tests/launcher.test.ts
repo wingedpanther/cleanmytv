@@ -55,7 +55,7 @@ describe('CleanMyTV Home', () => {
     expect(tv.home).toBe('io.github.wingedpanther.cleanmytv.home/.MainActivity')
     expect(tv.packages.get('com.google.android.apps.tv.launcherx')).toBe('disabled')
     const order = tv.commands.filter((c) => /pm install|am start -W|pm disable-user|set-home-activity/.test(c))
-    expect(order.map((c) => c.split(' ').slice(0, 2).join(' '))).toEqual(['pm install', 'am start', 'pm disable-user', 'cmd package'])
+    expect(order.map((c) => c.split(' ').slice(0, 2).join(' '))).toEqual(['pm install', 'pm install-existing', 'am start', 'pm disable-user', 'cmd package'])
     expect(tv.commands).toContain('pm grant io.github.wingedpanther.cleanmytv.home android.permission.RECORD_AUDIO 2>/dev/null; echo audio-granted')
     expect(tv.commands).toContain('pm grant io.github.wingedpanther.cleanmytv.home android.permission.READ_TV_LISTINGS 2>/dev/null; echo listings-granted')
     expect(await H.status()).toMatchObject({ installed: true, isHome: true, versionName: '1.0.0', bundledVersion: '1.0.0', oldLauncher: false })
@@ -76,6 +76,16 @@ describe('CleanMyTV Home', () => {
     expect(tv.appops.size).toBe(0)
     tv.appopsRefused = false
     tv.manufacturer = undefined
+  })
+
+  it('brings back a Home that was uninstalled for the TV\'s user, where a plain install leaves it hidden (#179)', async () => {
+    const HOME = 'io.github.wingedpanther.cleanmytv.home'
+    tv.packages.delete(HOME)
+    tv.userGone = [HOME]
+    const r = await H.install()
+    expect(r.ok).toBe(true)
+    expect(tv.userGone).toEqual([])
+    expect(tv.home).toBe(`${HOME}/.MainActivity`)
   })
 
   it('gives Home back to the stock launcher, then switches to CleanMyTV Home again', async () => {
@@ -670,7 +680,7 @@ describe('CleanMyTV Home', () => {
       tv.freeKb = 10100; tv.cacheKb = 50000
       const before = tv.commands.length
       expect((await H.install()).ok).toBe(true)
-      expect(tv.commands.slice(before).filter((c) => c.startsWith('pm install'))).toHaveLength(2)
+      expect(tv.commands.slice(before).filter((c) => c.startsWith('pm install -r'))).toHaveLength(2)
       expect(tv.commands).toContain('rm -f /data/local/tmp/cmtv-home.apk')
     })
 

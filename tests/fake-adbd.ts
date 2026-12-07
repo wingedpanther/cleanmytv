@@ -99,6 +99,8 @@ export interface FakeTv {
   crashing?: string[]
   /** The Home a restart hands back, like a Xiaomi TV giving it to its own launcher at every boot (#149). */
   bootHome?: string
+  /** Packages uninstalled for user 0: an install says Success but leaves them hidden until `pm install-existing`. */
+  userGone?: string[]
   /** App-ops set with `appops set`, as "<package> <op>" to mode. */
   appops?: Map<string, string>
   /** appops answers with a SecurityException, as on TVs that lock it down. */
@@ -215,8 +217,16 @@ function sh(tv: FakeTv, cmd: string): string {
       return 'Exception occurred while executing: android.os.ParcelableException: java.io.IOException: Requested internal only, but not enough space\n'
     }
     const pkg = m[1].includes('cmtv-home') ? 'io.github.wingedpanther.cleanmytv.home' : 'com.gathin.tvhome'
+    if (tv.userGone?.includes(pkg)) return 'Performing Streamed Install\nSuccess\n'
     tv.packages.set(pkg, 'enabled'); tv.homeClaims = [...new Set([...tv.homeClaims, `${pkg}/.MainActivity`])]
     return 'Performing Streamed Install\nSuccess\n'
+  }
+  if ((m = /^pm install-existing --user 0 (\S+) 2>\/dev\/null; echo existing$/.exec(cmd))) {
+    if (tv.userGone?.includes(m[1])) {
+      tv.userGone = tv.userGone.filter((p) => p !== m![1])
+      tv.packages.set(m[1], 'enabled'); tv.homeClaims = [...new Set([...tv.homeClaims, `${m[1]}/.MainActivity`])]
+    }
+    return `Package ${m[1]} installed for user: 0\nexisting\n`
   }
   if ((m = /^content call --uri content:\/\/io\.github\.wingedpanther\.cleanmytv\.home\.config --method (\w+)(?: --arg (\S+))?$/.exec(cmd))) {
     if (!tv.packages.has('io.github.wingedpanther.cleanmytv.home')) {
