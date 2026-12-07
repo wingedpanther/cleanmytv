@@ -355,8 +355,9 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
     }
     // Continue watching: read when Home comes back, and when an app changes the list while Home is in front.
     // Changes while an app plays are left for the read when Home comes back, so playback isn't disturbed.
-    // Glass and Teletext show what there is to continue whether or not the row is on.
-    val wantWatch = "watchnext" in cfg.sections || cfg.layout == "glass" || cfg.layout == "teletext"
+    // Teletext shows what there is to continue whether or not the row is on. Glass follows the row: with it off,
+    // the shelf and the headline leave things to continue out (#162).
+    val wantWatch = "watchnext" in cfg.sections || cfg.layout == "teletext"
     var watching by remember { mutableStateOf<List<WatchItem>>(emptyList()) }
     var watchRemoved by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
     var watchChanged by remember { mutableIntStateOf(0) }
@@ -2238,12 +2239,22 @@ private fun AppMenu(app: TvApp, ui: Ui, onMove: (() -> Unit)?, toDock: Pair<Stri
         runCatching { ctx.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { Log.w(TAG, "${app.pkg}: $it") }
     }
     val pkgUri = android.net.Uri.fromParts("package", app.pkg, null)
+    // With App lock's "Customize Home" switch on, moving, docking and hiding change Home too, so they ask for
+    // the PIN like the editor does (#170).
+    var pinFor by remember { mutableStateOf<(() -> Unit)?>(null) }
+    fun guarded(act: () -> Unit): () -> Unit = { if (Lock.needsPin(ctx, Lock.EDITOR)) pinFor = act else act() }
     val items = buildList<Pair<String, () -> Unit>> {
-        onMove?.let { add(tr("Move") to it) }
-        toDock?.let(::add)
-        add(tr("Hide from Home") to { onClose(); ConfigStore.update(ctx, JSONObject().put("hidden", JSONArray((ui.cfg.hidden + app.pkg).distinct()))) })
+        onMove?.let { add(tr("Move") to guarded(it)) }
+        toDock?.let { (label, act) -> add(label to guarded(act)) }
+        add(tr("Hide from Home") to guarded { onClose(); ConfigStore.update(ctx, JSONObject().put("hidden", JSONArray((ui.cfg.hidden + app.pkg).distinct()))) })
         add(tr("App info") to { open(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkgUri)) })
         if (installed) add(tr("Uninstall") to { open(android.content.Intent(android.content.Intent.ACTION_DELETE, pkgUri)) })
+    }
+    pinFor?.let { act ->
+        Dialog(onDismissRequest = { pinFor = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            PinPad(tr("Enter the PIN to change Home"), Lock.EDITOR, ui.accent) { pinFor = null; act() }
+        }
+        return
     }
     // The menu opens while OK is still held: that press's repeats and its release would pick Move. Only a
     // press that starts inside the menu counts.

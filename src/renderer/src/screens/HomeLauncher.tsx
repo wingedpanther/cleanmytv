@@ -1469,6 +1469,11 @@ function WidgetsTab({ cfg, set }: { cfg: HomeConfig; set: SetFn }): ReactNode {
           onChange={(v) => set({ sections: v ? ['nowplaying', ...cfg.sections.filter((s) => s !== 'nowplaying')] : cfg.sections.filter((s) => s !== 'nowplaying') })}
         />
         {playing && <p className="small muted" style={{ margin: '8px 0 0' }}>{t('Move it up or down in Layout → Sections.')}</p>}
+        {cfg.low_ram && (
+          <p className="notice warn" style={{ margin: '10px 0 0' }}>
+            {t("This TV is set up as a low-memory device. Android doesn't let any app see what's playing on those, so Now playing stays empty here.")}
+          </p>
+        )}
       </div>
 
       <div className="card">

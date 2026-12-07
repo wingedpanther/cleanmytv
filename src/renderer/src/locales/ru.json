@@ -1520,5 +1520,6 @@
   "Add another TV": "Добавить ещё телевизор",
   "Disconnects this TV and opens Setup to find another": "Отключает этот телевизор и открывает настройку, чтобы найти другой",
   "Untick a package to switch it back on, then press Apply to TV. One that was already off before your first clean-up stays off.": "Снимите отметку с пакета, чтобы снова включить его, и нажмите «Применить на телевизоре». Пакет, который был отключён ещё до первой очистки, останется отключённым.",
-  "Keep {pkg} off": "Оставить {pkg} отключённым"
+  "Keep {pkg} off": "Оставить {pkg} отключённым",
+  "This TV is set up as a low-memory device. Android doesn't let any app see what's playing on those, so Now playing stays empty here.": "Этот телевизор настроен как устройство с малым объёмом памяти. На таких Android не даёт приложениям видеть, что играет, поэтому «Сейчас играет» здесь останется пустым."
 }

@@ -499,6 +499,8 @@ export interface HomeConfig {
   note_on_tv?: string
   /** Read only: the launcher may change TV settings (Quick settings panel). */
   can_change_settings?: boolean
+  /** Read only: a low-memory TV, where Android gives no app what Now playing needs (#156). */
+  low_ram?: boolean
   /** Read only: which looks are saved for the day and night switch. */
   looks_saved?: LookSlot[]
   /** Packages CleanMyTV keeps switched off, set by the app, so the TV can tell when a system update brings them back. */

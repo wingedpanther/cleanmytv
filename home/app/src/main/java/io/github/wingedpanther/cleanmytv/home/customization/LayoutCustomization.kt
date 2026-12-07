@@ -90,6 +90,7 @@ fun LayoutCustomization(config: HomeConfig, ctx: Context) {
 
         // Glass and Teletext place their own rows, so they leave out the space and these sections (W5).
         val simple = config.layout == "glass" || config.layout == "teletext"
+        val lowRam = remember { (ctx.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager)?.isLowRamDevice == true }
         if (!simple) TvSlider(
             title = tr("Space above the apps"),
             value = config.topSpace,
@@ -139,7 +140,8 @@ fun LayoutCustomization(config: HomeConfig, ctx: Context) {
                             "grid" -> config.names["all_apps"]?.ifEmpty { null } ?: tr("All apps")
                             else -> id.replaceFirstChar { it.uppercase() }
                         }
-                        if (simple && id in setOf("recent", "rows", "folders", "grid")) tr("{name}, not used by this layout", "name" to name) else name
+                        if (simple && id in setOf("recent", "rows", "folders", "grid")) tr("{name}, not used by this layout", "name" to name)
+                        else if (id == "nowplaying" && lowRam) tr("{name}, this TV doesn't allow it", "name" to name) else name
                     },
                     onUpdateActive = { newList ->
                         val turnedOn = "watchnext" in newList && "watchnext" !in config.sections

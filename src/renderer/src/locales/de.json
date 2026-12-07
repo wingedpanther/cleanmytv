@@ -1520,5 +1520,6 @@
   "Add another TV": "Weiteren TV hinzufügen",
   "Disconnects this TV and opens Setup to find another": "Trennt diesen TV und öffnet die Einrichtung, um einen weiteren zu finden",
   "Untick a package to switch it back on, then press Apply to TV. One that was already off before your first clean-up stays off.": "Entferne das Häkchen bei einem Paket, um es wieder einzuschalten, und drücke dann Auf TV anwenden. Ein Paket, das schon vor deiner ersten Bereinigung aus war, bleibt aus.",
-  "Keep {pkg} off": "{pkg} aus lassen"
+  "Keep {pkg} off": "{pkg} aus lassen",
+  "This TV is set up as a low-memory device. Android doesn't let any app see what's playing on those, so Now playing stays empty here.": "Dieser Fernseher ist als Gerät mit wenig Speicher eingerichtet. Android lässt dort keine App sehen, was gerade läuft, daher bleibt „Aktuelle Wiedergabe“ hier leer."
 }

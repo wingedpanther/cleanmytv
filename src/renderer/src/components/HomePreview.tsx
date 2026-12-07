@@ -459,6 +459,7 @@ export function HomePreview({ apps, cfg }: { apps: TvApp[]; cfg: HomeConfig }): 
     const dock = m.dock.slice(0, 6)
     const accent = cfg.accent.toUpperCase() === '#4CAF50' ? '#FF9F0A' : cfg.accent
     const pane = { background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.16)' }
+    const watch = cfg.sections.includes('watchnext')
     body = (
       <div style={{ height: '100%', boxSizing: 'border-box', padding: `${SAFE_Y}px ${SAFE_X}px`, display: 'flex', flexDirection: 'column', color: '#FFFFFF',
         // Over a wallpaper, a scrim from the left and the bottom so the headline and tray read.
@@ -470,17 +471,24 @@ export function HomePreview({ apps, cfg }: { apps: TvApp[]; cfg: HomeConfig }): 
             Wi-Fi <span style={{ width: 6, height: 6, borderRadius: 3, background: accent }} /> {t('Debugging on')}
           </span>
         </div>
-        <div style={{ marginTop: 30, fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.72)' }}>{t('Continue in {app}', { app: dock[0]?.label ?? 'Plex' })}</div>
-        <div style={{ fontSize: 52, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.05 }}>The Salt Road</div>
-        <div style={{ marginTop: 9, fontSize: 14, color: 'rgba(255,255,255,0.86)' }}>S2 E4 · 31 min</div>
-        <div style={{ marginTop: 13, width: 260, height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.24)' }}><div style={{ width: '58%', height: '100%', borderRadius: 2, background: accent }} /></div>
-        <div style={{ marginTop: 26, fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.72)' }}>{t('Continue watching')}</div>
-        <div style={{ marginTop: 10, display: 'flex', gap: 16 }}>
-          {['The Salt Road', 'Low Tide', 'Night Trains', 'Paper Lanterns'].map((name) => (
-            <span key={name} style={{ flex: 1, height: 118, borderRadius: 14, border: '1px solid rgba(255,255,255,0.16)', boxSizing: 'border-box', display: 'flex', alignItems: 'flex-end', padding: '11px 13px', fontSize: 14, fontWeight: 600,
-              background: 'linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,0.72)), linear-gradient(135deg, rgba(255,255,255,0.22), rgba(255,255,255,0.04))' }}>{name}</span>
-          ))}
-        </div>
+        {watch ? (
+          <>
+            <div style={{ marginTop: 30, fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.72)' }}>{t('Continue in {app}', { app: dock[0]?.label ?? 'Plex' })}</div>
+            <div style={{ fontSize: 52, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.05 }}>The Salt Road</div>
+            <div style={{ marginTop: 9, fontSize: 14, color: 'rgba(255,255,255,0.86)' }}>S2 E4 · 31 min</div>
+            <div style={{ marginTop: 13, width: 260, height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.24)' }}><div style={{ width: '58%', height: '100%', borderRadius: 2, background: accent }} /></div>
+            <div style={{ marginTop: 26, fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.72)' }}>{t('Continue watching')}</div>
+            <div style={{ marginTop: 10, display: 'flex', gap: 16 }}>
+              {['The Salt Road', 'Low Tide', 'Night Trains', 'Paper Lanterns'].map((name) => (
+                <span key={name} style={{ flex: 1, height: 118, borderRadius: 14, border: '1px solid rgba(255,255,255,0.16)', boxSizing: 'border-box', display: 'flex', alignItems: 'flex-end', padding: '11px 13px', fontSize: 14, fontWeight: 600,
+                  background: 'linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,0.72)), linear-gradient(135deg, rgba(255,255,255,0.22), rgba(255,255,255,0.04))' }}>{name}</span>
+              ))}
+            </div>
+          </>
+        ) : cfg.glass_headline !== false && dock[0] ? (
+          // Continue watching off (#162): the focused app's name alone, as on the TV.
+          <div style={{ marginTop: 30, fontSize: 52, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.05 }}>{dock[0].label}</div>
+        ) : null}
         <div style={{ flex: 1 }} />
         <div style={{ alignSelf: 'center', display: 'flex', gap: 12, padding: 14, borderRadius: 24, background: 'rgba(255,255,255,0.10)', border: '1px solid rgba(255,255,255,0.18)' }}>
           {[...dock.map((a) => a.label), t('All apps')].map((name, i) => (
