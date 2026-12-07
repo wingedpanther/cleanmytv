@@ -39,6 +39,7 @@ Fixes from your reports after 0.14.0. CleanMyTV Home is now 1.13.54.
   apps from the hold-OK menu ask for the PIN too.
 - **Low-memory TVs (#156):** Android gives no app what Now playing needs on these, so the app and Home now say
   so instead of showing an empty section.
+- **Português (Brasil) (#174):** both apps speak Brazilian Portuguese, thanks to leandromborges7722.
 
 Older releases: the [changelog](docs/CHANGELOG.md) or the [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 
