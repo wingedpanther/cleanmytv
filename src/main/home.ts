@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { paths } from './paths'
+import { GRID_DEFAULT, gridClean } from '@shared/grid'
 import { log } from './log'
 import * as T from './tv'
 import { FIRE_LAUNCHER, HOME_PKG, OLD_PKG, StockUnknown, addService, detectStock, dropServices, handOver, rememberStock, toSwitchOff, wraithBack } from './launcher'
@@ -25,7 +26,7 @@ export const DEFAULTS: HomeConfig = {
   rows: [], folders: [], new_apps_to: '', dock_scale: 100, tile_scale: 100, buttons_on: false, buttons: [], stock_redirect: '', power_on_input: false, power_on_target: '', power_on_wait: 0,
   accent: '#4CAF50', focus: 'lift', background: '#1C2A1F', wallpaper_dim: 35, snow: false,
   edit_on_tv: false, idle_style: 'corner', font: 'default', bing_daily: false, bing_caption: true, theme_memory: true, lock_editor: false, update_check: true, keyboard_guard: true, number_keys: true, home_twice: true, limits: {}, shade_top: 60, shade_top_reach: 40, shade_bottom: 80, shade_bottom_reach: 65, wash: 50, wash_reach: 100,
-  order: [], hidden: [], dock_size: 5, columns: 6, show_names: true, name_focus: false, follow_colour: false, pin_focus: false, focus_usual: false, tilt: false, glass_banners: false, glass_backdrop: 'slate', glass_headline: true,
+  order: [], hidden: [], dock_size: 5, columns: 6, show_names: true, name_focus: false, follow_colour: false, pin_focus: false, focus_usual: false, tilt: false, glass_banners: false, card_icons: true, grid_blocks: GRID_DEFAULT, glass_backdrop: 'slate', glass_headline: true,
   icon_style: 'banner', tile_shape: 'wide', tile_glass: 10, dock_glass: 0, clock_glass: 0, clock_font: 'mono', intro: true, wallpaper_from: '',
   wifi_name: '', wifi_password: '', wifi_security: 'WPA', guest_apps: [],
   lock_on: false, lock_apps: [], lock_system: false, lock_for: 'sleep', lock_show: 'badge',
@@ -39,7 +40,7 @@ export const DEFAULTS: HomeConfig = {
 }
 
 const CHOICES = {
-  layout: ['shelf', 'split', 'rail', 'bau', 'glass', 'teletext'],
+  layout: ['shelf', 'split', 'rail', 'bau', 'glass', 'teletext', 'carousel', 'fan', 'grid'],
   focus: ['lift', 'glow', 'outline', 'none'],
   clock: ['time_date', 'time', 'off'],
   clock_font: ['mono', 'ui'],
@@ -80,7 +81,7 @@ const RANGES = {
   shade_top: [0, 100], shade_top_reach: [0, 100], shade_bottom: [0, 100], shade_bottom_reach: [0, 100], wash: [0, 100], wash_reach: [10, 100]
 } as const
 
-const BOOLS = ['show_names', 'name_focus', 'follow_colour', 'pin_focus', 'focus_usual', 'tilt', 'glass_banners', 'glass_headline', 'intro', 'lock_on', 'lock_system', 'fire_wall', 'fire_sound', 'fire_wall_sound', 'other_apps', 'live_tv', 'visualiser', 'viz_peaks', 'buttons_on', 'memory', 'day_night', 'power_on_input', 'edit_on_tv', 'bing_daily', 'bing_caption', 'theme_memory', 'lock_editor', 'update_check', 'keyboard_guard', 'number_keys', 'home_twice', 'snow', 'weather_hours', 'weather_days', 'bedtime_on', 'input_tiles', 'lock_screentime'] as const
+const BOOLS = ['show_names', 'name_focus', 'follow_colour', 'pin_focus', 'focus_usual', 'tilt', 'glass_banners', 'card_icons', 'glass_headline', 'intro', 'lock_on', 'lock_system', 'fire_wall', 'fire_sound', 'fire_wall_sound', 'other_apps', 'live_tv', 'visualiser', 'viz_peaks', 'buttons_on', 'memory', 'day_night', 'power_on_input', 'edit_on_tv', 'bing_daily', 'bing_caption', 'theme_memory', 'lock_editor', 'update_check', 'keyboard_guard', 'number_keys', 'home_twice', 'snow', 'weather_hours', 'weather_days', 'bedtime_on', 'input_tiles', 'lock_screentime'] as const
 const KEY_SERVICE = `${HOME_PKG}/${HOME_PKG}.KeyService`
 /** Lets the launcher see other apps' media sessions; on only while the Now playing section is. */
 const NOW_LISTENER = `${HOME_PKG}/${HOME_PKG}.NowPlayingListener`
@@ -335,13 +336,18 @@ export function clean(o: Record<string, unknown>, lenient = false): Partial<Home
   for (const k of ['accent', 'background'] as const) {
     if (o[k] === undefined) continue
     if (typeof o[k] === 'string' && HEX.test(o[k] as string)) out[k] = (o[k] as string).toUpperCase()
-    else bad(`${k} must be a colour like #FF3000`)
+    else bad(`${k} must be a colour like #4CAF50`)
   }
   // The Screen time card's colours: empty puts the default back.
   for (const k of ['st_bg', 'st_text', 'st_bars'] as const) {
     if (o[k] === undefined) continue
     if (o[k] === '' || (typeof o[k] === 'string' && HEX.test(o[k] as string))) out[k] = (o[k] as string).toUpperCase()
-    else bad(`${k} must be a colour like #FF3000, or empty`)
+    else bad(`${k} must be a colour like #4CAF50, or empty`)
+  }
+  if (o.grid_blocks !== undefined) {
+    const g = gridClean(o.grid_blocks, lenient)
+    if (g) out.grid_blocks = g
+    else bad('grid_blocks must be a list of blocks that fit the screen')
   }
   for (const [k, allowed] of Object.entries(CHOICES)) {
     if (o[k] === undefined) continue

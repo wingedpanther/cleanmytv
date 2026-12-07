@@ -3,6 +3,7 @@ import type { ApplyResult, ButtonAction, HomeButton, HomeConfig, HomeGroup, Home
 import type { ScreenProps } from '../App'
 import { AppOrder } from '../components/AppOrder'
 import { ScreenTimeTab } from './ScreenTimeTab'
+import { GridEditor } from '../components/GridEditor'
 import { HomePreview, QUICK_LABEL, QUICK_NAME, QuickMark, quickApp, quickLabel } from '../components/HomePreview'
 import { ActionButton, Busy, Confirm, PinBoxes, ResultNotice, Slider, StatusChip, Toggle, errorText, usePhase } from '../components/ui'
 import { prepareWallpaper, thumbnail } from '../lib/image'
@@ -27,7 +28,7 @@ const TABS: [Tab, string][] = [
   ['screentime', t('Screen time')]
 ]
 
-const ACCENTS = ['#FF3000', '#2EC4B6', '#FFB23C', '#7C5CFF', '#3DDC84', '#FFFFFF']
+const ACCENTS = ['#E5484D', '#2EC4B6', '#FFB23C', '#7C5CFF', '#3DDC84', '#FFFFFF']
 
 /** The TV has an older CleanMyTV Home than this app carries. */
 const outdated = (h: HomeStatus): boolean => h.installed && !!h.bundledVersion && h.versionName !== h.bundledVersion
@@ -757,6 +758,9 @@ const LAYOUTS: { id: HomeLayout; label: string; hint: string; mini: [number, num
   { id: 'rail', label: t('Rail'), hint: t('Icons down the left edge that open with labels.'), mini: [[3, 6, 6, 84, true], [70, 6, 24, 8, true], [16, 24, 78, 28, false], [16, 60, 78, 18, true]] },
   { id: 'glass', label: t('Glass'), hint: t('What the focused dock app has to continue, in large type, and the dock in a glass tray. Amber unless you pick an accent.'), mini: [[6, 6, 30, 6, true], [6, 18, 50, 14, true], [6, 36, 26, 4, false], [20, 76, 60, 16, true]] },
   { id: 'teletext', label: 'Teletext', hint: t('Numbered pages of text on black, like an old broadcast text service. A number key opens a line. Its own colours and type: wallpaper, accent and font don\'t apply.'), mini: [[6, 6, 88, 12, true], [6, 24, 46, 50, false], [58, 24, 36, 34, false], [6, 84, 88, 8, true]] },
+  { id: 'carousel', label: t('Carousel'), hint: t("The dock's apps as cards in one row, like a phone's recent apps. The one you are on is large in the middle and says what it has to continue. Its own dark room: the wallpaper doesn't apply."), mini: [[6, 6, 30, 6, true], [70, 6, 24, 6, true], [0, 38, 18, 26, true], [26, 28, 48, 44, false], [82, 38, 18, 26, true]] },
+  { id: 'fan', label: t('Fan'), hint: t("The dock's apps as overlapping cards, the one you are on in front, with its name large on the left. Its own dark room: the wallpaper doesn't apply."), mini: [[6, 6, 30, 6, true], [6, 34, 26, 12, false], [6, 52, 20, 5, true], [38, 28, 40, 44, false], [78, 32, 10, 36, true], [88, 36, 8, 28, true]] },
+  { id: 'grid', label: t('Grid'), hint: t("Your own arrangement: drag the clock, weather, dock, Continue watching and the other blocks onto a grid of 12 by 6 cells, here in the app. One screen, nothing scrolls."), mini: [[6, 8, 28, 22, false], [40, 8, 24, 8, true], [70, 8, 24, 8, true], [6, 38, 56, 22, true], [6, 66, 56, 26, false], [68, 22, 26, 70, true]] },
   { id: 'bau', label: 'Bauhaus', hint: t('A big bold clock and three shapes on the left, the top bar icons listed under them. Apps on the right.'), mini: [[6, 8, 22, 20, false], [6, 32, 14, 6, true], [6, 66, 22, 24, true], [34, 8, 60, 26, false], [34, 42, 60, 18, true]] }
 ]
 
@@ -767,7 +771,7 @@ function allAppsName(names: HomeConfig['names'], name: string): HomeConfig['name
 }
 
 /** Glass and Teletext draw the dock, Continue watching and the widgets, and leave these sections out. */
-const SIMPLE_LAYOUTS: string[] = ['glass', 'teletext']
+const SIMPLE_LAYOUTS: string[] = ['glass', 'teletext', 'carousel', 'fan', 'grid']
 const UNUSED_IN_SIMPLE: HomeSection[] = ['recent', 'rows', 'folders', 'grid']
 const SECTION_LABEL: Record<HomeSection, string> = { nowplaying: t('Now playing'), recent: t('Recently used'), screentime: t('Screen time'), dock: t('Dock'), watchnext: t('Continue watching'), rows: t('Rows'), folders: t('Folders'), grid: t('All apps') }
 const ALL_SECTIONS: HomeSection[] = ['nowplaying', 'recent', 'screentime', 'dock', 'watchnext', 'rows', 'folders', 'grid']
@@ -841,6 +845,16 @@ function LayoutTab({ apps, cfg, set, sdk }: { apps: TvApp[]; cfg: HomeConfig; se
             </div>
             <Toggle label={t('Big app name')} hint={t('Off, the big headline shows only something to continue watching, not the focused app.')} checked={cfg.glass_headline} onChange={(v) => set({ glass_headline: v })} />
             <Toggle label={t('Banners in the Glass dock')} hint={t('Off, the dock and All apps show app names on glass, which turn white when focused.')} checked={cfg.glass_banners} onChange={(v) => set({ glass_banners: v })} />
+          </div>
+        )}
+        {cfg.layout === 'grid' && (
+          <div style={{ marginTop: 14 }}>
+            <GridEditor cfg={cfg} apps={apps} onChange={(grid_blocks) => set({ grid_blocks })} />
+          </div>
+        )}
+        {(cfg.layout === 'carousel' || cfg.layout === 'fan') && (
+          <div style={{ marginTop: 14 }}>
+            <Toggle label={t("App icons on the cards")} hint={t("Each card shows the app's banner, or its icon in the Icon style from Look & wallpaper. Off, each card is a plain colour.")} checked={cfg.card_icons} onChange={(v) => set({ card_icons: v })} />
           </div>
         )}
         {cfg.layout === 'shelf' && (
@@ -1290,7 +1304,7 @@ function LookTab(props: { cfg: HomeConfig; set: SetFn; busy: boolean; wallpaper:
               aria-label={c}
               title={c}
               onClick={() => set({ accent: c })}
-              style={{ background: c, width: 32, height: 32, borderRadius: 8, cursor: 'pointer', border: cfg.accent.toUpperCase() === c ? '3px solid var(--navy)' : '1px solid var(--line)' }}
+              style={{ background: c, width: 32, height: 32, borderRadius: 8, cursor: 'pointer', border: cfg.accent.toUpperCase() === c ? '3px solid var(--ink)' : '1px solid var(--line)' }}
             />
           ))}
           <input type="color" value={cfg.accent} onChange={(e) => set({ accent: e.target.value.toUpperCase() }, 400)} aria-label={t('Pick any colour')} />
@@ -1319,7 +1333,7 @@ function LookTab(props: { cfg: HomeConfig; set: SetFn; busy: boolean; wallpaper:
 
       <div className="card">
         <h2>{t('Font')}</h2>
-        <p className="muted">{cfg.layout === 'teletext' ? t('Teletext keeps its own monospace type. The font here is for the other layouts.') : cfg.layout === 'glass' ? t('Glass keeps the TV\'s usual sans. The font here is for the other layouts.') : t('For names, headings and menus on the TV. The clock keeps its own.')}</p>
+        <p className="muted">{cfg.layout === 'teletext' ? t('Teletext keeps its own monospace type. The font here is for the other layouts.') : cfg.layout === 'glass' ? t('Glass keeps the TV\'s usual sans. The font here is for the other layouts.') : cfg.layout === 'carousel' || cfg.layout === 'fan' ? t("Carousel and Fan keep the TV's usual sans. The font here is for the other layouts.") : t('For names, headings and menus on the TV. The clock keeps its own.')}</p>
         <div className="seg" style={{ marginBottom: 18 }}>
           {([['default', t('Usual')], ['condensed', t('Condensed')], ['serif', t('Serif')], ['casual', t('Casual')]] as const).map(([id, label]) => (
             <button key={id} className={cfg.font === id ? 'on' : ''} onClick={() => set({ font: id })} style={{ fontFamily: FONT_CSS[id] }}>{label}</button>

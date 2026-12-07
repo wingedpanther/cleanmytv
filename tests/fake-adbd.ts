@@ -133,7 +133,7 @@ export function newTv(): FakeTv {
     packages: new Map(), home: 'com.google.android.tvlauncher/.MainActivity', homeClaims: [], wifiOwners: 'cname=android.uid.system:1000',
     settings: new Map(), files: new Map(), commands: [], trusted: [], autoAccept: true, maxData: 4096, adbSecure: '1',
     leanback: [], launcherApps: [], screenshot: Buffer.alloc(0), appDir: 'ok',
-    homeConfig: { accent: '#FF3000', focus: 'glow', visualiser: true }
+    homeConfig: { accent: '#E5484D', focus: 'glow', visualiser: true }
   }
 }
 

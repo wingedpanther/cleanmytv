@@ -52,7 +52,7 @@ function Bars({ values, labels, mark = values.length - 1, line, hours }: { value
   const scale = Math.max(step, Math.ceil(max / step) * step)
   const slot = W / Math.max(values.length, 1)
   const bw = Math.max(2, slot * 0.62)
-  const small = { fontSize: 11.5, color: 'var(--navy-70)', whiteSpace: 'nowrap' } as const
+  const small = { fontSize: 11.5, color: 'var(--ink-70)', whiteSpace: 'nowrap' } as const
   return (
     <div>
       <div style={{ ...small, marginBottom: 4 }}>{words(scale)}</div>
@@ -61,12 +61,12 @@ function Bars({ values, labels, mark = values.length - 1, line, hours }: { value
           const h = v > 0 ? Math.max(3, (H * v) / scale) : 2
           return (
             <rect key={i} x={i * slot + (slot - bw) / 2} y={H - h} width={bw} height={h} rx={2}
-              fill={v <= 0 ? 'var(--navy-15)' : i === mark ? 'var(--primary)' : 'color-mix(in srgb, var(--primary) 50%, transparent)'}>
+              fill={v <= 0 ? 'var(--ink-15)' : i === mark ? 'var(--primary)' : 'color-mix(in srgb, var(--primary) 50%, transparent)'}>
               <title>{`${labels[i] || ''} ${words(v)}`.trim()}</title>
             </rect>
           )
         })}
-        {line !== undefined && <line x1={0} x2={W} y1={H - (H * line) / scale} y2={H - (H * line) / scale} stroke="var(--navy)" strokeWidth={1.5} strokeDasharray="6 5" vectorEffect="non-scaling-stroke" />}
+        {line !== undefined && <line x1={0} x2={W} y1={H - (H * line) / scale} y2={H - (H * line) / scale} stroke="var(--ink)" strokeWidth={1.5} strokeDasharray="6 5" vectorEffect="non-scaling-stroke" />}
       </svg>
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${hours ? 4 : Math.max(values.length, 1)}, 1fr)`, marginTop: 6 }}>
         {(hours ? HOUR_LABELS : labels).map((l, i) => <span key={i} style={{ ...small, textAlign: hours ? 'left' : 'center', overflow: 'visible' }}>{l}</span>)}

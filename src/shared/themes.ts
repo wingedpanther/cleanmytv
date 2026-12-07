@@ -157,11 +157,11 @@ const THEMES: BuiltInTheme[] = [
     paint: {
       base: ['#100605', '#26100A'],
       glows: [
-        { colour: '#FF3000', x: 0.88, y: 0.95, r: 0.55, a: 0.3 },
+        { colour: '#F4511E', x: 0.88, y: 0.95, r: 0.55, a: 0.3 },
         { colour: '#FFB23C', x: 0.55, y: 1.05, r: 0.35, a: 0.2 },
         { colour: '#7A1A00', x: 0.05, y: 0.2, r: 0.4, a: 0.25 }
       ],
-      art: { kind: 'dunes', colours: ['#FF3000', '#FFB23C'], seed: 12 }
+      art: { kind: 'dunes', colours: ['#F4511E', '#FFB23C'], seed: 12 }
     }
   },
   {

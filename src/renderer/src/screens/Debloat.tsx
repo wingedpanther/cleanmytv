@@ -286,7 +286,7 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
                   <summary className="small muted" style={{ cursor: 'pointer' }}>
                     {t('Notes from the person who made this list')}
                   </summary>
-                  <pre className="mono small" style={{ whiteSpace: 'pre-wrap', margin: '8px 0 0', color: 'var(--navy)' }}>
+                  <pre className="mono small" style={{ whiteSpace: 'pre-wrap', margin: '8px 0 0', color: 'var(--ink)' }}>
                     {plan.header.join('\n')}
                   </pre>
                 </details>

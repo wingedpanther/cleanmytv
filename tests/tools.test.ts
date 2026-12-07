@@ -64,8 +64,8 @@ describe('reading what takes the space', () => {
 
 describe('a report for an issue', () => {
   it('leaves secrets out of Home settings and hides where the owner lives', () => {
-    const cfg = reportConfig({ accent: '#FF3000', pin_focus: true, lock_pin_set: true, lock_pin: '1234', api_token: 'abc', greeting: 'Sam', weather_place: 'Dublin', weather_lat: 53.3, weather_lon: 0 })
-    expect(cfg).toEqual({ accent: '#FF3000', pin_focus: true, lock_pin_set: true, greeting: '(hidden)', weather_place: '(hidden)', weather_lat: '(hidden)', weather_lon: 0 })
+    const cfg = reportConfig({ accent: '#E5484D', pin_focus: true, lock_pin_set: true, lock_pin: '1234', api_token: 'abc', greeting: 'Sam', weather_place: 'Dublin', weather_lat: 53.3, weather_lon: 0 })
+    expect(cfg).toEqual({ accent: '#E5484D', pin_focus: true, lock_pin_set: true, greeting: '(hidden)', weather_place: '(hidden)', weather_lat: '(hidden)', weather_lon: 0 })
   })
 
   it('lists packages uninstalled for user 0', () => {
@@ -85,7 +85,7 @@ describe('on a TV', () => {
     tv.packages.set('com.google.android.apps.tv.launcherx', 'disabled')
     tv.home = `${OURS}/.MainActivity`
     tv.homeClaims = [`${OURS}/.MainActivity`, 'com.google.android.apps.tv.launcherx/.home.HomeActivity']
-    tv.homeConfig = { accent: '#FF3000', greeting: 'Sam', order: ['com.netflix.ninja'], stock_redirect: '', lock_on: true }
+    tv.homeConfig = { accent: '#E5484D', greeting: 'Sam', order: ['com.netflix.ninja'], stock_redirect: '', lock_on: true }
     tv.updatedSystem = new Map([['com.sony.dtv.promos', 30_000], ['com.google.android.youtube.tv', 150_000]])
     tv.uninstalledForUser = ['com.sony.dtv.gone']
     tv.logcat = '11-21 12:00:00.000  100  100 I Wifi: connected to 192.168.1.20\n'
@@ -118,7 +118,7 @@ describe('on a TV', () => {
     const data = await B.make('9.9.9')
     expect(data.tv).toEqual({ manufacturer: 'Sony', model: 'BRAVIA 4K VH2', device: 'BRAVIA_VH2', android: '12' })
     expect(data.cleanup).toEqual([{ list: 'custom', switched_off: ['com.sony.dtv.promos', 'com.sony.dtv.analytics', 'com.acme.bloat'] }])
-    expect(data.home).toMatchObject({ accent: '#FF3000', order: ['com.netflix.ninja'], lock_on: true })
+    expect(data.home).toMatchObject({ accent: '#E5484D', order: ['com.netflix.ninja'], lock_on: true })
     for (const k of ['stock_redirect', 'switched_off', 'has_wallpaper', 'configured', 'lock_pin_set']) expect(data.home).not.toHaveProperty(k)
 
     // A factory reset: everything on again and Home back to its defaults.
@@ -134,7 +134,7 @@ describe('on a TV', () => {
     expect(r.ok).toBe(true)
     expect(tv.packages.get('com.sony.dtv.promos')).toBe('disabled')
     expect(tv.packages.get('com.sony.dtv.analytics')).toBe('disabled')
-    expect(tv.homeConfig).toMatchObject({ accent: '#FF3000', order: ['com.netflix.ninja'] })
+    expect(tv.homeConfig).toMatchObject({ accent: '#E5484D', order: ['com.netflix.ninja'] })
     // The PIN never leaves a TV, so the lock stays off on one that has none.
     expect(tv.homeConfig.lock_on).toBeUndefined()
     expect(r.warnings.join(' ')).toMatch(/app lock stays off/)
