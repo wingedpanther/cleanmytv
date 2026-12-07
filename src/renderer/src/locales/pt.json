@@ -1541,5 +1541,8 @@
   "No room. Move or shrink a block first.": "Sem espaço. Mova ou diminua um bloco primeiro.",
   "Take off: {name}": "Tirar: {name}",
   "Add: {name}": "Adicionar: {name}",
-  "Top bar icons": "Ícones da barra superior"
+  "Top bar icons": "Ícones da barra superior",
+  "Favourites": "Favoritos",
+  "Screen time today": "Tempo de tela hoje",
+  "With the keyboard: Tab to a block, then the arrows move it, Shift and the arrows resize it, and Delete takes it off.": "Pelo teclado: Tab até um bloco, as setas o movem, Shift com as setas muda o tamanho e Delete o tira."
 }

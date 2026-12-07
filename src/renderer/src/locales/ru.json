@@ -1541,5 +1541,8 @@
   "No room. Move or shrink a block first.": "Нет места. Сначала переместите или уменьшите блок.",
   "Take off: {name}": "Убрать: {name}",
   "Add: {name}": "Добавить: {name}",
-  "Top bar icons": "Значки верхней панели"
+  "Top bar icons": "Значки верхней панели",
+  "Favourites": "Избранное",
+  "Screen time today": "Экранное время сегодня",
+  "With the keyboard: Tab to a block, then the arrows move it, Shift and the arrows resize it, and Delete takes it off.": "С клавиатуры: Tab к блоку, стрелки двигают его, Shift со стрелками меняет размер, Delete убирает его."
 }

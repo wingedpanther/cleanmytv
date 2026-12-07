@@ -817,7 +817,8 @@ function OrderList<T extends string>(props: { all: T[]; on: T[]; label: (t: T) =
 function LayoutTab({ apps, cfg, set, sdk }: { apps: TvApp[]; cfg: HomeConfig; set: SetFn; sdk?: number }): ReactNode {
   return (
     <>
-      <div className="home-preview-sticky">
+      {/* With Grid, the block editor below is the preview: a sticky one covered the editor's top (L8). */}
+      <div className={cfg.layout === 'grid' ? 'home-preview-sticky still' : 'home-preview-sticky'}>
         <HomePreview apps={apps} cfg={cfg} />
       </div>
       <div className="card">

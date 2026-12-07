@@ -299,13 +299,13 @@ function Sections({ apps, cfg, width, dockW, showFolders = true }: { apps: TvApp
   )
 }
 
-function Clock({ cfg, size, dateSize, align }: { cfg: HomeConfig; size: number; dateSize: number; align: 'left' | 'right' }): ReactNode {
+function Clock({ cfg, size, dateSize, align, weather = true }: { cfg: HomeConfig; size: number; dateSize: number; align: 'left' | 'right'; weather?: boolean }): ReactNode {
   if (cfg.clock === 'off') return null
   return (
     <div style={{ textAlign: align }}>
       <div style={{ fontSize: size, fontWeight: 300, lineHeight: 1.1, fontFamily: 'var(--font)' }}>9:41</div>
       {cfg.clock === 'time_date' && <div style={{ fontSize: dateSize, color: '#D7CFC4', fontFamily: 'var(--font)' }}>Wednesday, 28 October</div>}
-      {cfg.weather_place && (
+      {weather && cfg.weather_place && (
         <div style={{ fontSize: dateSize, color: '#D7CFC4', fontFamily: 'var(--font)', marginTop: 4 }}>
           ☁ 14°  16° / 9°  {cfg.weather_place}
         </div>
@@ -359,7 +359,7 @@ export function GridFace({ b, w, h, cfg, apps }: { b: GridBlock; w: number; h: n
   }
   switch (b.id) {
     case 'clock':
-      return <div style={{ height: '100%', display: 'flex', alignItems: 'center' }}><Clock cfg={cfg} size={b.h >= 2 ? 64 : 34} dateSize={b.h >= 2 ? 15 : 12} align="left" /></div>
+      return <div style={{ height: '100%', display: 'flex', alignItems: 'center' }}><Clock cfg={cfg} size={b.h >= 2 ? 64 : 34} dateSize={b.h >= 2 ? 15 : 12} align="left" weather={false} /></div>
     case 'weather':
       return <div style={{ height: '100%', display: 'flex', alignItems: 'center', fontSize: 15, color: muted, whiteSpace: 'nowrap' }}>14°&nbsp;&nbsp;16° / 9°&nbsp;&nbsp;{cfg.weather_place || 'Dublin'}</div>
     case 'quick':
@@ -373,7 +373,7 @@ export function GridFace({ b, w, h, cfg, apps }: { b: GridBlock; w: number; h: n
     case 'playing':
       return (
         <div style={GRID_PANEL}>
-          <span style={{ fontSize: 12, color: muted }}>Now playing · Radio</span>
+          <span style={{ fontSize: 12, color: muted }}>{t('Now playing')} · Radio</span>
           <span style={{ fontSize: 20, fontWeight: 500, marginTop: 3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Harbour Lights</span>
           <span style={{ fontSize: 13, color: muted }}>Tessel</span>
           <div style={{ flex: 1 }} />
@@ -383,7 +383,7 @@ export function GridFace({ b, w, h, cfg, apps }: { b: GridBlock; w: number; h: n
     case 'screentime':
       return (
         <div style={GRID_PANEL}>
-          <span style={{ fontSize: 12, color: muted }}>Screen time today</span>
+          <span style={{ fontSize: 12, color: muted }}>{t('Screen time today')}</span>
           <span style={{ fontSize: 22, fontWeight: 500, marginTop: 3 }}>2 h 15 min</span>
           <span style={{ fontSize: 12, color: muted }}>Yesterday 3 h</span>
           <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'flex-end', gap: 7, marginTop: 10, maxHeight: 100 }}>
@@ -392,12 +392,12 @@ export function GridFace({ b, w, h, cfg, apps }: { b: GridBlock; w: number; h: n
         </div>
       )
     case 'allapps':
-      return <div style={{ ...GRID_PANEL, alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 500 }}>All apps</div>
+      return <div style={{ ...GRID_PANEL, alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 500 }}>{t('All apps')}</div>
     case 'continue': {
       const [cols, tw] = gridTiles(w, h - 26, 190, 46, 1)
       return (
         <>
-          {title('Continue watching')}
+          {title(t('Continue watching'))}
           <div style={{ display: 'flex', gap: GAP }}>
             {['The Long Way Home', 'Harbour Lights', 'Salt Road', 'Night Ferry', 'Low Tide', 'Paper Kites'].slice(0, cols).map((name, i) => (
               <div key={name} style={{ width: tw, flex: 'none' }}>
@@ -413,9 +413,9 @@ export function GridFace({ b, w, h, cfg, apps }: { b: GridBlock; w: number; h: n
       )
     }
     case 'apps':
-      return tiles(model(apps, cfg).dock, 'Favourites')
+      return tiles(model(apps, cfg).dock, t('Favourites'))
     case 'recent':
-      return tiles(apps.slice(0, 8), 'Recently used')
+      return tiles(apps.slice(0, 8), t('Recently used'))
   }
 }
 

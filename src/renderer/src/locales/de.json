@@ -1541,5 +1541,8 @@
   "No room. Move or shrink a block first.": "Kein Platz. Verschiebe oder verkleinere zuerst einen Block.",
   "Take off: {name}": "Entfernen: {name}",
   "Add: {name}": "Hinzufügen: {name}",
-  "Top bar icons": "Symbole der oberen Leiste"
+  "Top bar icons": "Symbole der oberen Leiste",
+  "Favourites": "Favoriten",
+  "Screen time today": "Bildschirmzeit heute",
+  "With the keyboard: Tab to a block, then the arrows move it, Shift and the arrows resize it, and Delete takes it off.": "Mit der Tastatur: Mit Tab zu einem Block, dann verschieben ihn die Pfeiltasten, Umschalt und Pfeiltasten ändern die Größe, Entf nimmt ihn heraus."
 }
