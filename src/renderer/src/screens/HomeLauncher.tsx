@@ -557,7 +557,7 @@ function Overview(props: { home: HomeStatus; busy: boolean; run: (label: string,
                 </p>
                 <div className="row">
                   {others.map((pkg) => (
-                    <button key={pkg} className="btn small" disabled={busy} onClick={() => run(t('Making {pkg} Home', { pkg }), () => window.cytv.useOtherLauncher(pkg))}>
+                    <button key={pkg} className="btn small" disabled={busy} onClick={() => void run(t('Making {pkg} Home', { pkg }), () => window.cytv.useOtherLauncher(pkg)).then(() => setOthers(null))}>
                       {t('Use {pkg}', { pkg })}
                     </button>
                   ))}

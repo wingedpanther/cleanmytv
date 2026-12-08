@@ -300,7 +300,7 @@ export async function keepGoogleLauncher(on: boolean): Promise<ApplyResult> {
 export async function leftHome(result: ApplyResult): Promise<ApplyResult> {
   if (!result.ok) return result
   keepLauncher(null)
-  await setConfig({ stock_redirect: '' }).catch(() => undefined)
+  if ((await T.packageSets()).installed.has(HOME_PKG)) await setConfig({ stock_redirect: '' }).catch(() => undefined)
   return result
 }
 
