@@ -1129,3 +1129,35 @@ describe('a HOME entry without DEFAULT, next to a second launcher (upstream #406
     tv.sdk = undefined
   })
 })
+
+describe('another launcher as Home, without CleanMyTV Home on the TV (#186)', () => {
+  let tv: FakeTv
+  let server: Server
+  const LAUNCHERX = 'com.google.android.apps.tv.launcherx/.home.HomeActivity'
+  const PROJECTIVY = 'com.spocky.projengmenu/.ui.home.MainActivity'
+  beforeAll(async () => {
+    tv = newTv()
+    for (const c of [LAUNCHERX, PROJECTIVY]) tv.packages.set(c.split('/')[0], 'enabled')
+    tv.home = LAUNCHERX
+    tv.homeClaims = [LAUNCHERX, PROJECTIVY]
+    let port: number
+    ;({ server, port } = await startFakeAdbd(tv))
+    T.init(join(home, 'data', 'adbkey'), () => {})
+    expect((await T.connect(`127.0.0.1:${port}`)).state).toBe('connected')
+  })
+  afterAll(() => { T.disconnect(); server.close() })
+
+  it('makes Projectivy Home with Google TV\'s launcher off, and gives Home back again', async () => {
+    expect((await H.status()).otherHome).toBeUndefined()
+    const r = await L.useOther('com.spocky.projengmenu')
+    expect(r.ok).toBe(true)
+    expect(r.summary).toMatch(/Give Home back/)
+    expect(tv.home).toBe(PROJECTIVY)
+    expect(tv.packages.get('com.google.android.apps.tv.launcherx')).toBe('disabled')
+    expect(await H.status()).toMatchObject({ installed: false, isHome: false, otherHome: 'com.spocky.projengmenu' })
+    expect((await L.useStock()).ok).toBe(true)
+    expect(tv.home).toBe(LAUNCHERX)
+    expect(tv.packages.get('com.google.android.apps.tv.launcherx')).toBe('enabled')
+    expect((await H.status()).otherHome).toBeUndefined()
+  })
+})

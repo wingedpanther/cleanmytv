@@ -1545,5 +1545,9 @@
   "Top bar icons": "Значки верхней панели",
   "Favourites": "Избранное",
   "Screen time today": "Экранное время сегодня",
-  "With the keyboard: Tab to a block, then the arrows move it, Shift and the arrows resize it, and Delete takes it off.": "С клавиатуры: Tab к блоку, стрелки двигают его, Shift со стрелками меняет размер, Delete убирает его."
+  "With the keyboard: Tab to a block, then the arrows move it, Shift and the arrows resize it, and Delete takes it off.": "С клавиатуры: Tab к блоку, стрелки двигают его, Shift со стрелками меняет размер, Delete убирает его.",
+  "These can be Home instead. The TV's own launcher goes off so it can't take Home back.": "Вместо него главным экраном могут быть эти лаунчеры. Родной лаунчер ТВ отключается, чтобы он не забрал главный экран обратно.",
+  "The app switches the TV's own launcher back on and makes it Home.": "Приложение снова включает родной лаунчер ТВ и делает его главным экраном.",
+  "Home now": "Главный экран сейчас",
+  "{pkg} is Home now. Give Home back to the stock launcher from this tab.": "Теперь главный экран — {pkg}. Вернуть его стандартному лаунчеру можно на этой вкладке."
 }

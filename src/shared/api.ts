@@ -221,6 +221,8 @@ export interface HomeStatus {
   googleLauncher?: string
   /** That launcher is kept on beside CleanMyTV Home (#99, #88). */
   googleKept?: boolean
+  /** Another launcher the owner installed is Home, such as Projectivy (#82, #186). */
+  otherHome?: string
 }
 
 export type HomeLayout = 'shelf' | 'split' | 'rail' | 'bau' | 'glass' | 'teletext' | 'carousel' | 'fan' | 'grid'

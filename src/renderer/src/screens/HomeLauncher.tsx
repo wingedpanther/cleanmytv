@@ -382,7 +382,7 @@ export function HomeLauncher({ markDone, refreshTvs, status, homeSeen, openTab }
           }}
           onCancel={() => setAskStock(false)}
         >
-          <p>{t("The app switches the TV's own launcher back on and makes it Home. CleanMyTV Home stays installed, so you can switch again.")}</p>
+          <p>{home?.installed ? t("The app switches the TV's own launcher back on and makes it Home. CleanMyTV Home stays installed, so you can switch again.") : t("The app switches the TV's own launcher back on and makes it Home.")}</p>
         </Confirm>
       )}
     </>
@@ -487,6 +487,12 @@ function Overview(props: { home: HomeStatus; busy: boolean; run: (label: string,
             <span>{t('In this app')}</span>
             <b>{home.bundled ? t('version {v}', { v: home.bundledVersion ?? '?' }) : t('no bundled copy')}</b>
           </div>
+          {home.otherHome && (
+            <div>
+              <span>{t('Home now')}</span>
+              <b>{home.otherHome}</b>
+            </div>
+          )}
         </div>
         {home.unsupported && (
           <div className="notice warn" style={{ marginTop: 16, marginBottom: 0 }}>
@@ -509,7 +515,7 @@ function Overview(props: { home: HomeStatus; busy: boolean; run: (label: string,
               {t('Use CleanMyTV Home')}
             </button>
           )}
-          {home.isHome && (
+          {(home.isHome || (!!home.otherHome && !home.fireTv)) && (
             <button className="btn" disabled={busy} onClick={props.askStock}>
               {t('Give Home back to the stock launcher')}
             </button>
@@ -519,7 +525,7 @@ function Overview(props: { home: HomeStatus; busy: boolean; run: (label: string,
               {home.googleKept ? t("Switch Google TV's launcher off again") : t("Keep Google TV's launcher on")}
             </button>
           )}
-          {home.installed && others === null && (
+          {others === null && (
             <button className="btn ghost" disabled={busy} onClick={() => void findOthers()}>
               {t('Use another launcher…')}
             </button>
@@ -545,7 +551,9 @@ function Overview(props: { home: HomeStatus; busy: boolean; run: (label: string,
             ) : (
               <>
                 <p style={{ margin: '0 0 10px' }}>
-                  {t('These can be Home instead. Remote buttons, the app lock and everything in these tabs need CleanMyTV Home, so they stop until you switch back.')}
+                  {home.installed
+                    ? t('These can be Home instead. Remote buttons, the app lock and everything in these tabs need CleanMyTV Home, so they stop until you switch back.')
+                    : t("These can be Home instead. The TV's own launcher goes off so it can't take Home back.")}
                 </p>
                 <div className="row">
                   {others.map((pkg) => (

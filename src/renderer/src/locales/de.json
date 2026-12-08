@@ -1545,5 +1545,9 @@
   "Top bar icons": "Symbole der oberen Leiste",
   "Favourites": "Favoriten",
   "Screen time today": "Bildschirmzeit heute",
-  "With the keyboard: Tab to a block, then the arrows move it, Shift and the arrows resize it, and Delete takes it off.": "Mit der Tastatur: Mit Tab zu einem Block, dann verschieben ihn die Pfeiltasten, Umschalt und Pfeiltasten ändern die Größe, Entf nimmt ihn heraus."
+  "With the keyboard: Tab to a block, then the arrows move it, Shift and the arrows resize it, and Delete takes it off.": "Mit der Tastatur: Mit Tab zu einem Block, dann verschieben ihn die Pfeiltasten, Umschalt und Pfeiltasten ändern die Größe, Entf nimmt ihn heraus.",
+  "These can be Home instead. The TV's own launcher goes off so it can't take Home back.": "Diese können stattdessen Startbildschirm sein. Der eigene Launcher des TVs wird ausgeschaltet, damit er den Startbildschirm nicht zurückholt.",
+  "The app switches the TV's own launcher back on and makes it Home.": "Die App schaltet den eigenen Launcher des TVs wieder ein und macht ihn zum Startbildschirm.",
+  "Home now": "Startbildschirm jetzt",
+  "{pkg} is Home now. Give Home back to the stock launcher from this tab.": "{pkg} ist jetzt Startbildschirm. Über diesen Tab gibst du ihn an den Standard-Launcher zurück."
 }

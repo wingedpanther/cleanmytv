@@ -1545,5 +1545,9 @@
   "Top bar icons": "Ícones da barra superior",
   "Favourites": "Favoritos",
   "Screen time today": "Tempo de tela hoje",
-  "With the keyboard: Tab to a block, then the arrows move it, Shift and the arrows resize it, and Delete takes it off.": "Pelo teclado: Tab até um bloco, as setas o movem, Shift com as setas muda o tamanho e Delete o tira."
+  "With the keyboard: Tab to a block, then the arrows move it, Shift and the arrows resize it, and Delete takes it off.": "Pelo teclado: Tab até um bloco, as setas o movem, Shift com as setas muda o tamanho e Delete o tira.",
+  "These can be Home instead. The TV's own launcher goes off so it can't take Home back.": "Estes podem servir como Tela inicial em vez disso. O launcher da própria TV é desativado para não pegar a Tela inicial de volta.",
+  "The app switches the TV's own launcher back on and makes it Home.": "O app reativa o launcher da própria TV e o torna a Tela inicial.",
+  "Home now": "Tela inicial agora",
+  "{pkg} is Home now. Give Home back to the stock launcher from this tab.": "{pkg} é a Tela inicial agora. Devolva a Tela inicial ao launcher original por esta aba."
 }

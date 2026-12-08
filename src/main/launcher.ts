@@ -315,7 +315,8 @@ export async function useOther(pkg: string): Promise<ApplyResult> {
   const result = await switchTo(main)
   if (result.ok) {
     await dropServices(HOME_PKG)
-    return { ...result, summary: t('{pkg} is Home now. CleanMyTV Home stays installed; use it again from this tab.', { pkg }) }
+    const ours = (await T.packageSets()).installed.has(HOME_PKG)
+    return { ...result, summary: ours ? t('{pkg} is Home now. CleanMyTV Home stays installed; use it again from this tab.', { pkg }) : t('{pkg} is Home now. Give Home back to the stock launcher from this tab.', { pkg }) }
   }
   return result
 }

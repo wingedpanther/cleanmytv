@@ -170,6 +170,12 @@ function sh(tv: FakeTv, cmd: string): string {
   if (cmd.startsWith('logcat -d -v threadtime -t ')) return tv.logcat ?? ''
   if (cmd.startsWith('dumpsys window | grep')) return '  mCurrentFocus=Window{ab04e86 u0 com.example/com.example.Main}\n  mFocusedApp=ActivityRecord{5b90de5 u0 com.example/.Main t19}\n'
   if (cmd === 'pm list packages -d') return [...tv.packages].filter(([, s]) => s === 'disabled').map(([p]) => `package:${p}`).join('\n') + '\n'
+  if (cmd.startsWith('cmd package resolve-activity') && (m = /category\.HOME ([A-Za-z][\w.]+)/.exec(cmd))) {
+    // One package's Home: its own claim, or nothing.
+    const own = tv.homeClaims.find((c) => c.startsWith(m![1] + '/'))
+    const out = own ? `priority=0 preferredOrder=0\n${own}\n` : 'No activity found\n'
+    return cmd.endsWith('| tail -n 1') ? out.trim().split('\n').pop() + '\n' : out
+  }
   if (cmd.startsWith('cmd package resolve-activity')) {
     // --query-flags arrived in Android 10; Android 9 fails it and the shell runs the plain query after ||.
     const defaultOnly = cmd.includes('--query-flags 65536') && Number(tv.sdk ?? 31) >= 29
