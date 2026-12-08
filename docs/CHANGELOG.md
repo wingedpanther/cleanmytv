@@ -4,6 +4,33 @@ What changed in each CleanMyTV release, newest first. The latest one is at the t
 [README](../README.md), and every release with its downloads is on the
 [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 
+## 0.14.1
+
+Fixes for bugs reported on GitHub and Discord since 0.14.0, and Brazilian Portuguese. CleanMyTV Home is now 1.13.54.
+
+- **Restore after an update (#152):** Restore no longer greys out after the app is updated or installed
+  in another folder. It finds the restore point it saved before.
+- **Alexa Home Theater (#152):** Clean up leaves it on unless you tick it, warns about it on Fire TV, and
+  Something broke > No sound turns it back on.
+- **Another TV (#155):** click the TV's name in the sidebar to switch to another TV or add one.
+- **Turning a package back on:** the Already off tab in Clean up says how.
+- **Control centre:** the buttons at the bottom fit in every language, sticks and boxes no longer show
+  volume and brightness they can't change, and All apps can be reached in Glass with an empty dock.
+- **Boxes that report a newer Android than they run:** the app names the real version when Home can't go on.
+- **onn boxes (#159):** an onn box the app doesn't know gets an onn list suggested.
+- **Music bars and surround sound (#154):** when the TV sends Dolby or DTS over HDMI, Home keeps the bars
+  off, since on some boxes they break that sound in other apps until a restart. Music bars has a switch to
+  use them anyway.
+- **Home that "does not exist" (#179):** a TV where another clean-up tool uninstalled CleanMyTV Home for its
+  user kept it hidden after a new install. Installing now brings it back.
+- **Glass and Continue watching (#162):** turning Continue watching off in Sections now takes it off Glass too.
+- **App lock for shared TVs (#170):** with App lock's Customize Home switch on, moving, docking and hiding
+  apps from the hold-OK menu ask for the PIN too.
+- **Low-memory TVs (#156):** Android gives no app what Now playing needs on these, so the app and Home now say
+  so instead of showing an empty section.
+- **VPN:** Home's Wi-Fi icon shows a lock while a VPN is on.
+- **Português (Brasil) (#174):** both apps speak Brazilian Portuguese, thanks to leandromborges7722.
+
 ## 0.14.0
 
 Three new home screen layouts, themes people share, and screen time. The new layouts and themes are

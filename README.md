@@ -15,32 +15,23 @@ Questions, help and home-screen setups: join the **[CleanMyTV Discord](https://d
 Bugs and feature requests go to [GitHub issues](https://github.com/wingedpanther/cleanmytv/issues).
 If CleanMyTV made your TV nicer to use, you can [buy me a coffee](https://buymeacoffee.com/wingedpanther).
 
-### New in 0.14.1
+### New in 0.15.0
 
-Fixes for bugs reported on GitHub and Discord since 0.14.0, and Brazilian Portuguese. CleanMyTV Home is now 1.13.54.
+Three new home screen layouts, and Grid is one you arrange yourself. CleanMyTV Home is now 1.13.56. The new
+layouts are fresh, so please [report anything odd](https://github.com/wingedpanther/cleanmytv/issues).
 
-- **Restore after an update (#152):** Restore no longer greys out after the app is updated or installed
-  in another folder. It finds the restore point it saved before.
-- **Alexa Home Theater (#152):** Clean up leaves it on unless you tick it, warns about it on Fire TV, and
-  Something broke > No sound turns it back on.
-- **Another TV (#155):** click the TV's name in the sidebar to switch to another TV or add one.
-- **Turning a package back on:** the Already off tab in Clean up says how.
-- **Control centre:** the buttons at the bottom fit in every language, sticks and boxes no longer show
-  volume and brightness they can't change, and All apps can be reached in Glass with an empty dock.
-- **Boxes that report a newer Android than they run:** the app names the real version when Home can't go on.
-- **onn boxes (#159):** an onn box the app doesn't know gets an onn list suggested.
-- **Music bars and surround sound (#154):** when the TV sends Dolby or DTS over HDMI, Home keeps the bars
-  off, since on some boxes they break that sound in other apps until a restart. Music bars has a switch to
-  use them anyway.
-- **Home that "does not exist" (#179):** a TV where another clean-up tool uninstalled CleanMyTV Home for its
-  user kept it hidden after a new install. Installing now brings it back.
-- **Glass and Continue watching (#162):** turning Continue watching off in Sections now takes it off Glass too.
-- **App lock for shared TVs (#170):** with App lock's Customize Home switch on, moving, docking and hiding
-  apps from the hold-OK menu ask for the PIN too.
-- **Low-memory TVs (#156):** Android gives no app what Now playing needs on these, so the app and Home now say
-  so instead of showing an empty section.
-- **VPN:** Home's Wi-Fi icon shows a lock while a VPN is on.
-- **Português (Brasil) (#174):** both apps speak Brazilian Portuguese, thanks to leandromborges7722.
+- **Carousel and Fan:** the dock's apps as big cards, like a phone's recent apps. Fan stacks them, Carousel
+  lines them up. Both show what's playing, the weather and Glass's menus. Pictures are under
+  [CleanMyTV Home](#cleanmytv-home).
+- **Grid:** put the clock, weather, quick-settings icons, now playing, continue watching, favourites and
+  screen time where you want them on a 12 by 6 grid. Drag them in the Layout tab, or use the arrow keys:
+  Shift resizes and Delete takes a block off.
+- **Music bars (#176):** in Glass, Grid, Carousel and Fan, tall bars rise behind the dock instead of over it.
+- **App lock:** locked apps show their lock on Carousel, Fan and Glass too.
+- **Another launcher (#186):** Use another launcher… works without CleanMyTV Home on the TV. Pick one,
+  like Projectivy, and the TV's own launcher goes off so it can't take Home back.
+- **Customize icon:** ticking it in Quick settings turns on Edit on the TV, which it needs.
+- A new app icon and TV banner.
 
 Older releases: the [changelog](docs/CHANGELOG.md) or the [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 
@@ -128,8 +119,10 @@ remote: a Customize icon in the top bar opens the same settings, with a search t
 | **Rail**, opened | A folder |
 | ![Glass: the focused app in large type, cards for what's playing, screen time and the weather, and the dock in a glass tray](docs/home-glass.jpg) | ![Teletext: numbered pages of text on black, with the weather, screen time and what's playing on the right](docs/home-teletext.jpg) |
 | **Glass** | **Teletext** |
-| ![Bauhaus: a big bold clock and three shapes on the left, apps on the right](docs/home-bauhaus.jpg) | |
-| **Bauhaus** | |
+| ![Bauhaus: a big bold clock and three shapes on the left, apps on the right](docs/home-bauhaus.jpg) | ![Carousel: the focused app as a big card with the next one beside it, and what's playing under the clock](docs/home-carousel.jpg) |
+| **Bauhaus** | **Carousel** |
+| ![Fan: the focused app's name in large type and its card in front of a stack of the others](docs/home-fan.jpg) | ![Grid: a large clock, the weather, continue watching, now playing and favourites placed in blocks](docs/home-grid.jpg) |
+| **Fan** | **Grid** |
 
 ![The Home screen step in the app, with a live preview of the TV](docs/home-editor.png)
 
@@ -138,8 +131,8 @@ tabs have a live preview of the TV screen at the top.
 
 | Tab | What you set |
 |---|---|
-| **Overview** | Install or update Home, and how to use it. Give Home back to the stock launcher. Remove the old CleanYourTV launcher in one click if it's still on the TV. Take a snapshot of the TV screen. |
-| **Layout** | Six layouts: Shelf (the default), Split, Rail, Glass, Teletext and Bauhaus. Space above the apps. The now playing, recently used, screen time, dock, continue watching, rows, folders and all apps sections, in any order, each one can be hidden. Quick-settings icons: Inputs, Wi-Fi, Bluetooth, Picture & sound, Apps, Screensaver, Search, Music bars, Quick settings, Themes, Fireplace and Settings. Icons the TV can't open are marked "not on this TV". Up to 6 apps as round icons in the same row, like a VPN. Dock and row tile sizes, apps per row, app names (always, focused app only, or off), clock and greeting. An idle screen: after a set time with no button pressed, only the wallpaper and a large clock show. |
+| **Overview** | Install or update Home, and how to use it. Give Home back to the stock launcher, or use another launcher you installed, like Projectivy. Remove the old CleanYourTV launcher in one click if it's still on the TV. Take a snapshot of the TV screen. |
+| **Layout** | Nine layouts: Shelf (the default), Split, Rail, Glass, Teletext, Bauhaus, Carousel, Fan and Grid. For Grid, place and size its blocks on a 12 by 6 grid, with a mouse or the arrow keys. Space above the apps. The now playing, recently used, screen time, dock, continue watching, rows, folders and all apps sections, in any order, each one can be hidden. Quick-settings icons: Inputs, Wi-Fi, Bluetooth, Picture & sound, Apps, Screensaver, Search, Music bars, Quick settings, Themes, Fireplace and Settings. Icons the TV can't open are marked "not on this TV". Up to 6 apps as round icons in the same row, like a VPN. Dock and row tile sizes, apps per row, app names (always, focused app only, or off), clock and greeting. An idle screen: after a set time with no button pressed, only the wallpaper and a large clock show. |
 | **Apps, rows & folders** | Dock size, drag to reorder, hide apps, named rows and folders. |
 | **Look & wallpaper** | Themes: 29 looks with their own wallpaper art, three pictures each, saved to and loaded from `.cmtvtheme` files, community themes other people made, and Put it back to undo them. Put the themes on the TV to switch them with the remote. App icons: banners, or every logo redrawn in Colour, Mono or Duotone, on wide, square, squircle or round tiles. Accent colour. Focus style (lift, glow, outline or none), with options to lean the tile toward the move, keep it in place while the row slides, and tint the background in the focused app's colour. Your own picture or Bing's picture of the day, darken, background colour, and the sunrise when it changes. Snow falling over the wallpaper, on its own switch; the Christmas theme turns it on. A slideshow of up to 12 pictures. Make your own theme from a built-in one. The fireplace: put it on the TV, show it, make it the screensaver or put it behind Home, with its crackle and a turn-off timer. |
 | **Widgets** | Now playing: what any music or video app plays, with play, pause and next. Weather next to the clock for a town you pick, in °C or °F, by the hour and for the week. Clock font, and frosted glass behind the dock and the clock. |
