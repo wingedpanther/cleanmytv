@@ -579,6 +579,7 @@
   "Not installed {n}": "Не установлены {n}",
   "Not listed? Older TVs don't announce themselves: the scan checks your network for port 5555. It takes a few seconds.": "Телевизора нет в списке? Старые модели не сообщают о себе: поиск проверит в вашей сети порт 5555. Это займёт несколько секунд.",
   "not on this TV": "нет на этом ТВ",
+  "Android 13 and older": "Android 13 и ниже",
   "Not saved.": "Не сохранено.",
   "Notes from the person who made this list": "Заметки автора списка",
   "Nothing answers at {host}. Check that the TV is on and on the same network as this computer.": "По адресу {host} никто не отвечает. Проверьте, что телевизор включён и находится в той же сети, что и компьютер.",

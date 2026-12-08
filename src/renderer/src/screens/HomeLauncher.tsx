@@ -4,7 +4,7 @@ import type { ScreenProps } from '../App'
 import { AppOrder } from '../components/AppOrder'
 import { ScreenTimeTab } from './ScreenTimeTab'
 import { GridEditor } from '../components/GridEditor'
-import { HomePreview, QUICK_LABEL, QUICK_NAME, QuickMark, quickApp, quickLabel } from '../components/HomePreview'
+import { HomePreview, QUICK_LABEL, QUICK_NAME, QuickMark, quickApp, quickLabel, quickOnTv } from '../components/HomePreview'
 import { ActionButton, Busy, Confirm, PinBoxes, ResultNotice, Slider, StatusChip, Toggle, errorText, usePhase } from '../components/ui'
 import { prepareWallpaper, thumbnail } from '../lib/image'
 import { fetchBingDaily } from '../lib/backgrounds'
@@ -905,15 +905,19 @@ function LayoutTab({ apps, cfg, set, sdk }: { apps: TvApp[]; cfg: HomeConfig; se
             on={cfg.quick}
             label={(q) => {
               const pkg = quickApp(q)
-              const missing = pkg ? !apps.some((a) => a.pkg === pkg) : cfg.quick_available && !cfg.quick_available.includes(q as QuickId)
+              const missing = pkg ? !apps.some((a) => a.pkg === pkg) : q !== 'customize' && !quickOnTv(cfg, q as QuickId)
               return (
                 <>
                   <span className="quick-mark"><QuickMark q={q} apps={apps} /></span> {pkg ? quickLabel(q, apps) : QUICK_NAME[q as QuickId]}
-                  {missing && <span className="muted small">{t('not on this TV')}</span>}
+                  {missing && <span className="muted small">{q === 'memory' ? t('Android 13 and older') : t('not on this TV')}</span>}
                 </>
               )
             }}
-            onChange={(quick) => set({ quick })}
+            onChange={(quick) => {
+              // Customize is the on-TV editor's icon, so ticking it here turns the editor on, and unticking it off.
+              const editor = quick.includes('customize')
+              set(editor === cfg.edit_on_tv ? { quick } : { quick, edit_on_tv: editor })
+            }}
           />
           <QuickAppAdd apps={apps} quick={cfg.quick} onAdd={(pkg) => set({ quick: [...cfg.quick, `app:${pkg}`] })} />
           {cfg.quick.some((q) => !quickApp(q)) && (

@@ -579,6 +579,7 @@
   "Not installed {n}": "Não instalados {n}",
   "Not listed? Older TVs don't announce themselves: the scan checks your network for port 5555. It takes a few seconds.": "Não apareceu na lista? TVs mais antigas não se anunciam: a varredura verifica a porta 5555 na sua rede. Leva alguns segundos.",
   "not on this TV": "não está nesta TV",
+  "Android 13 and older": "Android 13 e anteriores",
   "Not saved.": "Não salvo.",
   "Notes from the person who made this list": "Notas de quem criou esta lista",
   "Nothing answers at {host}. Check that the TV is on and on the same network as this computer.": "Nada responde em {host}. Verifique se a TV está ligada e na mesma rede deste computador.",

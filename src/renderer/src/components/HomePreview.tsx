@@ -91,6 +91,13 @@ export function QuickIcon({ id, size = 16 }: { id: QuickId; size?: number }): Re
 /** The package of an app shortcut, or null for a quick-settings action. */
 export const quickApp = (q: QuickEntry): string | null => (q.startsWith('app:') ? q.slice(4) : null)
 
+/**
+ * Whether the TV can show a built-in quick icon. Customize follows "Edit on the TV" here, since the list the TV
+ * last sent may be from before that was turned on.
+ */
+export const quickOnTv = (cfg: HomeConfig, q: QuickId): boolean =>
+  q === 'customize' ? cfg.edit_on_tv : !cfg.quick_available || cfg.quick_available.includes(q)
+
 export function quickLabel(q: QuickEntry, apps: TvApp[]): string {
   const pkg = quickApp(q)
   return pkg ? (apps.find((a) => a.pkg === pkg)?.label ?? pkg) : QUICK_LABEL[q as QuickId]
@@ -443,7 +450,7 @@ export function HomePreview({ apps, cfg }: { apps: TvApp[]; cfg: HomeConfig }): 
   // As on the TV: icons it can't open, and shortcuts to apps that aren't installed, are left out.
   const quick = cfg.quick.filter((q) => {
     const pkg = quickApp(q)
-    return pkg ? apps.some((a) => a.pkg === pkg) : !cfg.quick_available || cfg.quick_available.includes(q as QuickId)
+    return pkg ? apps.some((a) => a.pkg === pkg) : quickOnTv(cfg, q as QuickId)
   })
   // As on the TV: the bottom shade behind the rows, over the dimmed wallpaper.
   const bottom = cfg.shade_bottom > 0 && cfg.shade_bottom_reach > 0 ? `linear-gradient(transparent ${100 - cfg.shade_bottom_reach}%, ${shade(cfg, cfg.shade_bottom)}), ` : ''
