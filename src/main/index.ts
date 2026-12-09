@@ -113,12 +113,29 @@ async function checks(): Promise<CheckItem[]> {
 
 type Handlers = { [K in keyof CytvApi as CytvApi[K] extends (...a: never[]) => Promise<unknown> ? K : never]: CytvApi[K] }
 
+/**
+ * Calls that change the TV and take a while. While one runs, the TV isn't switched or dropped, and closing the
+ * window asks first: either used to cut a clean-up or an install off halfway (D7).
+ */
+const JOBS = new Set(['applyDebloat', 'restore', 'brokeFix', 'restoreBackup', 'checkupFix', 'useStockLauncher', 'useOtherLauncher', 'keepGoogleLauncher',
+  'removeOldLauncher', 'installHome', 'useHome', 'applyHomeTheme', 'restoreThemeBackup', 'setHomeWallpaper', 'setSlides', 'fireplace', 'sideload',
+  'installOpenShelf', 'clearCaches', 'removeUpdate'])
+let jobs = 0
+
+/** True, after telling the owner, when a job is running and the TV must stay as it is. */
+function busyWithTv(): boolean {
+  if (jobs === 0) return false
+  if (win) void dialog.showMessageBox(win, { type: 'info', message: t("CleanMyTV is still changing this TV. Wait until it's done.") })
+  return true
+}
+
 const handlers: Omit<Handlers, 'onLog' | 'onProgress' | 'onStatus'> = {
   setLanguage: async (lang) => setLanguage(lang),
   scan: () => scan(),
   discover: () => discover(),
   stopDiscovery: async () => stopDiscovery(),
   connect: async (host) => {
+    if (busyWithTv()) return T.getStatus()
     const s = await T.connect(host)
     if (s.state === 'connected') remember(host.trim(), s)
     return s
@@ -133,6 +150,7 @@ const handlers: Omit<Handlers, 'onLog' | 'onProgress' | 'onStatus'> = {
   },
   knownTvs: async () => knownTvs(),
   connectKnown: async (host) => {
+    if (busyWithTv()) return T.getStatus()
     const tv = knownTvs().find((t) => t.host === host)
     if (!tv) throw new UiError('That TV is not in the list.')
     const s = await reconnect({ lastHost: tv.host, lastDevice: tv.device, lastModel: tv.model, lastId: tv.id }, { connect: T.connect, disconnect: T.disconnect, report: T.report })
@@ -148,7 +166,7 @@ const handlers: Omit<Handlers, 'onLog' | 'onProgress' | 'onStatus'> = {
     return knownTvs()
   },
 
-  disconnect: async () => T.disconnect(),
+  disconnect: async () => { if (!busyWithTv()) T.disconnect() },
   status: async () => T.getStatus(),
   lastHost: async () => readSettings().lastHost ?? null,
   checkAdbClosed: (host) => system.adbClosed(host),
@@ -369,6 +387,14 @@ function createWindow(): void {
   win.webContents.on('will-redirect', (e, url) => { if (!isAppUrl(url)) e.preventDefault() })
   win.webContents.on('will-attach-webview', (e) => e.preventDefault())
   win.once('ready-to-show', () => win?.show())
+  win.on('close', (e) => {
+    if (jobs === 0 || !win) return
+    const pick = dialog.showMessageBoxSync(win, {
+      type: 'warning', buttons: [t('Keep it open'), t('Close anyway')], defaultId: 0, cancelId: 0,
+      message: t('CleanMyTV is still changing the TV. Closing now can leave the change half done.')
+    })
+    if (pick === 0) e.preventDefault()
+  })
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https:\/\//.test(url)) shell.openExternal(url)
     return { action: 'deny' }
@@ -396,11 +422,15 @@ app.whenReady().then(() => {
   for (const [name, fn] of Object.entries(handlers)) {
     ipcMain.handle(name, async (e, ...args: unknown[]) => {
       if (!isAppUrl(e.senderFrame?.url)) throw new Error('blocked: this request did not come from the app window')
+      const job = JOBS.has(name)
+      if (job) jobs++
       try {
         return await (fn as (...a: unknown[]) => Promise<unknown>)(...args)
       } catch (e) {
         log(name, 'error', englishOf(e))
         throw e
+      } finally {
+        if (job) jobs--
       }
     })
   }

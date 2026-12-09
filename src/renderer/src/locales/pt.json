@@ -1556,5 +1556,9 @@
   "Yesterday {time}": "Ontem {time}",
   "What's playing": "O que está tocando",
   "Artist · App, while something plays": "Artista · App, enquanto algo toca",
-  "Film or show": "Filme ou série"
+  "Film or show": "Filme ou série",
+  "CleanMyTV is still changing this TV. Wait until it's done.": "O CleanMyTV ainda está alterando esta TV. Espere terminar.",
+  "Keep it open": "Manter aberto",
+  "Close anyway": "Fechar mesmo assim",
+  "CleanMyTV is still changing the TV. Closing now can leave the change half done.": "O CleanMyTV ainda está alterando a TV. Fechar agora pode deixar a mudança pela metade."
 }

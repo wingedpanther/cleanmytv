@@ -1556,5 +1556,9 @@
   "Yesterday {time}": "Вчера {time}",
   "What's playing": "Что сейчас играет",
   "Artist · App, while something plays": "Исполнитель · Приложение, пока что-то играет",
-  "Film or show": "Фильм или сериал"
+  "Film or show": "Фильм или сериал",
+  "CleanMyTV is still changing this TV. Wait until it's done.": "CleanMyTV ещё вносит изменения в этот телевизор. Дождитесь окончания.",
+  "Keep it open": "Не закрывать",
+  "Close anyway": "Всё равно закрыть",
+  "CleanMyTV is still changing the TV. Closing now can leave the change half done.": "CleanMyTV ещё вносит изменения в телевизор. Если закрыть сейчас, изменение может остаться незавершённым."
 }
