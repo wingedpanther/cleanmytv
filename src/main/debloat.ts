@@ -121,18 +121,20 @@ function readTvJson(file: string): { tv: string; brand: string } {
 function upstreamLists(): Upstream[] {
   if (upstreamCache) return upstreamCache
   const out: Upstream[] = []
-  if (existsSync(paths.examples)) {
-    for (const id of readdirSync(paths.examples).sort()) {
-      const file = join(paths.examples, id, 'debloat.txt')
-      if (!existsSync(file)) continue
+  // Upstream's lists, then this app's own for TVs upstream has none for (#187). An upstream list with the same id wins.
+  for (const dir of [paths.examples, paths.ownLists]) {
+    if (!existsSync(dir)) continue
+    for (const id of readdirSync(dir).sort()) {
+      const file = join(dir, id, 'debloat.txt')
+      if (!existsSync(file) || out.some((l) => l.id === id)) continue
       try {
         const text = readFileSync(file, 'utf8')
         const parsed = parseList(text, `${id}/debloat.txt`)
-        const meta = readTvJson(join(paths.examples, id, 'tv.json'))
+        const meta = readTvJson(join(dir, id, 'tv.json'))
         const also = ALSO_FITS[id]
         out.push({ id, title: parsed.header[0] ?? id, also, text, parsed, tv: also ? `${meta.tv} ${also}` : meta.tv, brand: meta.brand })
       } catch (e) {
-        log(TASK, 'warn', `skipping upstream list ${id}: ${(e as Error).message}`)
+        log(TASK, 'warn', `skipping list ${id}: ${(e as Error).message}`)
       }
     }
   }
@@ -243,7 +245,9 @@ const DEVICE_FAMILIES: Array<{ label: string; manufacturers: string[]; modelPref
   { label: 'TCL', manufacturers: ['tcl', 'thomson'], modelPrefixes: [], baseListId: 'tcl-c755-google-tv' },
   // The first 4K Pro (device SNA, Android 12) shares its build family (jarvis) with the Gen 2 list (#159).
   { label: 'onn 4K Pro', manufacturers: [], modelPrefixes: ['onn. streaming device 4k pro', 'onn 4k pro'], baseListId: 'onn-4k-pro-gen2' },
-  { label: 'onn', manufacturers: ['onn'], modelPrefixes: [], baseListId: 'onn-4k-plus-2025' }
+  { label: 'onn', manufacturers: ['onn'], modelPrefixes: [], baseListId: 'onn-4k-plus-2025' },
+  // This app's own list, from a Z11 Pro MAX and a Z12 Ultra (#187, #189); other Z boxes share the firmware.
+  { label: 'Formuler', manufacturers: ['formuler'], modelPrefixes: ['formuler'], baseListId: 'formuler-z-series' }
 ]
 
 /** tv.json brands read "Amazon Fire TV" or "SHARP"; ro.product.manufacturer reads "Amazon" or "Sharp". */

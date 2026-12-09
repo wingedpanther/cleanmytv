@@ -14,6 +14,8 @@ export const paths = {
   get data(): string { return dataDir },
   get upstream(): string { return join(resourcesDir, 'upstream') },
   get examples(): string { return join(resourcesDir, 'upstream', 'examples') },
+  /** This app's own lists, for TVs upstream has none for yet, made from owners' shared lists. */
+  get ownLists(): string { return join(resourcesDir, 'lists') },
   get bundledHomeApk(): string { return join(resourcesDir, 'home.apk') },
   get bundledHomeInfo(): string { return join(resourcesDir, 'home.json') },
   get keystore(): string { return join(resourcesDir, 'signing', 'cleanmytv.jks') },

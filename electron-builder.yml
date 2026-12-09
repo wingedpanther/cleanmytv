@@ -9,6 +9,8 @@ files:
 extraResources:
   - from: resources/upstream
     to: upstream
+  - from: resources/lists
+    to: lists
   - from: resources/home.apk
     to: home.apk
   - from: resources/home.json

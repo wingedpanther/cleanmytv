@@ -1,0 +1,39 @@
+# Formuler Z11 Pro MAX (device Z11ProMAXBT1, Android 11) and Z12 Ultra (device Z12Ultra, Android 12), HiSilicon boxes
+# Made from two owners' shared lists (#187, #189). Both say nothing broke.
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher: tv.formuler.siptv.leanbacklauncher.real, Formuler's own.
+#
+# Switched off on both boxes:
+com.google.android.feedback               # Google feedback bug reporter
+com.google.android.tvrecommendations      # sponsored and recommendation rows on the stock Home
+com.google.android.partnersetup           # Google partner setup / RLZ pings
+com.google.android.syncadapters.calendar  # calendar sync, no calendar app on a TV
+com.android.providers.calendar            # calendar provider
+com.android.printspooler                  # no printer attached to a TV
+com.google.android.marvin.talkback        # TalkBack screen reader: keep it if anyone uses it
+com.google.android.onetimeinitializer     # first-setup leftover
+com.android.hotspot2.osulogin             # Passpoint sign-in
+com.android.gallery3d                     # Gallery
+com.android.providers.userdictionary      # user dictionary
+com.android.soundpicker                   # ringtone / sound picker
+com.android.companiondevicemanager        # WearOS pairing
+
+# Switched off on one box only, nothing broke there:
+# com.android.providers.contacts            # contacts provider (Z11 Pro MAX)
+# com.google.android.sss.authbridge         # Second Screen Setup auth bridge (Z11 Pro MAX)
+# com.google.android.tts                    # speech for accessibility (Z11 Pro MAX)
+# com.android.wallpaperbackup               # wallpaper backup (Z12 Ultra)
+# com.google.android.tv.remote.service      # phone-as-remote, the Google TV app (Z12 Ultra)
+# com.android.cts.ctsshim                   # Android test shim (Z12 Ultra)
+# com.android.cts.priv.ctsshim              # Android test shim (Z12 Ultra)
+# com.android.se                            # Secure Element, for eSIM and NFC payments (Z12 Ultra)
+# com.android.managedprovisioning           # work-profile setup (Z12 Ultra)
+# com.netflix.tokenmanager                  # Netflix partner token, only serves Netflix (Z12 Ultra)
+# com.android.chrome                        # Chrome (Z12 Ultra)
+# com.android.localtransport                # local backup transport (Z12 Ultra)
+# com.android.pacprocessor                  # proxy auto-config: keep it if your network uses a proxy (Z12 Ultra)
+# com.android.proxyhandler                  # proxy settings: keep it if your network uses a proxy (Z12 Ultra)
+
+# Kept:
+# com.google.android.inputmethod.latin      # Gboard: it came back on by itself on the Z11 Pro MAX, so it's left on

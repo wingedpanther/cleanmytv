@@ -150,6 +150,22 @@ describe('upstream lists', () => {
     expect(inferred({ ...pro, model: 'onn. 4K Streaming Stick', device: 'nowhere', product: 'nowhere' })).toBe('onn-4k-plus-2025')
   })
 
+  it("finds this app's own Formuler list for both Formuler boxes, and infers it for other Z models (#187, #189)", () => {
+    const z11 = { host: '', model: 'Formuler Z11 Pro MAX', device: 'Z11ProMAXBT1', product: 'Z11ProMAXBT1', manufacturer: 'FORMULER', release: '11', sdk: 30, build: '', adbSecure: '1' }
+    expect(D.lists(z11)[1].id).toBe('formuler-z-series')
+    expect(D.lists(z11)[1].score).toBeGreaterThanOrEqual(5)
+    const z12 = { ...z11, model: 'Formuler Z12 Ultra', device: 'Z12Ultra', product: 'Z12Ultra', release: '12', sdk: 31 }
+    expect(D.lists(z12)[1].id).toBe('formuler-z-series')
+    expect(D.lists(z12)[1].score).toBeGreaterThanOrEqual(5)
+    const z10 = { ...z11, model: 'Formuler Z10 Pro', device: 'Z10Pro', product: 'Z10Pro' }
+    const all = D.lists(z10)
+    expect(all.find((l) => l.id === 'formuler-z-series')).toBeDefined()
+    expect(all.filter((l) => l.id === 'formuler-z-series')).toHaveLength(1)
+    const list = D.parseList(readFileSync(resolve('resources/lists/formuler-z-series/debloat.txt'), 'utf8'))
+    expect(list.entries.filter((e) => e.suggested)).toHaveLength(13)
+    expect(D.stockLaunchers()).toContain('tv.formuler.siptv.leanbacklauncher.real')
+  })
+
   it("matches a model that only the list's tv.json names", () => {
     const all = D.lists({ host: '', model: '55PUS7906/12', device: '55PUS7906', product: 'PH_55PUS7906', manufacturer: 'Philips', release: '11', sdk: 30, build: '', adbSecure: '1' })
     expect(all[1].id).toBe('philips-50pud7406')
