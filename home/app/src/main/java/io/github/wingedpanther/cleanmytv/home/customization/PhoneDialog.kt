@@ -61,8 +61,8 @@ fun PhoneDialog(ctx: Context, onDismiss: () -> Unit) {
                         Text(tr("The TV has no network address right now. Check it's on Wi-Fi or a cable."), color = MUTED_COLOR, fontSize = 14.sp)
                     } else {
                         Text(tr("Scan the code with your phone's camera. Your phone has to be on the same Wi-Fi as the TV."), color = MUTED_COLOR, fontSize = 14.sp)
-                        Text(tr("Or open {url}", "url" to url), color = MUTED_COLOR, fontSize = 12.sp)
-                        Text(tr("The address stops working when you close this, or after 10 minutes."), color = MUTED_COLOR, fontSize = 12.sp)
+                        Text(tr("Or open {url}", "url" to url), color = MUTED_COLOR, fontSize = 13.sp)
+                        Text(tr("The address stops working when you close this, or after 10 minutes."), color = MUTED_COLOR, fontSize = 13.sp)
                         if (note.isNotEmpty()) Text(note, color = PRIMARY_BUTTON_COLOR, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     }
                     TvSecondaryButton(text = tr("Close"), onClick = onDismiss)

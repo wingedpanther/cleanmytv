@@ -76,7 +76,7 @@ fun Alert(
         Text(
             text = text,
             color = Color(0xFFB0BEC5), // MUTED_COLOR
-            fontSize = 12.sp
+            fontSize = 13.sp
         )
     }
 }

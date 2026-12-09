@@ -149,7 +149,7 @@ fun LockCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(tr("Locked apps: {n}", "n" to config.lockApps.size), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Text(tr("Select an app to require PIN before launching."), color = MUTED_COLOR, fontSize = 12.sp)
+                Text(tr("OK on an app locks or unlocks it. A locked app asks for the PIN when it opens."), color = MUTED_COLOR, fontSize = 13.sp)
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -240,16 +240,16 @@ fun LockCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
                                 Text(
                                     text = app.label,
                                     color = if (isFocused) CUSTOMIZATION_BG else TEXT_COLOR,
-                                    fontSize = 11.sp,
+                                    fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
 
                                 Text(
-                                    text = if (isLocked) tr("LOCKED") else tr("UNLOCKED"),
+                                    text = if (isLocked) tr("Locked") else tr("Not locked"),
                                     color = if (isFocused) CUSTOMIZATION_BG else if (isLocked) Color(0xFF4CAF50) else MUTED_COLOR,
-                                    fontSize = 10.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }

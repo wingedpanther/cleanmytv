@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -41,9 +44,10 @@ fun TvRadioGroup(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(title, color = TEXT_COLOR, fontSize = 15.sp, fontWeight = FontWeight.Bold)
 
+        // One height for the row: a long option wraps to two lines, and the others match it (S20).
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min)
         ) {
             options.forEach { (value, label) ->
                 val isSelected = value == current
@@ -61,6 +65,7 @@ fun TvRadioGroup(
                     shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(8.dp)),
                     modifier = Modifier
                         .weight(1f)
+                        .fillMaxHeight()
                         .then(if (isSelected) Modifier.findable(title) else Modifier)
                         .then(if (isSelected && alsoFind != null) Modifier.findable(alsoFind) else Modifier)
                         .onFocusChanged { isFocused = it.isFocused }
@@ -72,8 +77,8 @@ fun TvRadioGroup(
                 ) {
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 10.dp),
+                            .fillMaxSize()
+                            .padding(vertical = 10.dp, horizontal = 6.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         // The tick says which one is on even while the focus sits on it, when both are white (S14).

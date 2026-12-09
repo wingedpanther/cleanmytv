@@ -80,7 +80,7 @@ fun TvSwitch(
                     Text(
                         text = subtitle,
                         color = if (isFocused) CUSTOMIZATION_BG.copy(alpha = 0.7f) else MUTED_COLOR,
-                        fontSize = 12.sp
+                        fontSize = 13.sp
                     )
                 }
             }
@@ -88,8 +88,8 @@ fun TvSwitch(
             Box(
                 modifier = Modifier
                     .padding(start = 12.dp)
-                    .width(44.dp)
-                    .height(24.dp)
+                    .width(52.dp)
+                    .height(26.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(
                         if (checked) {
@@ -107,7 +107,7 @@ fun TvSwitch(
                     } else {
                         if (isFocused) CUSTOMIZATION_BG else MUTED_COLOR
                     },
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
                 )
             }

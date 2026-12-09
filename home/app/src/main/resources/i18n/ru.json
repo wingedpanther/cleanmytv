@@ -275,9 +275,6 @@
   "Locked apps on Home": "Заблокированные приложения на Home",
   "Show them with a lock": "С замком",
   "Hide them": "Скрыть",
-  "Select an app to require PIN before launching.": "Выберите приложение, чтобы запрашивать PIN перед запуском.",
-  "LOCKED": "ЗАБЛОКИРОВАНО",
-  "UNLOCKED": "ДОСТУПНО",
   "Locked apps": "Заблокированные приложения",
   "Daily limits": "Лимиты на день",
   "After its minutes for the day, an app needs the PIN, which gives it the rest of the day. The count starts again at midnight.": "Когда минуты на день кончатся, приложение попросит PIN. С ним оно работает до конца дня. Отсчёт начинается заново в полночь.",
@@ -875,5 +872,7 @@
   "Nothing called {query}. Try another spelling.": "Ничего не найдено по запросу «{query}». Попробуйте другое написание.",
   "The place search didn't answer. Check the TV's internet and try again.": "Поиск мест не ответил. Проверьте интернет на телевизоре и попробуйте снова.",
   "The weather is for {place}.": "Погода для: {place}.",
-  "No place yet, so Home shows no weather.": "Город не выбран, поэтому Home не показывает погоду."
+  "No place yet, so Home shows no weather.": "Город не выбран, поэтому Home не показывает погоду.",
+  "Not locked": "Не заблокировано",
+  "OK on an app locks or unlocks it. A locked app asks for the PIN when it opens.": "OK на приложении блокирует или разблокирует его. Заблокированное приложение спрашивает PIN при открытии."
 }

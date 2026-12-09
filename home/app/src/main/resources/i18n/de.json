@@ -275,9 +275,6 @@
   "Locked apps on Home": "Gesperrte Apps auf Home",
   "Show them with a lock": "Mit Schloss anzeigen",
   "Hide them": "Ausblenden",
-  "Select an app to require PIN before launching.": "Wähle eine App, die vor dem Start nach der PIN fragt.",
-  "LOCKED": "GESPERRT",
-  "UNLOCKED": "ENTSPERRT",
   "Locked apps": "Gesperrte Apps",
   "Daily limits": "Tägliche Limits",
   "After its minutes for the day, an app needs the PIN, which gives it the rest of the day. The count starts again at midnight.": "Nach Ablauf der Tagesminuten erfordert die App die PIN, was sie für den restlichen Tag freigibt. Der Zähler startet um Mitternacht neu.",
@@ -875,5 +872,7 @@
   "Nothing called {query}. Try another spelling.": "Nichts namens {query}. Versuch eine andere Schreibweise.",
   "The place search didn't answer. Check the TV's internet and try again.": "Die Ortssuche hat nicht geantwortet. Prüf das Internet des Fernsehers und versuch es noch einmal.",
   "The weather is for {place}.": "Das Wetter gilt für {place}.",
-  "No place yet, so Home shows no weather.": "Noch kein Ort, deshalb zeigt Home kein Wetter."
+  "No place yet, so Home shows no weather.": "Noch kein Ort, deshalb zeigt Home kein Wetter.",
+  "Not locked": "Nicht gesperrt",
+  "OK on an app locks or unlocks it. A locked app asks for the PIN when it opens.": "OK auf einer App sperrt oder entsperrt sie. Eine gesperrte App fragt beim Öffnen nach der PIN."
 }

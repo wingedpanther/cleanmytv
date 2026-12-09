@@ -174,7 +174,7 @@ fun <T : Any> ReorderableCheckList(
             Text(title, color = TEXT_COLOR, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         }
         if (subtitle.isNotEmpty()) {
-            Text(subtitle, color = MUTED_COLOR, fontSize = 12.sp)
+            Text(subtitle, color = MUTED_COLOR, fontSize = 13.sp)
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -124,7 +124,7 @@ private fun Groups(title: String, key: String, groups: List<Group>, max: Int, ct
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(g.name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    Text(tr("{n} {n|app|apps}", "n" to g.apps.size), color = MUTED_COLOR, fontSize = 12.sp)
+                    Text(tr("{n} {n|app|apps}", "n" to g.apps.size), color = MUTED_COLOR, fontSize = 13.sp)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TvPrimaryButton(text = if (picking == i) tr("Done") else tr("Apps"), onClick = { picking = if (picking == i) null else i },
