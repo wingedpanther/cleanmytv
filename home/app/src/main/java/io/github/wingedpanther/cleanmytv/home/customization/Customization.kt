@@ -87,13 +87,13 @@ fun CustomizationDialog(
 ) {
     val ctx = LocalContext.current
     val focusManager = LocalFocusManager.current
-    var selectedCategory by remember { mutableStateOf(CustomizationCategory.LAYOUT) }
-    var inContentPane by remember { mutableStateOf(false) }
+    var selectedCategory by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(CustomizationCategory.LAYOUT) }
+    var inContentPane by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     // The section drawn on the right. Moving through the menu draws it once the remote's button is up again,
     // or the focus has rested a moment. A big section takes a while to draw, and with a button job set the
     // button service waits on that to pass the release on: Android then repeats the press, and the focus
     // jumps past the row (#133).
-    var shownCategory by remember { mutableStateOf(CustomizationCategory.LAYOUT) }
+    var shownCategory by remember { mutableStateOf(selectedCategory) }
     LaunchedEffect(selectedCategory, inContentPane) {
         if (!inContentPane) delay(400)
         shownCategory = selectedCategory
@@ -117,9 +117,12 @@ fun CustomizationDialog(
     }
     val contentFocusRequester = remember { FocusRequester() }
     val headerBackFocusRequester = remember { FocusRequester() }
+    // Kept out here: the menu is taken down while a section is open, and its scroll has to survive that, or
+    // the last categories aren't drawn when Back asks one of them for the focus (S3).
+    val menuState = androidx.compose.foundation.lazy.rememberLazyListState()
 
     LaunchedEffect(Unit) {
-        runCatching { categoryFocusRequesters[CustomizationCategory.LAYOUT]?.requestFocus() }
+        if (!inContentPane) runCatching { categoryFocusRequesters[selectedCategory]?.requestFocus() }
     }
 
     LaunchedEffect(inContentPane, selectedCategory) {
@@ -133,6 +136,9 @@ fun CustomizationDialog(
             }
         } else {
             delay(50) // Ensure the Left Menu is fully mounted in the DOM before requesting focus
+            // Search sits above the categories, so a category's row is its place plus one.
+            val row = CustomizationCategory.values().indexOf(selectedCategory) + 1
+            if (menuState.layoutInfo.visibleItemsInfo.none { it.index == row }) runCatching { menuState.scrollToItem(row) }
             runCatching { categoryFocusRequesters[selectedCategory]?.requestFocus() }
         }
     }
@@ -290,7 +296,7 @@ fun CustomizationDialog(
                                     .clip(RoundedCornerShape(12.dp))
                                     .background(Color.White.copy(alpha = 0.05f))
                             ) {
-                                LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                LazyColumn(state = menuState, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     // Above the sections: finds a setting by name or by the words people use for it.
                                     item {
                                         var focused by remember { mutableStateOf(false) }

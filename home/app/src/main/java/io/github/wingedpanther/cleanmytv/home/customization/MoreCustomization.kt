@@ -184,6 +184,7 @@ fun MoreCustomization(config: HomeConfig, ctx: Context) {
             title = tr("Open at power on"),
             options = listOf("" to tr("The last input")) + inputs,
             onDismiss = { pickInput = null },
+            current = config.powerOnTarget,
             onPick = { pickInput = null; set("power_on_target", it) }
         )
     }

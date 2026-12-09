@@ -73,11 +73,13 @@ fun TvRadioGroup(
                             .padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center
                     ) {
+                        // The tick says which one is on even while the focus sits on it, when both are white (S14).
                         Text(
-                            text = label,
+                            text = if (isSelected) "✓  $label" else label,
                             color = if (isFocused || isSelected) CUSTOMIZATION_BG else MUTED_COLOR,
-                            fontSize = 12.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                            fontSize = 14.sp,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
                     }
                 }

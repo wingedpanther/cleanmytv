@@ -124,7 +124,7 @@ fun ScreenTimeCustomization(config: HomeConfig, ctx: Context) {
         if (cleared) Alert(tr("Cleared."), Modifier.fillMaxWidth(), AlertType.SUCCESS)
     }
 
-    if (pickingGoal) Choose(tr("Daily goal"), GOALS.map { "$it" to if (it == 0) tr("No goal") else Limits.words(it) }, onDismiss = { pickingGoal = false }) { m ->
+    if (pickingGoal) Choose(tr("Daily goal"), GOALS.map { "$it" to if (it == 0) tr("No goal") else Limits.words(it) }, onDismiss = { pickingGoal = false }, current = "${config.screenGoal}") { m ->
         pickingGoal = false
         val goal = m.toInt()
         val save = { set(JSONObject().put("screen_goal", goal)) }
@@ -132,7 +132,7 @@ fun ScreenTimeCustomization(config: HomeConfig, ctx: Context) {
         val looser = goal == 0 || (config.screenGoal in 1 until goal)
         if (looser && config.screenGoal > 0) guarded { save() } else save()
     }
-    if (confirmClear) Choose(tr("Clear the screen time history?"), listOf("yes" to tr("Clear it"), "no" to tr("Keep it")), onDismiss = { confirmClear = false }) { pick ->
+    if (confirmClear) Choose(tr("Clear the screen time history?"), listOf("no" to tr("Keep it"), "yes" to tr("Clear it")), onDismiss = { confirmClear = false }) { pick ->
         confirmClear = false
         if (pick == "yes") guarded { ScreenTime.clear(ctx); cleared = true }
     }

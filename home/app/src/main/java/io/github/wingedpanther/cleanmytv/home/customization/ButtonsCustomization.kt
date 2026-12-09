@@ -166,12 +166,16 @@ fun ButtonsCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
     if (finding) FindButton(onDismiss = { finding = false }) { c, scan -> finding = false; found = c to scan }
     found?.let { (c, scan) ->
         if (pickApp) {
-            Choose(tr("Which app should {button} open?", "button" to keyName(c)), apps.map { it.pkg to it.label }, onDismiss = { pickApp = false; found = null; forHold = false }) { pkg ->
+            val now = config.buttons.firstOrNull { it.code == c && it.scan == scan }
+            Choose(tr("Which app should {button} open?", "button" to keyName(c)), apps.map { it.pkg to it.label }, onDismiss = { pickApp = false; found = null; forHold = false },
+                current = if (forHold) now?.holdApp else now?.app) { pkg ->
                 pick(c, scan, "app", pkg)
             }
         } else {
             val title = if (forHold) tr("What should holding {button} down do?", "button" to keyName(c)) else tr("What should {button} do?", "button" to keyName(c))
-            Choose(title, actions().filter { it.first != "memory" || Memory.canClean }, onDismiss = { found = null; forHold = false }) { action ->
+            val now = config.buttons.firstOrNull { it.code == c && it.scan == scan }
+            Choose(title, actions().filter { it.first != "memory" || Memory.canClean }, onDismiss = { found = null; forHold = false },
+                current = if (forHold) now?.hold ?: "none" else now?.action) { action ->
                 if (action == "app") pickApp = true else pick(c, scan, action, null)
             }
         }
@@ -243,8 +247,11 @@ internal fun SleepNote() {
 
 /** A list of choices in a dialog, for a button's job or app. */
 @Composable
-internal fun Choose(title: String, options: List<Pair<String, String>>, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+internal fun Choose(title: String, options: List<Pair<String, String>>, onDismiss: () -> Unit, current: String? = null, onPick: (String) -> Unit) {
     val first = remember { FocusRequester() }
+    // Opens on the value in use, ticked, so the owner sees what they'd change (S21).
+    val start = options.indexOfFirst { it.first == current }.coerceAtLeast(0)
+    val list = androidx.compose.foundation.lazy.rememberLazyListState(start)
     LaunchedEffect(Unit) { delay(150); runCatching { first.requestFocus() } }
     // A second press of the OK that opened this mustn't pick for the owner.
     val opened = remember { android.os.SystemClock.uptimeMillis() }
@@ -256,10 +263,10 @@ internal fun Choose(title: String, options: List<Pair<String, String>>, onDismis
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().padding(top = 4.dp), state = list, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(options.size) { i ->
                         val (id, text) = options[i]
-                        TvSecondaryButton(text = text, onClick = { pick(id) }, modifier = Modifier.fillMaxWidth().then(if (i == 0) Modifier.focusRequester(first) else Modifier))
+                        TvSecondaryButton(text = if (id == current) "✓  $text" else text, onClick = { pick(id) }, modifier = Modifier.fillMaxWidth().then(if (i == start) Modifier.focusRequester(first) else Modifier))
                     }
                 }
             }

@@ -77,7 +77,7 @@ private fun NewAppsTo(config: HomeConfig, ctx: Context) {
         }
         Text(tr("Apps you install from now on go there by themselves and show New for a day."), color = MUTED_COLOR, fontSize = 13.sp)
     }
-    if (picking) Choose(tr("Where do new apps go?"), options, onDismiss = { picking = false }) {
+    if (picking) Choose(tr("Where do new apps go?"), options, onDismiss = { picking = false }, current = config.newAppsTo) {
         picking = false
         ConfigStore.update(ctx, JSONObject().put("new_apps_to", it))
     }
