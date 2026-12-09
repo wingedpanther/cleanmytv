@@ -679,3 +679,6 @@ a.btn { text-decoration: none; }
 .drop-zone { margin: 16px 0; padding: 32px 20px; border: 2px dashed var(--border); border-radius: 14px; text-align: center; background: var(--surface); transition: border-color 0.15s, background 0.15s; }
 .drop-zone.over { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--surface)); }
 .drop-title { font-weight: 700; font-size: 16px; margin: 0 0 12px; }
+
+/* The sidebar's TV button is unstyled, which took its focus ring away too (D23). */
+.sidebar-tv:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: 8px; }

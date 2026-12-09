@@ -39,23 +39,45 @@ export function StatusChip({ status, text }: { status: CheckStatus; text?: strin
   return <span className={`chip ${status}`}>{text ?? chipText[status]}</span>
 }
 
+/**
+ * A dialog over the page. Tab stays inside it, Escape closes it, and focus goes back to what had it before (D23).
+ * Focus starts on the first thing in it marked autoFocus, else on the dialog itself.
+ */
 export function Modal(props: { children: ReactNode; onClose: () => void; wide?: boolean }): ReactNode {
+  const box = useRef<HTMLDivElement>(null)
+  // Read while rendering: a button marked autoFocus takes focus before effects run.
+  const [before] = useState(() => document.activeElement as HTMLElement | null)
+  const close = useRef(props.onClose)
+  close.current = props.onClose
   useEffect(() => {
+    const el = box.current
+    if (el && !el.contains(document.activeElement)) el.focus()
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') props.onClose()
+      if (e.key === 'Escape') close.current()
+      if (e.key !== 'Tab' || !el) return
+      const items = [...el.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter((x) => !x.hasAttribute('disabled'))
+      if (!items.length) return e.preventDefault()
+      const first = items[0], last = items[items.length - 1]
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === el)) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [props.onClose])
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      if (before && document.contains(before)) before.focus()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   return (
-    <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && props.onClose()}>
-      <div className={`modal${props.wide ? ' wide' : ''}`} role="dialog" aria-modal="true">
+    <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && close.current()}>
+      <div ref={box} tabIndex={-1} className={`modal${props.wide ? ' wide' : ''}`} role="dialog" aria-modal="true">
         {props.children}
       </div>
     </div>
   )
 }
 
+/** Asks before an action. Focus starts on Cancel, so an Enter pressed by habit doesn't do something that can't be undone. */
 export function Confirm(props: {
   title: string
   children: ReactNode
@@ -68,10 +90,10 @@ export function Confirm(props: {
       <h2>{props.title}</h2>
       <div>{props.children}</div>
       <div className="modal-actions">
-        <button className="btn ghost" onClick={props.onCancel}>
+        <button className="btn ghost" onClick={props.onCancel} autoFocus>
           {t('Cancel')}
         </button>
-        <button className="btn primary" onClick={props.onConfirm} autoFocus>
+        <button className="btn primary" onClick={props.onConfirm}>
           {props.confirmLabel}
         </button>
       </div>

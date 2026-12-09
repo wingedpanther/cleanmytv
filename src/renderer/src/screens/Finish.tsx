@@ -93,7 +93,8 @@ export function Finish({ status, markDone }: ScreenProps): ReactNode {
         )}
       </div>
 
-      <div className="card" style={safe ? undefined : { opacity: 0.5, pointerEvents: 'none' }} aria-disabled={!safe}>
+      {/* inert, not only greyed: a greyed card still took Tab (D23). */}
+      <div className="card" style={safe ? undefined : { opacity: 0.5, pointerEvents: 'none' }} aria-disabled={!safe} inert={!safe}>
         <h2>{t('2. On the TV')}</h2>
         {!safe && <p className="small muted">{t('Do the restart check first.')}</p>}
         <ul className="checklist">
