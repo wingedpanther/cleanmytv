@@ -125,13 +125,20 @@ fun availableQuick(ctx: Context): List<String> {
  * HDMI and other inputs, on TVs that have them, one per port, plus the TV's own tuner (#63). A tuner counts
  * only from a system app: streaming apps register channel inputs too, and those belong in their own app.
  * The owner can leave Live TV out (#50). A box without inputs returns an empty list.
+ *
+ * Fire TV sets keep switching to an HDMI port to Amazon's own apps: the usual link opens Live TV's channel
+ * setup instead (Discord, 9 Dec, a Toshiba Fire TV). Their ports are left out; the tuner's channels still open.
  */
 fun tvInputs(ctx: Context, liveTv: Boolean = ConfigStore.config.value.liveTv): List<Pair<String, String>> = runCatching {
     val tim = ctx.getSystemService(Context.TV_INPUT_SERVICE) as? TvInputManager ?: return emptyList()
-    pickInputs(tim.tvInputList.filter { it.isPassthroughInput || builtInTuner(it) }.map {
+    val ports = !ctx.packageManager.hasSystemFeature(FIRE_TV)
+    pickInputs(tim.tvInputList.filter { (it.isPassthroughInput && ports) || builtInTuner(it) }.map {
         InputRow(it.id, it.parentId, it.type == TvInputInfo.TYPE_HDMI, it.isHidden(ctx), it.loadCustomLabel(ctx)?.toString(), it.loadLabel(ctx)?.toString(), tuner = !it.isPassthroughInput)
     }, liveTv)
 }.getOrElse { emptyList() }
+
+/** Every Fire TV, stick or set, reports this. */
+private const val FIRE_TV = "amazon.hardware.fire_tv"
 
 private fun builtInTuner(i: TvInputInfo): Boolean =
     i.type == TvInputInfo.TYPE_TUNER && (i.serviceInfo.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
