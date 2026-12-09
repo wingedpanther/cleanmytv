@@ -61,6 +61,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
@@ -150,7 +151,8 @@ fun CustomizationDialog(
         modifier = Modifier
             .fillMaxSize()
             .background(PANEL_BG)
-            .onPreviewKeyEvent { e ->
+            // After the focused control, not before it: a list in move mode takes Back to end the move (S2).
+            .onKeyEvent { e ->
                 if (e.key == Key.Back) {
                     if (e.type == KeyEventType.KeyDown) {
                         if (inContentPane) {
