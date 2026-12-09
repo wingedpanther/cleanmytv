@@ -74,7 +74,7 @@ class KeyService : AccessibilityService() {
             when (i.action) {
                 // A TV switched off again inside the wait opens nothing.
                 Intent.ACTION_SCREEN_OFF -> { timer.removeCallbacks(wake); Lock.lockAll(); Guest.end(c); PowerOn.asleep(c, front); Limits.front(c, null) }
-                Intent.ACTION_SCREEN_ON -> { timer.removeCallbacks(wake); timer.postDelayed(wake, PowerOn.delayMs(ConfigStore.config.value)) }
+                Intent.ACTION_SCREEN_ON -> { PowerOn.screenOn(c); timer.removeCallbacks(wake); timer.postDelayed(wake, PowerOn.delayMs(ConfigStore.config.value)) }
             }
         }
     }
@@ -97,6 +97,7 @@ class KeyService : AccessibilityService() {
         registerReceiver(screen, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) })
         registerReceiver(volume, IntentFilter(VOLUME_CHANGED))
         Keyboard.watch(this)
+        PowerOn.started(this)
         // A cold start: the service comes up with the TV, and the input it was on may be due back.
         if (SystemClock.elapsedRealtime() < 5 * 60_000L) timer.postDelayed(wake, PowerOn.delayMs(ConfigStore.config.value) + PowerOn.SETTLE_MS)
         scope.launch {

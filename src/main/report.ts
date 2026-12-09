@@ -77,8 +77,17 @@ export async function fullReport(appVersion: string): Promise<string> {
     if (version) {
       const got = /config=(\{.*\})\}\]/.exec(await sh(`content call --uri content://${HOME_PKG}.config --method get`))
       let cfg = '(no answer)'
-      try { if (got) cfg = JSON.stringify(reportConfig(JSON.parse(got[1]) as Record<string, unknown>), null, 1) } catch { cfg = '(not readable)' }
+      let notes: string[] = []
+      try {
+        if (got) {
+          const { power_on_notes: kept, ...rest } = JSON.parse(got[1]) as Record<string, unknown>
+          if (Array.isArray(kept)) notes = kept.map(String)
+          cfg = JSON.stringify(reportConfig(rest), null, 1)
+        }
+      } catch { cfg = '(not readable)' }
       out.push(`Settings: ${cfg}`)
+      // Home keeps these itself: the TV's own log rolls over long before a failed morning start is looked at (#94).
+      if (notes.length) out.push('', 'Power on, what Home did lately:', ...notes)
     }
     out.push('', 'Focused window:', (await sh('dumpsys window | grep -E "mCurrentFocus|mFocusedApp"')).trimEnd() || 'unknown')
   }

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.media.tv.TvContract
 import android.media.tv.TvInputManager
+import android.os.SystemClock
 import android.util.Log
 
 /**
@@ -46,6 +47,46 @@ object PowerOn {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("power_on", Context.MODE_PRIVATE)
 
+    /**
+     * The last [KEEP] things power on did, with the time, kept on the TV. A TV's own log can roll over in
+     * minutes, and the morning start that fails is hours after the screen went off (#94). The desktop app's
+     * Send a report reads them.
+     */
+    private const val KEEP = 40
+
+    private fun note(ctx: Context, line: String) {
+        Log.i(TAG, line)
+        runCatching {
+            val stamp = java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.ROOT).format(java.util.Date())
+            val old = prefs(ctx).getString("notes", "").orEmpty().split('\n').filter { it.isNotEmpty() }
+            prefs(ctx).edit().putString("notes", (old + "$stamp $line").takeLast(KEEP).joinToString("\n")).apply()
+        }
+    }
+
+    /** What [note] kept, oldest first. */
+    fun notes(ctx: Context): List<String> = prefs(ctx).getString("notes", "").orEmpty().split('\n').filter { it.isNotEmpty() }
+
+    /** The screen came on: noted, with the time, for [kept]. */
+    fun screenOn(ctx: Context) {
+        prefs(ctx).edit().putLong("on_at", SystemClock.elapsedRealtime()).apply()
+        if (ConfigStore.config.value.powerOnInput) note(ctx, "screen on")
+    }
+
+    /** KeyService started: after a long standby some TVs stop it, and then it can't see the TV wake (#94). */
+    fun started(ctx: Context) {
+        if (ConfigStore.config.value.powerOnInput) note(ctx, "power on: watching for the screen")
+    }
+
+    /** A screen on shorter than this, then off again, keeps the input from before it. */
+    const val SHORT_MS = 90_000L
+
+    /**
+     * What to go back to next time: [app] in front now, if it's an input. A TV can wake for a minute in the night
+     * with Home in front and nobody watching; going off again then would forget the input it slept on (#94).
+     * So within [SHORT_MS] of the screen coming on, [earlier] stays.
+     */
+    fun kept(app: String?, earlier: String?, onForMs: Long): String? = app ?: earlier?.takeIf { onForMs in 0 until SHORT_MS }
+
     /** The apps that open an HDMI port's picture, XGIMI's HDMI switcher or the tuner's channels, minus launchers. */
     fun inputApps(ctx: Context): Set<String> = runCatching {
         val tim = ctx.getSystemService(Context.TV_INPUT_SERVICE) as? TvInputManager ?: return emptySet()
@@ -77,32 +118,36 @@ object PowerOn {
         val on = ConfigStore.config.value.powerOnInput
         val inputs = if (on) inputApps(ctx) else emptySet()
         val app = front?.takeIf { on && it in inputs }
-        prefs(ctx).edit().putString("app", app).apply()
-        if (on) Log.i(TAG, "power on: screen off with $front in front, ${if (app != null) "an input" else "not an input"}; input apps: ${inputs.joinToString().ifEmpty { "none" }}")
+        val p = prefs(ctx)
+        val onFor = SystemClock.elapsedRealtime() - p.getLong("on_at", Long.MAX_VALUE)
+        val keep = if (on) kept(app, p.getString("app", null) ?: p.getString("woke_from", null), onFor) else null
+        p.edit().putString("app", keep).remove("woke_from").apply()
+        if (on) note(ctx, "power on: screen off with $front in front, ${if (app != null) "an input" else "not an input"}; input apps: ${inputs.joinToString().ifEmpty { "none" }}" +
+            if (keep != app) "; keeping $keep, the screen was on only ${onFor / 1000} s" else "")
     }
 
     /** The screen is on, or the TV started; [front] is what the TV put up. */
     fun awake(ctx: Context, front: String?) {
         val noted = prefs(ctx).getString("app", null)
-        prefs(ctx).edit().remove("app").apply()
+        prefs(ctx).edit().remove("app").putString("woke_from", noted).apply()
         val cfg = ConfigStore.config.value
         if (!cfg.powerOnInput && noted == null) return
         val target = cfg.powerOnTarget
         val wake = decide(cfg.powerOnInput, target, noted, front, if (target.isEmpty()) emptySet() else inputApps(ctx), if (target.isEmpty()) emptySet() else inputIds(ctx))
         when (wake) {
-            is Wake.Skip -> Log.i(TAG, "power on: ${wake.why}")
+            is Wake.Skip -> note(ctx, "power on: ${wake.why}")
             is Wake.Input -> {
-                Log.i(TAG, "power on: opening input ${wake.id}")
+                note(ctx, "power on: opening input ${wake.id}")
                 openInput(ctx, wake.id)
             }
             is Wake.App -> {
                 val pm = ctx.packageManager
                 val open = pm.getLeanbackLaunchIntentForPackage(wake.pkg) ?: pm.getLaunchIntentForPackage(wake.pkg)
-                if (open == null) { Log.w(TAG, "power on: ${wake.pkg} has no screen to open"); return }
+                if (open == null) { note(ctx, "power on: ${wake.pkg} has no screen to open"); return }
                 runCatching { ctx.startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                     // Android can still drop a start from the background without an error; ActivityTaskManager logs that.
-                    .onSuccess { Log.i(TAG, "power on: opening ${wake.pkg}") }
-                    .onFailure { Log.w(TAG, "power on: $it") }
+                    .onSuccess { note(ctx, "power on: opening ${wake.pkg}") }
+                    .onFailure { note(ctx, "power on: $it") }
             }
         }
     }

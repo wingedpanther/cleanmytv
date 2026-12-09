@@ -191,6 +191,8 @@ class ConfigProvider : ContentProvider() {
             // Android gives no app on a low-memory TV notification access, so Now playing stays empty there (#156).
             .put("low_ram", (ctx.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager)?.isLowRamDevice == true)
             .put("looks_saved", org.json.JSONArray(DayNight.saved(ctx)))
+            // For Send a report: what power on did lately (#94).
+            .put("power_on_notes", org.json.JSONArray(PowerOn.notes(ctx)))
         out.putString("config", config.toString())
         return out
     }

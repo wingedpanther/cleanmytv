@@ -48,4 +48,17 @@ class PowerOnTest {
         assertEquals("", HomeConfig().powerOnTarget)
         assertEquals(0, HomeConfig().powerOnWait)
     }
+
+    @Test fun `a short wake in the night keeps the input the TV slept on (#94)`() {
+        val tv = "com.tcl.tv"
+        // On an input now: that's what to go back to, however long the screen was on.
+        assertEquals(tv, PowerOn.kept(tv, null, 10 * 60_000L))
+        // A minute with Home in front, then off again: the input from before stays.
+        assertEquals(tv, PowerOn.kept(null, tv, 60_000L))
+        // Watched Home for a while: nothing to go back to.
+        assertEquals(null, PowerOn.kept(null, tv, PowerOn.SHORT_MS))
+        // No screen on seen (a restart, or the service started late): nothing kept.
+        assertEquals(null, PowerOn.kept(null, tv, -5L))
+        assertEquals(null, PowerOn.kept(null, null, 1000L))
+    }
 }

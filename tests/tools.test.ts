@@ -152,7 +152,11 @@ describe('on a TV', () => {
   })
 
   it('saves a report with the TV, Home settings and logs, without addresses or the greeting', async () => {
+    tv.homeConfig = { ...tv.homeConfig, power_on_notes: ['12-08 07:01:02 power on: nothing to go back to, the screen went off away from an input'] }
     const text = await fullReport('9.9.9')
+    // Home's own power-on notes get their own lines, out of the settings (#94).
+    expect(text).toMatch(/Power on, what Home did lately:\n12-08 07:01:02 power on: nothing to go back to/)
+    expect(text).not.toMatch(/"power_on_notes"/)
     expect(text).toMatch(/Build fingerprint: Sony\/BRAVIA_VH2/)
     expect(text).toMatch(/Uninstalled for user 0 \(1\):\ncom\.sony\.dtv\.gone/)
     expect(text).toMatch(/custom \(3\): com\.sony\.dtv\.promos, com\.sony\.dtv\.analytics, com\.acme\.bloat/)
