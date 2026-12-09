@@ -1562,5 +1562,9 @@
   "Close anyway": "Fechar mesmo assim",
   "CleanMyTV is still changing the TV. Closing now can leave the change half done.": "O CleanMyTV ainda está alterando a TV. Fechar agora pode deixar a mudança pela metade.",
   "Another one has this name. Home only finds the first, so pick another.": "Já existe outro com este nome. O Home só encontra o primeiro, então escolha outro.",
-  "\"dock\" is kept for the dock. Pick another name.": "\"dock\" está reservado para a dock. Escolha outro nome."
+  "\"dock\" is kept for the dock. Pick another name.": "\"dock\" está reservado para a dock. Escolha outro nome.",
+  "The recording started on {tv}. Connect to it again to stop it, or press Record again on this TV.": "A gravação começou em {tv}. Conecte de novo a ela para parar, ou aperte Gravar outra vez nesta TV.",
+  "{host} didn't answer on port 853 from this computer. Private DNS uses that port, so if the TV can't reach it either, every app loses its internet. Check the name, or set it anyway.": "{host} não respondeu na porta 853 a partir deste computador. O DNS privado usa essa porta, então se a TV também não alcançar, todos os apps ficam sem internet. Confira o nome ou defina mesmo assim.",
+  "Set {host} anyway": "Definir {host} mesmo assim",
+  "See which": "Ver quais"
 }

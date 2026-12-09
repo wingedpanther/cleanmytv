@@ -123,6 +123,13 @@ export function Extras({ markDone }: ScreenProps): ReactNode {
                 </button>
               )}
             </div>
+            {result?.dnsUnanswered && (
+              <div className="row" style={{ marginTop: 10 }}>
+                <button className="btn" disabled={!!busy} onClick={() => { const host = result.dnsUnanswered as string; void run(t('Setting Private DNS'), () => window.cytv.setPrivateDns(host, true)) }}>
+                  {t('Set {host} anyway', { host: result.dnsUnanswered })}
+                </button>
+              </div>
+            )}
             <p className="small muted" style={{ marginTop: 10 }}>
               {t('If an app stops playing or the TV says “No internet”, the resolver is down. Turn this off.')}
             </p>

@@ -1,6 +1,7 @@
 // TV settings outside the launcher: ad-blocking Private DNS, matching the video's frame rate, animation speed,
 // storage, the remote, and a screenshot of the TV.
 import { Socket } from 'node:net'
+import { connect as tlsConnect } from 'node:tls'
 import * as T from './tv'
 import type { ApplyResult, SystemState, TvHealth } from '@shared/api'
 import { t, UiError } from './i18n'
@@ -79,7 +80,19 @@ export async function clearCaches(): Promise<ApplyResult> {
   }
 }
 
-export async function privateDns(host: string | null): Promise<ApplyResult> {
+/**
+ * Whether [host] speaks DNS-over-TLS on 853, asked from this computer, which is on the TV's network. A name
+ * that doesn't answer there leaves the TV with no DNS at all: every app says "No internet" (D-small).
+ */
+export function answersDot(host: string, timeoutMs = 6000): Promise<boolean> {
+  return new Promise((resolve) => {
+    const s = tlsConnect({ host, port: 853, servername: host, timeout: timeoutMs }, () => { s.destroy(); resolve(true) })
+    s.on('error', () => resolve(false))
+    s.on('timeout', () => { s.destroy(); resolve(false) })
+  })
+}
+
+export async function privateDns(host: string | null, anyway = false, check: (host: string) => Promise<boolean> = answersDot): Promise<ApplyResult> {
   if (!host) {
     await T.sh(TASK, 'settings put global private_dns_mode opportunistic')
     return { ok: true, summary: t('Private DNS is back to automatic.'), warnings: [] }
@@ -89,6 +102,10 @@ export async function privateDns(host: string | null): Promise<ApplyResult> {
   if (/^[\d.:]+$/.test(host.replace(/^\w+:\/\//, ''))) throw new UiError('Private DNS needs a host name, not an IP address. To use {host}, set it as the DNS server on your router.', { host })
   if (!/^[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(host)) throw new UiError('not a DNS host name: {host}', { host })
   if ((T.getStatus().probe?.sdk ?? 0) < 28) throw new UiError('Private DNS needs Android 9 or newer.')
+  // The computer's network can block 853 where the TV's doesn't, so this asks rather than refuses.
+  if (!anyway && !(await check(host))) {
+    return { ok: false, summary: t("{host} didn't answer on port 853 from this computer. Private DNS uses that port, so if the TV can't reach it either, every app loses its internet. Check the name, or set it anyway.", { host }), warnings: [], dnsUnanswered: host }
+  }
   await T.sh(TASK, `settings put global private_dns_specifier ${host}`)
   await T.sh(TASK, 'settings put global private_dns_mode hostname')
   return {

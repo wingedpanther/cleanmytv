@@ -337,7 +337,7 @@ const handlers: Omit<Handlers, 'onLog' | 'onProgress' | 'onStatus'> = {
   webGet: (url) => web.get(String(url)),
   systemState: () => system.state(),
   health: () => system.health(),
-  setPrivateDns: (host) => system.privateDns(host),
+  setPrivateDns: (host, anyway) => system.privateDns(host, anyway === true),
   setAnimationScale: (s) => system.animationScale(s),
   setMatchFrameRate: (m) => system.matchFrameRate(m),
   fixScreensaver: () => system.fixScreensaver(),

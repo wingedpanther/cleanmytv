@@ -8,6 +8,8 @@ import { scrub } from '@shared/share'
 export { scrub }
 
 let since: string | null = null
+/** The TV the recording started on: its clock time means nothing on another one. */
+let on: string | undefined
 
 /** The newest lines only, so a long recording still fits in a GitHub issue. */
 export function lastLines(text: string, max: number): string {
@@ -20,6 +22,7 @@ export async function start(): Promise<void> {
   const now = (await T.sh('record', "date '+%m-%d %H:%M:%S.000'", { quiet: true })).trim()
   if (!/^\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.000$/.test(now)) throw now ? new UiError('the TV gave an odd time ({time})', { time: now }) : new UiError('the TV gave an odd time (nothing)')
   since = now
+  on = T.getStatus().host
   log('record', 'info', `recording the TV's log from ${now}`)
 }
 
@@ -32,6 +35,7 @@ export function cancel(): void {
 /** The log since Start, the package list and the TV's details, ready to save. */
 export async function stop(details: string): Promise<string> {
   if (!since) throw new UiError('press Record first')
+  if (on && T.getStatus().host !== on) throw new UiError('The recording started on {tv}. Connect to it again to stop it, or press Record again on this TV.', { tv: on })
   const from = since
   since = null
   const body = await T.sh('record', `logcat -d -v threadtime -T '${from}'`, { quiet: true, timeoutMs: 60_000 })

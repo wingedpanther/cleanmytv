@@ -179,6 +179,8 @@ export interface ApplyResult {
   warnings: string[]
   /** The stock launcher couldn't be found: the apps that can be Home, for the owner to pick from. */
   stockChoices?: string[]
+  /** Private DNS: the host didn't answer on 853 from the computer, so nothing was set. The owner can set it anyway. */
+  dnsUnanswered?: string
 }
 
 /** CleanMyTV Home on the TV. */
@@ -870,7 +872,8 @@ export interface CytvApi {
   // TV extras
   systemState(): Promise<SystemState>
   health(): Promise<TvHealth>
-  setPrivateDns(host: string | null): Promise<ApplyResult>
+  /** [anyway]: set it even when the host doesn't answer from the computer (a network that blocks 853 there). */
+  setPrivateDns(host: string | null, anyway?: boolean): Promise<ApplyResult>
   setAnimationScale(scale: number): Promise<ApplyResult>
   /** Match content frame rate: 0 never, 1 only when the switch is smooth, 2 always (Android 12+). */
   setMatchFrameRate(mode: number): Promise<ApplyResult>

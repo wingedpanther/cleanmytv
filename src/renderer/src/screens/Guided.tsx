@@ -136,6 +136,23 @@ export default function Guided({ go, markDone }: ScreenProps): React.ReactElemen
                 t("Nothing on this list is left to switch off with Clean up's defaults, so this installs CleanMyTV Home and hands Home to it.")
               )}
             </p>
+            {phase.disable.length > 0 && (
+              // The count alone said nothing about what goes: the list's own note says what each one does.
+              <details style={{ margin: '0 0 8px' }}>
+                <summary>{t('See which')}</summary>
+                <ul className="small" style={{ margin: '8px 0 0', paddingLeft: 18, maxHeight: 220, overflow: 'auto' }}>
+                  {phase.disable.map((pkg) => {
+                    const note = phase.plan.entries.find((e) => e.pkg === pkg)?.note
+                    return (
+                      <li key={pkg}>
+                        <span className="mono">{pkg}</span>
+                        {note && <span className="muted">: {note}</span>}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </details>
+            )}
             <p className="muted small" style={{ margin: 0 }}>
               {t('Restore puts every package back exactly as it is now; Home can go back to the stock launcher from the Home screen step at any time.')}
             </p>

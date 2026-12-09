@@ -600,7 +600,7 @@ export function installMock(): void {
     async health() {
       return { memTotalMb: 1978, memFreeMb: 241, uptimeS: 11 * 86400 + 3600, tempC: 63, chip: 'mt5895', cores: 4 }
     },
-    async setPrivateDns(host) {
+    async setPrivateDns(host, _anyway) {
       sys.privateDnsMode = host ? 'hostname' : 'opportunistic'
       sys.privateDnsHost = host ?? ''
       return ok(host ? `Private DNS set to ${host}.` : 'Private DNS back to automatic.')

@@ -1562,5 +1562,9 @@
   "Close anyway": "Всё равно закрыть",
   "CleanMyTV is still changing the TV. Closing now can leave the change half done.": "CleanMyTV ещё вносит изменения в телевизор. Если закрыть сейчас, изменение может остаться незавершённым.",
   "Another one has this name. Home only finds the first, so pick another.": "Такое имя уже есть. Home найдёт только первое, поэтому выберите другое.",
-  "\"dock\" is kept for the dock. Pick another name.": "«dock» зарезервировано для дока. Выберите другое имя."
+  "\"dock\" is kept for the dock. Pick another name.": "«dock» зарезервировано для дока. Выберите другое имя.",
+  "The recording started on {tv}. Connect to it again to stop it, or press Record again on this TV.": "Запись начата на {tv}. Подключитесь к нему снова, чтобы остановить её, или нажмите «Записать» ещё раз на этом телевизоре.",
+  "{host} didn't answer on port 853 from this computer. Private DNS uses that port, so if the TV can't reach it either, every app loses its internet. Check the name, or set it anyway.": "{host} не ответил на порту 853 с этого компьютера. Частный DNS использует этот порт, и если телевизор тоже до него не достучится, все приложения останутся без интернета. Проверьте имя или задайте всё равно.",
+  "Set {host} anyway": "Всё равно задать {host}",
+  "See which": "Показать какие"
 }

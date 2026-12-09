@@ -23,7 +23,8 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
   const [applyPhase, setApplyPhase] = usePhase()
   const [restorePhase, setRestorePhase] = usePhase()
   const [backPhase, setBackPhase] = usePhase()
-  const busy = applyPhase === 'busy' || restorePhase === 'busy'
+  // One change to the TV at a time: Apply, Restore and Switch them off again wait for each other.
+  const busy = applyPhase === 'busy' || restorePhase === 'busy' || backPhase === 'busy'
   /** What the last Apply changed, so the toast can put it back. */
   const [undo, setUndo] = useState<{ text: string; disable: string[]; enable: string[] } | null>(null)
   const [result, setResult] = useState<ApplyResult | null>(null)
@@ -227,7 +228,7 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
           <b>{t('{n} {n|app|apps} came back on, probably after a system update.', { n: backPkgs.length })}</b>
           <div className="small mono" style={{ marginTop: 6 }}>{backPkgs.join(', ')}</div>
           <div style={{ marginTop: 10 }}>
-            <ActionButton phase={backPhase} label={t('Switch them off again')} busyLabel={t('Switching off')} doneLabel={t('Off again')} onClick={() => void switchBackOff()} />
+            <ActionButton phase={backPhase} label={t('Switch them off again')} busyLabel={t('Switching off')} doneLabel={t('Off again')} disabled={busy} onClick={() => void switchBackOff()} />
           </div>
         </div>
       )}

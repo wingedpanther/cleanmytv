@@ -11,7 +11,7 @@ import * as S from '../src/main/storage'
 import * as B from '../src/main/backup'
 import { fullReport, reportConfig, uninstalledForUser } from '../src/main/report'
 import { tellHome } from '../src/main/switchedoff'
-import { adbClosed } from '../src/main/system'
+import { adbClosed, privateDns } from '../src/main/system'
 import { FakeTv, newTv, startFakeAdbd } from './fake-adbd'
 
 const home = mkdtempSync(join(tmpdir(), 'cytv-test-'))
@@ -108,6 +108,17 @@ describe('on a TV', () => {
     await tellHome()
     // The list didn't change, so Home isn't told again.
     expect(tv.commands.slice(sets).some((c) => c.includes('set64'))).toBe(false)
+  })
+
+  it('asks before setting a Private DNS host that does not answer on 853, and sets it when told to', async () => {
+    const r = await privateDns('dns.example.org', false, async () => false)
+    expect(r.ok).toBe(false)
+    expect(r.dnsUnanswered).toBe('dns.example.org')
+    expect(tv.settings.get('private_dns_specifier')).toBeUndefined()
+    expect((await privateDns('dns.example.org', true, async () => false)).ok).toBe(true)
+    expect(tv.settings.get('private_dns_specifier')).toBe('dns.example.org')
+    expect(tv.settings.get('private_dns_mode')).toBe('hostname')
+    expect((await privateDns(null)).ok).toBe(true)
   })
 
   it('accepts switched_off as package names only', () => {
