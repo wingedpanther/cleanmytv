@@ -1,6 +1,12 @@
 package io.github.wingedpanther.cleanmytv.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,8 +56,9 @@ import org.json.JSONObject
 /*
  * Grid: Home as the owner arranged it in the desktop app. The screen inside the safe area is 12 columns by
  * 6 rows; each block sits on whole cells. The blocks are Home's usual parts (clock, weather, tiles, cards),
- * so the wallpaper, accent, focus and icon style all apply. One screen, nothing scrolls: a block shows as
- * many tiles as fit it, and All apps has the rest.
+ * so the wallpaper, accent, focus and icon style all apply. One screen: a block shows as many tiles as fit
+ * it, and an app block with more scrolls down a row at a time. Music bars rise behind the blocks, so the
+ * grid fills the screen as the desktop app's editor shows it (#191).
  */
 
 /** One block: what it is, its top-left cell (from 1), and how many cells wide and tall. */
@@ -120,7 +127,7 @@ internal fun GridLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (
     var inside by remember { mutableStateOf(false) }
     // Home's first focus can be on a tile no block shows: then the first thing in the grid takes it.
     LaunchedEffect(blocks) { delay(120); if (!inside) runCatching { start.requestFocus() } }
-    BoxWithConstraints(Modifier.fillMaxSize().padding(start = GRID_X, end = GRID_X, top = GRID_Y, bottom = GRID_Y + LocalBarsRoom.current).focusRequester(start).onFocusChanged { inside = it.hasFocus }.focusGroup()) {
+    BoxWithConstraints(Modifier.fillMaxSize().padding(start = GRID_X, end = GRID_X, top = GRID_Y, bottom = GRID_Y).focusRequester(start).onFocusChanged { inside = it.hasFocus }.focusGroup()) {
         val cw = (maxWidth + GRID_GAP) / GridBlocks.COLS
         val rh = (maxHeight + GRID_GAP) / GridBlocks.ROWS
         // The blocks that have something to focus. Leaving one goes to the block beside it that shares the most rows or
@@ -135,6 +142,9 @@ internal fun GridLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (
             else -> true
         } }
         val doors = remember(blocks) { blocks.associate { it.id to FocusRequester() } }
+        // All apps is drawn the size of a Favourites tile, so it reads as one more app (Discord, 8 Dec).
+        val appsBlock = blocks.firstOrNull { it.id == "apps" }
+        val appsTile = appsBlock?.let { appsFit(cw * it.w - GRID_GAP, rh * it.h - GRID_GAP, ui).tile }
         blocks.forEach { b ->
             val w = cw * b.w - GRID_GAP
             val h = rh * b.h - GRID_GAP
@@ -152,7 +162,7 @@ internal fun GridLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (
                     }
                     "playing" -> ui.track?.let { GridPlaying(it, ui) }
                     "screentime" -> GridScreenTime(ui)
-                    "allapps" -> GridButton(tr("All apps"), ui, onAllApps)
+                    "allapps" -> GridAllApps(ui, appsTile ?: appsFit(w, h, ui).tile, w, h, beside = appsBlock?.r == b.r, onAllApps)
                     "continue" -> if (home.watch.isNotEmpty()) GridTitled(tr("Continue watching")) {
                         // The picture, then two lines of words under it.
                         val (cols, tw) = fit(w, h - GRID_TITLE, 190.dp, 46.dp, 1f)
@@ -177,22 +187,70 @@ private fun fit(w: Dp, h: Dp, want: Dp, under: Dp, slot: Float): Pair<Int, Dp> {
     return if (wide <= tallest) cols to wide else ((w + GAP) / (tallest + GAP)).toInt().coerceAtLeast(1) to tallest
 }
 
-/** A row or a few rows of app tiles: as many as fit the block, the first of the list. */
+/** How an app block [w] by [h] lays out: rows that show at once, tiles across, and each tile's width. */
+private class AppsFit(val rows: Int, val cols: Int, val tile: Dp)
+
+private fun appsFit(w: Dp, h: Dp, ui: Ui): AppsFit {
+    val wideTile = ui.shape == "wide"
+    val under = if (ui.cfg.showNames) 26.dp else 0.dp
+    val room = h - GRID_TITLE
+    // Two rows once each can be a fair size; else one row of larger tiles.
+    val rows = if (room >= 190.dp) (room / 105.dp).toInt().coerceIn(2, 4) else 1
+    val each = (room - GAP * (rows - 1)) / rows
+    val (cols, tw) = fit(w, each, if (wideTile) 130.dp else 96.dp, under, if (wideTile) 1f else 0.72f)
+    return AppsFit(rows, cols, if (wideTile) tw else tw * 0.72f)
+}
+
+/**
+ * App tiles in rows, as many across as fit the block. With more apps than the block shows, Down on the last
+ * row it shows scrolls to the next, and leaving it from the last row goes to the block below (Discord, 8 Dec).
+ */
 @Composable
 private fun GridApps(title: String, section: String, apps: List<TvApp>, ui: Ui, w: Dp, h: Dp) {
     if (apps.isEmpty()) return
     GridTitled(title) {
-        val wideTile = ui.shape == "wide"
-        val under = if (ui.cfg.showNames) 26.dp else 0.dp
-        val room = h - GRID_TITLE
-        // Two rows once each can be a fair size; else one row of larger tiles.
-        val rows = if (room >= 190.dp) (room / 105.dp).toInt().coerceIn(2, 4) else 1
-        val each = (room - GAP * (rows - 1)) / rows
-        val (cols, tw) = fit(w, each, if (wideTile) 130.dp else 96.dp, under, if (wideTile) 1f else 0.72f)
-        Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
-            apps.take(rows * cols).chunked(cols).forEach { line ->
-                Row(horizontalArrangement = Arrangement.spacedBy(GAP)) { line.forEach { app -> Tile(section, app, ui, Modifier.width(if (wideTile) tw else tw * 0.72f), big = false) } }
+        val fit = appsFit(w, h, ui)
+        val lines = apps.chunked(fit.cols)
+        LazyColumn(Modifier.fillMaxWidth().height(h - GRID_TITLE), verticalArrangement = Arrangement.spacedBy(GAP)) {
+            items(lines.size, key = { lines[it].first().pkg }) { i ->
+                Row(horizontalArrangement = Arrangement.spacedBy(GAP)) { lines[i].forEach { app -> Tile(section, app, ui, Modifier.width(fit.tile), big = false) } }
             }
+        }
+    }
+}
+
+/**
+ * All apps as one more app tile, the size of a Favourites tile. In a block level with Favourites and tall
+ * enough, it lines up with their first row, its name under it; in a shorter block it shrinks to fit, and
+ * the name goes inside the tile when there's no room under it.
+ */
+@Composable
+private fun GridAllApps(ui: Ui, tile: Dp, w: Dp, h: Dp, beside: Boolean, onClick: () -> Unit) {
+    val wide = ui.shape == "wide"
+    val ratio = if (wide) 16f / 9f else 1f
+    val full = minOf(tile, w)
+    val nameRoom = if (ui.cfg.showNames) 33.dp else 0.dp
+    val lined = beside && h >= GRID_TITLE + full / ratio + nameRoom
+    val under = ui.cfg.showNames && (lined || h >= full / ratio + nameRoom)
+    val tw = if (lined || under) full else minOf(full, h * ratio)
+    val shape = tileShape(ui.shape, false)
+    val (scale, glow, border) = focusStyle(ui, shape, lifted = true)
+    var focused by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize().padding(top = if (lined) GRID_TITLE else 0.dp), contentAlignment = if (lined) Alignment.TopCenter else Alignment.Center) {
+        Column(Modifier.width(tw), horizontalAlignment = Alignment.CenterHorizontally) {
+            Surface(
+                onClick = onClick,
+                modifier = Modifier.pointer(onClick = onClick).fillMaxWidth().aspectRatio(ratio).onFocusChanged { focused = it.isFocused }.lift(ui, shape, focused),
+                shape = ClickableSurfaceDefaults.shape(shape), scale = scale, glow = glow, border = border,
+                colors = ClickableSurfaceDefaults.colors(containerColor = TILE, focusedContainerColor = TILE_FOCUSED),
+            ) {
+                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Image(Icons.Outlined.Apps, null, Modifier.fillMaxHeight(0.34f).aspectRatio(1f), colorFilter = ColorFilter.tint(TEXT))
+                    if (!under) Text(tr("All apps"), color = TEXT, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp, start = 6.dp, end = 6.dp))
+                }
+                LiftLight(ui, focused)
+            }
+            if (under) Text(tr("All apps"), color = TEXT, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 7.dp, start = 2.dp))
         }
     }
 }
@@ -219,11 +277,6 @@ private fun GridCard(ui: Ui, onClick: () -> Unit, content: @Composable () -> Uni
         shape = ClickableSurfaceDefaults.shape(shape), scale = scale, glow = glow, border = border,
         colors = ClickableSurfaceDefaults.colors(containerColor = TILE, focusedContainerColor = TILE_FOCUSED),
     ) { content() }
-}
-
-@Composable
-private fun GridButton(label: String, ui: Ui, onClick: () -> Unit) {
-    GridCard(ui, onClick) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(label, color = TEXT, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1) } }
 }
 
 /** What is playing, with pause and next. OK on the card opens the app that plays it. */

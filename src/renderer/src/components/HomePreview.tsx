@@ -344,6 +344,15 @@ function gridTiles(w: number, h: number, want: number, under: number, slot: numb
   return wide <= tallest ? [cols, wide] : [Math.max(1, Math.floor((w + GAP) / (tallest + GAP))), tallest]
 }
 
+/** How a Grid app block [w] by [h] px lays out: rows that show at once, tiles across, and each tile's slot. As on the TV (Grid.kt appsFit). */
+function gridApps(cfg: HomeConfig, w: number, h: number): { rows: number; cols: number; tw: number; wide: boolean } {
+  const wide = cfg.icon_style === 'banner' || cfg.tile_shape === 'wide'
+  const room = h - 26
+  const rows = room >= 190 ? Math.min(4, Math.max(2, Math.floor(room / 105))) : 1
+  const [cols, tw] = gridTiles(w, (room - GAP * (rows - 1)) / rows, wide ? 130 : 96, cfg.show_names ? 26 : 0, wide ? 1 : 0.72)
+  return { rows, cols, tw, wide }
+}
+
 const GRID_PANEL: CSSProperties = { height: '100%', boxSizing: 'border-box', borderRadius: 14, background: 'rgba(45,58,46,0.9)', padding: '12px 14px', display: 'flex', flexDirection: 'column', overflow: 'hidden' }
 
 /** One block of the Grid layout, drawn to fill a box [w] by [h] px on the 960x540 screen. The editor draws the same faces. */
@@ -351,10 +360,7 @@ export function GridFace({ b, w, h, cfg, apps }: { b: GridBlock; w: number; h: n
   const muted = '#D7CFC4'
   const title = (text: string): ReactNode => <div style={{ height: 26, fontSize: 15, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{text}</div>
   const tiles = (list: TvApp[], name: string): ReactNode => {
-    const wide = cfg.icon_style === 'banner' || cfg.tile_shape === 'wide'
-    const room = h - 26
-    const rows = room >= 190 ? Math.min(4, Math.max(2, Math.floor(room / 105))) : 1
-    const [cols, tw] = gridTiles(w, (room - GAP * (rows - 1)) / rows, wide ? 130 : 96, cfg.show_names ? 26 : 0, wide ? 1 : 0.72)
+    const { rows, cols, tw } = gridApps(cfg, w, h)
     return (
       <>
         {title(name)}
@@ -398,8 +404,35 @@ export function GridFace({ b, w, h, cfg, apps }: { b: GridBlock; w: number; h: n
           </div>
         </div>
       )
-    case 'allapps':
-      return <div style={{ ...GRID_PANEL, alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 500 }}>{t('All apps')}</div>
+    case 'allapps': {
+      // One more app tile, the size of a Favourites tile, as on the TV (Grid.kt GridAllApps): level with
+      // Favourites and tall enough it lines up with their first row; in a short block the name goes inside.
+      const fav = cfg.grid_blocks.find((x) => x.id === 'apps')
+      const r = fav ? gridRect(fav) : null
+      const { tw, wide } = r ? gridApps(cfg, r.width, r.height) : gridApps(cfg, w, h)
+      const ratio = wide ? 16 / 9 : 1
+      const full = Math.min(wide ? tw : tw * 0.72, w)
+      const nameRoom = cfg.show_names ? 33 : 0
+      const lined = fav?.r === b.r && h >= 26 + full / ratio + nameRoom
+      const under = cfg.show_names && (lined || h >= full / ratio + nameRoom)
+      const side = lined || under ? full : Math.min(full, h * ratio)
+      const shape = cfg.icon_style === 'banner' ? 'wide' : cfg.tile_shape
+      const radius = shape === 'round' ? '50%' : shape === 'squircle' ? '32%' : shape === 'square' ? '22%' : 10
+      const icon = (side / ratio) * 0.34
+      return (
+        <div style={{ height: '100%', boxSizing: 'border-box', paddingTop: lined ? 26 : 0, display: 'flex', justifyContent: 'center', alignItems: lined ? 'flex-start' : 'center' }}>
+          <div style={{ width: side }}>
+            <div style={{ height: side / ratio, borderRadius: radius, background: 'rgba(45,58,46,0.9)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, overflow: 'hidden' }}>
+              <svg width={icon} height={icon} viewBox="0 0 24 24" fill="#F0EBE5" aria-hidden="true">
+                {[4, 10, 16].flatMap((y) => [4, 10, 16].map((x) => <rect key={`${x}-${y}`} x={x} y={y} width={4} height={4} rx={0.5} />))}
+              </svg>
+              {!under && <span style={{ fontSize: 13, whiteSpace: 'nowrap' }}>{t('All apps')}</span>}
+            </div>
+            {under && <div style={{ marginTop: 7, fontSize: 14, textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t('All apps')}</div>}
+          </div>
+        </div>
+      )
+    }
     case 'continue': {
       const [cols, tw] = gridTiles(w, h - 26, 190, 46, 1)
       return (

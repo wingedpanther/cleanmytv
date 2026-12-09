@@ -1557,7 +1557,7 @@ internal fun Modifier.lift(ui: Ui, shape: Shape, focused: Boolean): Modifier {
 
 /** Over a lifted tile: one sweep of light when focus lands, and a slight dim on the tiles around it. */
 @Composable
-private fun LiftLight(ui: Ui, focused: Boolean) {
+internal fun LiftLight(ui: Ui, focused: Boolean) {
     if (ui.cfg.focus != "lift") return
     val p = remember { Animatable(0f) }
     LaunchedEffect(focused) {
@@ -1718,7 +1718,7 @@ internal fun WatchTile(item: WatchItem, app: TvApp?, ui: Ui, w: Dp) {
 }
 
 /** Rounded rectangle, rounded square, squircle (a superellipse, like Samsung's and Belle UI's) or circle. */
-private fun tileShape(kind: String, big: Boolean): Shape = when (kind) {
+internal fun tileShape(kind: String, big: Boolean): Shape = when (kind) {
     "square" -> RoundedCornerShape(22)
     "squircle" -> SQUIRCLE
     "round" -> CircleShape
