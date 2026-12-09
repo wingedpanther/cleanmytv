@@ -4,8 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
@@ -18,7 +16,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlin.math.max
@@ -27,13 +27,18 @@ import kotlin.math.max
  * The music bars. The visualiser sends new heights about 20 times a second; this eases toward them on
  * every frame so the motion is smooth, lets them fall slower than they rise, and keeps a peak dot per
  * bar that drifts down. Nothing is drawn while the TV is silent.
+ *
+ * The bars draw in their own layer and only in the draw step, so a moving bar repaints the bars and
+ * nothing else on Home. Boxes with under 3 GB of memory get them at 30 frames a second (the Mi Box 4's
+ * GPU went from 60 to 30 fps on Carousel and Shelf with bars on).
  */
 @Composable
 fun Bars(visualiser: Visualiser, cfg: HomeConfig, accent: Color, modifier: Modifier) {
-    val target by visualiser.levels.collectAsState()
     val screenH = LocalConfiguration.current.screenHeightDp
+    val ctx = LocalContext.current
     val state = remember { BarState() }
     val tick = remember { mutableLongStateOf(0L) }
+    val gapNs = remember { if (smallBox(ctx)) 25_000_000L else 0L }
 
     LaunchedEffect(Unit) {
         var last = 0L
@@ -41,6 +46,7 @@ fun Bars(visualiser: Visualiser, cfg: HomeConfig, accent: Color, modifier: Modif
             // Silent: check four times a second instead of drawing every frame.
             if (state.quiet() && visualiser.levels.value.all { it < 0.01f }) { last = 0L; delay(250); continue }
             withFrameNanos { now ->
+                if (last != 0L && now - last < gapNs) return@withFrameNanos
                 val dt = if (last == 0L) 0.016f else ((now - last) / 1e9f).coerceIn(0.001f, 0.1f)
                 last = now
                 if (state.step(visualiser.levels.value, dt)) tick.longValue = now
@@ -48,9 +54,9 @@ fun Bars(visualiser: Visualiser, cfg: HomeConfig, accent: Color, modifier: Modif
         }
     }
 
-    Canvas(modifier.height((screenH * cfg.vizHeight / 100f).dp)) {
+    Canvas(modifier.height((screenH * cfg.vizHeight / 100f).dp).graphicsLayer()) {
         tick.longValue // redraw when the bars move
-        if (target.isEmpty() && state.quiet()) return@Canvas
+        if (state.quiet()) return@Canvas
         val alpha = cfg.vizOpacity / 100f
         when (cfg.vizStyle) {
             "wave" -> wave(state.shown, cfg, accent, alpha)
@@ -58,6 +64,12 @@ fun Bars(visualiser: Visualiser, cfg: HomeConfig, accent: Color, modifier: Modif
         }
     }
 }
+
+/** Under 3 GB of memory: a cheap box, whose GPU struggles to repaint every frame. */
+private fun smallBox(ctx: android.content.Context): Boolean = runCatching {
+    val am = ctx.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+    am.isLowRamDevice || android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }.totalMem < 3_000_000_000L
+}.getOrDefault(false)
 
 private class BarState {
     var shown = FloatArray(0)
