@@ -125,6 +125,23 @@ describe('talking to a TV', () => {
     expect((await T.packageSets()).installed.size).toBeGreaterThan(0)
   })
 
+  it('reads the package lists once for a few seconds, and again after a package changes (D24)', async () => {
+    T.keepPackagesFor(4000)
+    try {
+      const reads = (): number => tv.commands.filter((c) => c === 'pm list packages').length
+      const before = reads()
+      await T.packageSets()
+      await T.packageSets()
+      expect(reads() - before).toBe(1)
+      tv.packages.set('com.sony.dtv.promos', 'enabled')
+      await T.sh('test', 'pm disable-user --user 0 com.sony.dtv.promos')
+      expect((await T.packageSets()).disabled.has('com.sony.dtv.promos')).toBe(true)
+      expect(reads() - before).toBe(2)
+    } finally {
+      T.keepPackagesFor(0)
+    }
+  })
+
   it('finds what pm list packages -d still lists', () => {
     expect(D.stillDisabled(['pm enable a.b', 'pm enable c.d', 'settings put global x 1', 'pm list packages -d'], 'package:c.d\npackage:e.f\n')).toEqual(['c.d'])
   })

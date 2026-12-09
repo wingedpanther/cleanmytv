@@ -144,6 +144,7 @@ export function tvId(serial: string): string | undefined {
 /** One shell command, logged under `task`. */
 export async function sh(task: string, command: string, opts: { quiet?: boolean; timeoutMs?: number } = {}): Promise<string> {
   if (!opts.quiet) log(task, 'cmd', command)
+  if (/\b(pm|cmd package)\b/.test(command) && !command.startsWith('pm list packages')) forgetPackages()
   const out = await tv().shell(command, opts.timeoutMs)
   if (!opts.quiet && out.trim()) log(task, 'info', out.trimEnd())
   return out
@@ -256,7 +257,25 @@ export async function homeClaimants(): Promise<string[]> {
   return [...pkgs].sort()
 }
 
+/**
+ * The package lists, kept a few seconds: each step change and the step's first reads asked for the same two
+ * lists, one after another on the one connection (D24). Anything sent through sh() that may change packages
+ * drops them. Off under the test runner, whose fake TV changes packages behind the app's back.
+ */
+let packages: { client: AdbClient; at: number; installed: Set<string>; disabled: Set<string> } | null = null
+let packagesMs = process.env.VITEST ? 0 : 4000
+export function keepPackagesFor(ms: number): void { packagesMs = ms; packages = null }
+export function forgetPackages(): void { packages = null }
+
 export async function packageSets(): Promise<{ installed: Set<string>; disabled: Set<string> }> {
+  const c = tv()
+  if (packages && packages.client === c && Date.now() - packages.at < packagesMs) return { installed: new Set(packages.installed), disabled: new Set(packages.disabled) }
+  const read = await readPackageSets()
+  if (packagesMs > 0) packages = { client: c, at: Date.now(), ...read }
+  return { installed: new Set(read.installed), disabled: new Set(read.disabled) }
+}
+
+async function readPackageSets(): Promise<{ installed: Set<string>; disabled: Set<string> }> {
   const parse = (out: string): Set<string> => new Set(out.split('\n').filter((l) => l.startsWith('package:')).map((l) => l.slice(8).trim()))
   const installed = parse(await tv().shell('pm list packages'))
   if (!installed.size) throw new UiError('The TV returned no packages. Check the connection and try again.')
