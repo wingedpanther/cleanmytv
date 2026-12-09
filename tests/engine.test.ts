@@ -3,7 +3,7 @@ import { createHash, generateKeyPairSync, publicDecrypt, constants, randomBytes 
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { androidPublicKey, loadKeys, sign } from '../src/main/adb/keys'
 import { configurePaths } from '../src/main/paths'
 import * as T from '../src/main/tv'
@@ -114,6 +114,15 @@ describe('talking to a TV', () => {
     expect(cmds).toContain("cmd package set-home-activity --user 0 'com.acme.tv/.Launcher$Home'")
     const plain = D.restoreCommands([], { packages: {}, home: 'com.acme.tv/.Home', settings: {} } as unknown as Parameters<typeof D.restoreCommands>[1], 'com.acme.tv', [])
     expect(plain).toContain('cmd package set-home-activity --user 0 com.acme.tv/.Home')
+  })
+
+  it('refuses an error from the TV as the list of disabled packages (D14)', async () => {
+    const shell = T.tv().shell.bind(T.tv())
+    const spy = vi.spyOn(T.tv(), 'shell').mockImplementation(async (c: string, ms?: number) =>
+      c === 'pm list packages -d' ? 'cmd: Failure calling service package: Broken pipe (32)\n' : shell(c, ms))
+    await expect(T.packageSets()).rejects.toThrow('The TV returned no packages')
+    spy.mockRestore()
+    expect((await T.packageSets()).installed.size).toBeGreaterThan(0)
   })
 
   it('finds what pm list packages -d still lists', () => {

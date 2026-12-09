@@ -260,6 +260,10 @@ export async function packageSets(): Promise<{ installed: Set<string>; disabled:
   const parse = (out: string): Set<string> => new Set(out.split('\n').filter((l) => l.startsWith('package:')).map((l) => l.slice(8).trim()))
   const installed = parse(await tv().shell('pm list packages'))
   if (!installed.size) throw new UiError('The TV returned no packages. Check the connection and try again.')
-  const disabled = parse(await tv().shell('pm list packages -d'))
+  const off = await tv().shell('pm list packages -d')
+  // No disabled packages prints nothing. Anything else without a package line is an error from the TV, and read
+  // as "nothing is off" it would go into the restore record and switch the owner's own choices back on (D14).
+  if (off.trim() && !off.split('\n').some((l) => l.startsWith('package:'))) throw new UiError('The TV returned no packages. Check the connection and try again.')
+  const disabled = parse(off)
   return { installed, disabled }
 }
