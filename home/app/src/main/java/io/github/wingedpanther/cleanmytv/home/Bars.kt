@@ -3,7 +3,6 @@ package io.github.wingedpanther.cleanmytv.home
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
@@ -40,7 +39,8 @@ fun Bars(visualiser: Visualiser, cfg: HomeConfig, accent: Color, modifier: Modif
     val tick = remember { mutableLongStateOf(0L) }
     val gapNs = remember { if (smallBox(ctx)) 25_000_000L else 0L }
 
-    LaunchedEffect(Unit) {
+    // Only while Home is on screen: behind an app the silent check would run four times a second all evening.
+    WhileShown {
         var last = 0L
         while (true) {
             // Silent: check four times a second instead of drawing every frame.

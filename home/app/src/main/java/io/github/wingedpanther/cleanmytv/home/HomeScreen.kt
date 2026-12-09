@@ -147,6 +147,7 @@ import androidx.tv.material3.Glow
 import androidx.tv.material3.LocalTextStyle
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import org.json.JSONArray
@@ -295,11 +296,15 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
         wallSeen = wallVersion
         if (fresh && wallpaper != null && cfg.intro && motion) { intro.snapTo(0f); intro.animateTo(1f, tween(1800, easing = FastOutSlowInEasing)) }
     }
-    // Slideshow: a new wallpaper every few minutes while Home is open, from the owner's pictures or the theme's.
-    LaunchedEffect(cfg.slideMinutes, cfg.slideFrom) {
-        if (cfg.slideMinutes <= 0) return@LaunchedEffect
+    // Slideshow: a new wallpaper every few minutes while Home is on screen, from the owner's pictures or the theme's.
+    // Not while an app is in front, where decoding pictures would take from the video. Time on screen adds up.
+    var slideShown by remember { mutableLongStateOf(0L) }
+    WhileShown(cfg.slideMinutes, cfg.slideFrom) {
+        if (cfg.slideMinutes <= 0) return@WhileShown
         while (true) {
-            delay(cfg.slideMinutes * 60_000L)
+            val left = cfg.slideMinutes * 60_000L - slideShown
+            if (left > 0) { delay(minOf(left, 10_000L)); slideShown += minOf(left, 10_000L); continue }
+            slideShown = 0L
             withContext(Dispatchers.IO) { runCatching { if (cfg.slideFrom == "theme") ThemePack.next(ctx) else Slides.next(ctx) } }
         }
     }
@@ -320,34 +325,41 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
 
     val track by NowPlaying.track.collectAsState()
     var weather by remember { mutableStateOf<WeatherNow?>(null) }
-    LaunchedEffect(cfg.weatherPlace, cfg.weatherLat, cfg.weatherLon, cfg.weatherUnit) {
-        weather = null
-        if (cfg.weatherPlace.isBlank()) return@LaunchedEffect
-        // A failed refresh keeps the last reading; the next try is in 30 minutes, or 2 if there's none yet.
+    var weatherAt by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(cfg.weatherPlace, cfg.weatherLat, cfg.weatherLon, cfg.weatherUnit) { weather = null; weatherAt = 0L }
+    // Read while Home is on screen: again when it comes back if the last reading is 30 minutes old, so a morning
+    // doesn't show last night's weather (H14). A failed refresh keeps the last reading; the next try is in
+    // 30 minutes, or 2 if there's none yet.
+    WhileShown(cfg.weatherPlace, cfg.weatherLat, cfg.weatherLon, cfg.weatherUnit) {
+        if (cfg.weatherPlace.isBlank()) return@WhileShown
         while (true) {
-            Weather.fetch(cfg)?.let { weather = it }
-            delay(if (weather == null) 2 * 60_000L else 30 * 60_000L)
+            val every = if (weather == null) 2 * 60_000L else 30 * 60_000L
+            val age = System.currentTimeMillis() - weatherAt
+            if (weatherAt == 0L || age !in 0 until every) {
+                Weather.fetch(cfg)?.let { weather = it; weatherAt = System.currentTimeMillis() } ?: run { if (weather == null) weatherAt = System.currentTimeMillis() }
+                delay(if (weather == null) 2 * 60_000L else 30 * 60_000L)
+            } else delay(every - age)
         }
     }
 
     // Free memory under the clock, read every 10 seconds; Clean memory reads it again straight away.
     var memory by remember { mutableStateOf<MemoryNow?>(null) }
     var memoryTick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(cfg.memory, memoryTick, appsVersion) {
+    WhileShown(cfg.memory, memoryTick) {
         memory = null
-        if (!cfg.memory) return@LaunchedEffect
+        if (!cfg.memory) return@WhileShown
         while (true) {
             memory = withContext(Dispatchers.Default) { runCatching { Memory.read(ctx) }.getOrNull() }
             delay(10_000L)
         }
     }
     // Bing every day: looked at when Home comes back into view, and each hour while it stays.
-    LaunchedEffect(cfg.bingDaily, appsVersion) {
+    WhileShown(cfg.bingDaily) {
         while (cfg.bingDaily) { Wallpapers.daily(ctx); delay(60 * 60_000L) }
     }
     // Day and night looks: checked each minute while Home is open, and when it comes back into view.
-    LaunchedEffect(cfg.dayNight, cfg.dayAt, cfg.nightAt, appsVersion) {
-        if (!cfg.dayNight) return@LaunchedEffect
+    WhileShown(cfg.dayNight, cfg.dayAt, cfg.nightAt) {
+        if (!cfg.dayNight) return@WhileShown
         while (true) {
             val c = Calendar.getInstance()
             withContext(Dispatchers.IO) { runCatching { DayNight.check(ctx, c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE)) } }
@@ -366,7 +378,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
     val wantScreen = if (cfg.layout == "grid") cfg.gridBlocks.any { it.id == "screentime" } else "screentime" in cfg.sections
     var screenTime by remember { mutableStateOf<ScreenSummary?>(null) }
     var screenSeen by remember { mutableStateOf(false) }
-    LaunchedEffect(appsVersion, wantScreen) {
+    WhileShown(wantScreen) {
         while (wantScreen) {
             screenTime = withContext(Dispatchers.IO) { ScreenTimeApps.summary(ctx) }
             screenSeen = true
@@ -863,6 +875,27 @@ private fun BingCaption(c: Wallpapers.Caption, visualiser: Visualiser, cfg: Home
 }
 
 /** True while Home is in front: false once an app or the editor opens over it, or the screen goes off. */
+/**
+ * Runs [block] while Home is on screen, and cancels it while an app, the screen saver or a dark screen is in
+ * front, where its work would only take from what's playing (H9). It starts again when Home comes back.
+ * Outside an activity (the screen saver itself) it simply runs.
+ */
+@Composable
+internal fun WhileShown(vararg keys: Any?, block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit) {
+    val owner = LocalContext.current as? androidx.activity.ComponentActivity
+    LaunchedEffect(owner, *keys) {
+        if (owner == null) block() else owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED, block)
+    }
+}
+
+/** The time, moved on at each minute while Home is on screen, and at once when it comes back. No clock shows seconds. */
+@Composable
+internal fun minuteClock(): Date {
+    var now by remember { mutableStateOf(Date()) }
+    WhileShown { while (true) { now = Date(); delay(60_000L - System.currentTimeMillis() % 60_000L) } }
+    return now
+}
+
 @Composable
 private fun resumed(): Boolean {
     val owner = LocalContext.current as? androidx.activity.ComponentActivity
@@ -1153,8 +1186,7 @@ internal fun bauKind(ctx: android.content.Context, pkg: String): String? {
 @Composable
 private fun BauClock(cfg: HomeConfig) {
     if (cfg.clock == "off") return
-    var now by remember { mutableStateOf(Date()) }
-    LaunchedEffect(Unit) { while (true) { now = Date(); delay(1000L - System.currentTimeMillis() % 1000) } }
+    val now = minuteClock()
     val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(now)
     val size = if (time.length <= 5) 106.sp else 62.sp
     Text(time, color = BAU_CREAM, fontSize = size, fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false,
@@ -1950,7 +1982,9 @@ internal fun WeatherLine(ui: Ui, size: androidx.compose.ui.unit.TextUnit, modifi
  */
 @Composable
 internal fun HourLine(ui: Ui, size: androidx.compose.ui.unit.TextUnit, modifier: Modifier = Modifier) {
-    val hours = ui.weather?.hours?.takeIf { ui.cfg.weatherHours && it.isNotEmpty() } ?: return
+    // An hour that has gone by drops off until the next reading brings later ones (H14).
+    val now = minuteClock()
+    val hours = ui.weather?.hours?.filter { it.at.toEpochMilli() + 3_600_000L > now.time }?.takeIf { ui.cfg.weatherHours && it.isNotEmpty() } ?: return
     val ctx = LocalContext.current
     // "21:00" or "9 PM", as the TV keeps its clock.
     val format = remember(ctx) { hourFormat(ctx) }
@@ -2134,8 +2168,7 @@ private fun Greeting(cfg: HomeConfig, size: androidx.compose.ui.unit.TextUnit) {
 @Composable
 internal fun Clock(cfg: HomeConfig, timeSize: androidx.compose.ui.unit.TextUnit, dateSize: androidx.compose.ui.unit.TextUnit, align: Alignment.Horizontal) {
     if (cfg.clock == "off") return
-    var now by remember { mutableStateOf(Date()) }
-    LaunchedEffect(Unit) { while (true) { now = Date(); delay(1000L - System.currentTimeMillis() % 1000) } }
+    val now = minuteClock()
     Column(horizontalAlignment = align) {
         Text(DateFormat.getTimeInstance(DateFormat.SHORT).format(now), color = TEXT, fontSize = timeSize, fontFamily = clockFamily(cfg), fontWeight = FontWeight.Light, maxLines = 1, softWrap = false)
         // One line: a long date ("segunda-feira, 7 de dezembro de 2026") steps its size down instead of wrapping (L7).
@@ -2203,8 +2236,7 @@ private fun IdlePhotos() {
 @Composable
 internal fun SlideshowSaver() {
     val track by NowPlaying.track.collectAsState()
-    var now by remember { mutableStateOf(Date()) }
-    LaunchedEffect(Unit) { while (true) { now = Date(); delay(1000L - System.currentTimeMillis() % 1000) } }
+    val now = minuteClock()
     val minute = (now.time / 60_000L).toInt()
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         IdlePhotos()

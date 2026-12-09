@@ -325,8 +325,7 @@ private fun CardsProgress(done: Float, modifier: Modifier) {
 /** The clock and date on the left; All apps and the quick actions as capsules on the right. */
 @Composable
 private fun CardsTopBar(ui: Ui, quick: List<QuickAction>, onQuick: (QuickAction) -> Unit, onAllApps: () -> Unit, top: FocusRequester, modifier: Modifier, down: () -> FocusRequester) {
-    var now by remember { mutableStateOf(Date()) }
-    LaunchedEffect(Unit) { while (true) { now = Date(); delay(60_000L - System.currentTimeMillis() % 60_000L) } }
+    val now = minuteClock()
     Row(modifier.fillMaxWidth().height(28.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             if (ui.cfg.clock != "off") Text(DateFormat.getTimeInstance(DateFormat.SHORT).format(now), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Medium)

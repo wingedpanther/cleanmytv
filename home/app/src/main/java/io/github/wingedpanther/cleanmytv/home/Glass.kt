@@ -282,8 +282,7 @@ internal const val GLASS_DOCK = 6
 @Composable
 private fun GlassTopBar(ui: Ui, quick: List<QuickAction>, onQuick: (QuickAction) -> Unit, top: FocusRequester, down: () -> FocusRequester) {
     val ctx = LocalContext.current
-    var now by remember { mutableStateOf(Date()) }
-    LaunchedEffect(Unit) { while (true) { now = Date(); delay(60_000L - System.currentTimeMillis() % 60_000L) } }
+    val now = minuteClock()
     val debugging by produceState(false) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { TvSettings.debuggingOn(ctx) } }
     val network = remember(now) { TvSettings.network(ctx).substringBefore(" · ") }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {

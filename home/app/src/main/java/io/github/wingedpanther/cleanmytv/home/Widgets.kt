@@ -16,7 +16,7 @@ import java.util.Locale
 @Composable
 internal fun dayPart(): String {
     var hour by remember { mutableIntStateOf(Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) }
-    LaunchedEffect(Unit) { while (true) { delay(60_000L - System.currentTimeMillis() % 60_000L); hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) } }
+    WhileShown { while (true) { hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY); delay(60_000L - System.currentTimeMillis() % 60_000L) } }
     return when (hour) { in 5..11 -> tr("Good morning"); in 12..17 -> tr("Good afternoon"); else -> tr("Good evening") }
 }
 

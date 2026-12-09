@@ -159,7 +159,7 @@ internal fun TextPage(
 private fun TextClock() {
     val ctx = LocalContext.current
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) { while (true) { delay(1000L - System.currentTimeMillis() % 1000L); now = System.currentTimeMillis() } }
+    WhileShown { while (true) { now = System.currentTimeMillis(); delay(1000L - System.currentTimeMillis() % 1000L) } }
     val l = Locale.getDefault()
     val (day, time) = remember(l) {
         val clock = if (android.text.format.DateFormat.is24HourFormat(ctx)) "Hms" else "hms"
