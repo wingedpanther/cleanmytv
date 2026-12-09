@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.io.BufferedInputStream
 import java.io.File
+import org.json.JSONObject
 import java.io.InputStream
 import java.net.Inet4Address
 import java.net.NetworkInterface
@@ -109,8 +110,14 @@ object PhoneUpload {
                 val said = if (path.endsWith("wallpaper")) {
                     Wallpapers.use(ctx, f); tr("It's on the TV as the wallpaper.")
                 } else if (Slides.add(ctx, f)) {
-                    tr("Added to the slideshow: {n} of {max}.", "n" to Slides.count(ctx), "max" to Slides.MAX)
-                } else tr("The slideshow is full ({max}). Remove some in the desktop app first.", "max" to Slides.MAX)
+                    val added = tr("Added to the slideshow: {n} of {max}.", "n" to Slides.count(ctx), "max" to Slides.MAX)
+                    // A slideshow that never changes looked broken (S25): the first photo sets it going.
+                    val cfg = ConfigStore.config.value
+                    if (cfg.slideMinutes == 0 || cfg.slideFrom != "mine") {
+                        ConfigStore.update(ctx, JSONObject().put("slide_minutes", if (cfg.slideMinutes == 0) 30 else cfg.slideMinutes).put("slide_from", "mine"))
+                        "$added ${tr("The wallpaper now changes every {n} minutes; Customize, Themes and wallpaper sets how often.", "n" to (if (cfg.slideMinutes == 0) 30 else cfg.slideMinutes))}"
+                    } else added
+                } else tr("The slideshow is full ({max}). Remove the photos under Themes and wallpaper first.", "max" to Slides.MAX)
                 f.delete()
                 _note.value = said
                 reply("200 OK", "text/plain", said)

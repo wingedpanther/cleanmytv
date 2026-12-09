@@ -6,7 +6,6 @@
   "That isn't a picture the TV can show.": "Das ist kein Bild, das der TV anzeigen kann.",
   "It's on the TV as the wallpaper.": "Es ist als Hintergrundbild auf dem TV eingestellt.",
   "Added to the slideshow: {n} of {max}.": "Zur Diashow hinzugefügt: {n} von {max}.",
-  "The slideshow is full ({max}). Remove some in the desktop app first.": "Die Diashow ist voll ({max}). Entferne zuerst einige in der Desktop-App.",
   "This address has closed. Open From your phone on the TV again.": "Diese Adresse wurde geschlossen. Öffne „Vom Smartphone“ erneut auf dem TV.",
   "Send a photo to the TV": "Foto an den TV senden",
   "It's cropped to the TV's shape and shrunk before it leaves your phone.": "Es wird an das TV-Format angepasst und verkleinert, bevor es dein Smartphone verlässt.",
@@ -893,5 +892,18 @@
   "Last channel": "Letzter Kanal",
   "Subtitles": "Untertitel",
   "TV": "TV",
-  "Mute": "Stumm"
+  "Mute": "Stumm",
+  "Slideshow": "Diashow",
+  "Pictures from": "Bilder aus",
+  "Your photos": "Deinen Fotos",
+  "The theme's pictures": "Den Bildern des Themas",
+  "Change every": "Wechseln alle",
+  "1 hour": "1 Stunde",
+  "No photos yet. Send some with From your phone, or from the desktop app.": "Noch keine Fotos. Schick welche mit Vom Smartphone oder aus der Desktop-App.",
+  "Remove the photos": "Fotos entfernen",
+  "Remove the slideshow's {n} photos?": "Die {n} Fotos der Diashow entfernen?",
+  "Keep them": "Behalten",
+  "Remove them": "Entfernen",
+  "The wallpaper now changes every {n} minutes; Customize, Themes and wallpaper sets how often.": "Das Hintergrundbild wechselt jetzt alle {n} Minuten; wie oft, stellst du unter Anpassen, Themes und Hintergrundbild ein.",
+  "The slideshow is full ({max}). Remove the photos under Themes and wallpaper first.": "Die Diashow ist voll ({max}). Entferne zuerst die Fotos unter Themes und Hintergrundbild."
 }

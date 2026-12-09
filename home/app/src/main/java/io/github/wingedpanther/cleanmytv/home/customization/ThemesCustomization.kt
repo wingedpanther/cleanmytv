@@ -37,6 +37,8 @@ import io.github.wingedpanther.cleanmytv.home.customization.components.TvSwitch
 import io.github.wingedpanther.cleanmytv.home.customization.components.stepAside
 import io.github.wingedpanther.cleanmytv.home.customization.components.CARD_GOES
 import io.github.wingedpanther.cleanmytv.home.customization.components.findable
+import io.github.wingedpanther.cleanmytv.home.customization.components.TvRadioGroup
+import io.github.wingedpanther.cleanmytv.home.customization.components.TvDestructiveButton
 import io.github.wingedpanther.cleanmytv.home.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -44,6 +46,9 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /** A time of day as the TV writes it: 22:30, or 10:30 PM on a TV set to 12 hours (S25). */
+/** The slideshow's times, as the desktop app offers them. */
+private fun SLIDE_TIMES() = listOf("0" to tr("Off"), "5" to tr("{n} min", "n" to 5), "15" to tr("{n} min", "n" to 15), "30" to tr("{n} min", "n" to 30), "60" to tr("1 hour"))
+
 internal fun clock(ctx: Context, minute: Int): String {
     val at = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, minute / 60); set(java.util.Calendar.MINUTE, minute % 60) }
     return android.text.format.DateFormat.getTimeFormat(ctx).format(at.time)
@@ -63,13 +68,17 @@ fun ThemesCustomization(config: HomeConfig, ctx: Context, preview: MutableState<
     val (themes, changed) = pack ?: return
     var naming by remember { mutableStateOf(false) }
     var saveNote by remember { mutableStateOf("") }
-    val slides = remember { Slides.count(ctx) }
+    // Read again when the editor comes back to Themes, so photos sent from a phone meanwhile show.
+    var slides by remember { mutableStateOf(Slides.count(ctx)) }
+    var clearingSlides by remember { mutableStateOf(false) }
     var saved by remember { mutableStateOf(DayNight.saved(ctx)) }
     var bing by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val hasWallpaper = ConfigStore.wallpaper(ctx).exists()
     val aside = stepAside()
+    // The photo buttons go with Remove, so the focus goes up to "Change every".
+    val asideUp = stepAside(listOf(androidx.compose.ui.focus.FocusDirection.Up))
 
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         // Wallpaper and Day and night first: a long list of themes pushed them 30 presses down (S16).
@@ -108,6 +117,15 @@ fun ThemesCustomization(config: HomeConfig, ctx: Context, preview: MutableState<
             checked = config.bingCaption,
             onCheckedChange = { ConfigStore.update(ctx, JSONObject().put("bing_caption", it)) }
         )
+        // ---- Slideshow: as the desktop app's, so a phone's photos can be set going and taken off from here (S25).
+        Text(tr("Slideshow"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        TvRadioGroup(tr("Pictures from"), listOf("mine" to tr("Your photos"), "theme" to tr("The theme's pictures")), config.slideFrom) {
+            ConfigStore.update(ctx, JSONObject().put("slide_from", it))
+        }
+        TvRadioGroup(tr("Change every"), SLIDE_TIMES(), "${config.slideMinutes}") {
+            ConfigStore.update(ctx, JSONObject().put("slide_minutes", it.toInt()))
+        }
+        if (config.slideFrom == "mine" && slides == 0) Text(tr("No photos yet. Send some with From your phone, or from the desktop app."), color = MUTED_COLOR, fontSize = 13.sp)
         if (slides > 0) {
             Text(tr("The slideshow's photos"), color = MUTED_COLOR, fontSize = 13.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -115,6 +133,7 @@ fun ThemesCustomization(config: HomeConfig, ctx: Context, preview: MutableState<
                     val photo = Previewed(Slides.file(ctx, n), "${tr("The slideshow's photos")} · ${n + 1}")
                     TvSecondaryButton(text = "${n + 1}", modifier = Modifier.previews(photo, preview).then(if (n == 0) Modifier.findable(tr("Slideshow photos")) else Modifier), onClick = { Undo.around(ctx, "wallpaper", tr("New wallpaper: slideshow photo {n}.", "n" to n + 1), wallpaper = true) { Wallpapers.use(ctx, Slides.file(ctx, n)) } })
                 }
+                TvDestructiveButton(text = tr("Remove the photos"), onClick = { clearingSlides = true })
             }
         }
         Alert(text = tr("From your phone sends a photo as the wallpaper or into the slideshow. Pictures on your computer go through the desktop app."), modifier = Modifier.fillMaxWidth())
@@ -179,7 +198,16 @@ fun ThemesCustomization(config: HomeConfig, ctx: Context, preview: MutableState<
         if (saveNote.isNotEmpty()) Text(saveNote, color = MUTED_COLOR, fontSize = 13.sp)
 
     }
-    if (phone) PhoneDialog(ctx) { phone = false }
+    if (phone) PhoneDialog(ctx) { phone = false; slides = Slides.count(ctx) }
+    if (clearingSlides) Choose(tr("Remove the slideshow's {n} photos?", "n" to slides), listOf("keep" to tr("Keep them"), "remove" to tr("Remove them")), onDismiss = { clearingSlides = false }) { pick ->
+        clearingSlides = false
+        if (pick == "remove") {
+            asideUp()
+            Slides.clear(ctx)
+            if (config.slideFrom == "mine") ConfigStore.update(ctx, JSONObject().put("slide_minutes", 0))
+            slides = 0
+        }
+    }
     if (naming) TextPrompt(
         title = tr("A name for this theme"),
         hint = tr("The look and the wallpaper on now. A theme with the same name takes this look instead."),

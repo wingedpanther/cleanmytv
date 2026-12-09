@@ -6,7 +6,6 @@
   "That isn't a picture the TV can show.": "Телевизор не может показать эту картинку.",
   "It's on the TV as the wallpaper.": "Готово: фото стоит на обоях телевизора.",
   "Added to the slideshow: {n} of {max}.": "Добавлено в слайд-шоу: {n} из {max}.",
-  "The slideshow is full ({max}). Remove some in the desktop app first.": "Слайд-шоу заполнено ({max}). Сначала удалите часть фото в приложении на компьютере.",
   "This address has closed. Open From your phone on the TV again.": "Этот адрес больше не работает. Снова откройте «С телефона» на телевизоре.",
   "Send a photo to the TV": "Отправить фото на телевизор",
   "It's cropped to the TV's shape and shrunk before it leaves your phone.": "Фото обрезается под экран и сжимается ещё на телефоне.",
@@ -893,5 +892,18 @@
   "Last channel": "Предыдущий канал",
   "Subtitles": "Субтитры",
   "TV": "ТВ",
-  "Mute": "Без звука"
+  "Mute": "Без звука",
+  "Slideshow": "Слайд-шоу",
+  "Pictures from": "Картинки из",
+  "Your photos": "Ваших фото",
+  "The theme's pictures": "Картинок темы",
+  "Change every": "Менять каждые",
+  "1 hour": "1 час",
+  "No photos yet. Send some with From your phone, or from the desktop app.": "Фото пока нет. Отправьте их кнопкой «С телефона» или из приложения на компьютере.",
+  "Remove the photos": "Удалить фото",
+  "Remove the slideshow's {n} photos?": "Удалить фото слайд-шоу ({n})?",
+  "Keep them": "Оставить",
+  "Remove them": "Удалить",
+  "The wallpaper now changes every {n} minutes; Customize, Themes and wallpaper sets how often.": "Обои теперь меняются каждые {n} мин; как часто — в «Настроить Home», «Темы и обои».",
+  "The slideshow is full ({max}). Remove the photos under Themes and wallpaper first.": "Слайд-шоу заполнено ({max}). Сначала удалите фото в «Темы и обои»."
 }

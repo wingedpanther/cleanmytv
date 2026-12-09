@@ -6,7 +6,6 @@
   "That isn't a picture the TV can show.": "Esta não é uma imagem que a TV consiga exibir.",
   "It's on the TV as the wallpaper.": "Definida como papel de parede na TV.",
   "Added to the slideshow: {n} of {max}.": "Adicionada à apresentação de slides: {n} de {max}.",
-  "The slideshow is full ({max}). Remove some in the desktop app first.": "A apresentação de slides está cheia ({max}). Remova algumas fotos no app para computador primeiro.",
   "This address has closed. Open From your phone on the TV again.": "Este endereço foi encerrado. Abra \"Do seu celular\" na TV novamente.",
   "Send a photo to the TV": "Enviar uma foto para a TV",
   "It's cropped to the TV's shape and shrunk before it leaves your phone.": "Ela é cortada no formato da TV e reduzida antes de sair do seu celular.",
@@ -893,5 +892,18 @@
   "Last channel": "Último canal",
   "Subtitles": "Legendas",
   "TV": "TV",
-  "Mute": "Mudo"
+  "Mute": "Mudo",
+  "Slideshow": "Apresentação",
+  "Pictures from": "Imagens de",
+  "Your photos": "Suas fotos",
+  "The theme's pictures": "Imagens do tema",
+  "Change every": "Trocar a cada",
+  "1 hour": "1 hora",
+  "No photos yet. Send some with From your phone, or from the desktop app.": "Ainda não há fotos. Envie algumas com Do seu celular ou pelo app do computador.",
+  "Remove the photos": "Remover as fotos",
+  "Remove the slideshow's {n} photos?": "Remover as {n} fotos da apresentação?",
+  "Keep them": "Manter",
+  "Remove them": "Remover",
+  "The wallpaper now changes every {n} minutes; Customize, Themes and wallpaper sets how often.": "O papel de parede agora muda a cada {n} minutos; em Personalizar, Temas e papel de parede você define a frequência.",
+  "The slideshow is full ({max}). Remove the photos under Themes and wallpaper first.": "A apresentação está cheia ({max}). Remova as fotos em Temas e papel de parede antes."
 }
