@@ -62,6 +62,8 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import io.github.wingedpanther.cleanmytv.home.customization.components.TvSecondaryButton
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
@@ -99,6 +101,10 @@ fun CustomizationDialog(
         shownCategory = selectedCategory
     }
     var statusMessage by remember { mutableStateOf("") }
+    // Show Home: the editor fades away so a change can be seen on Home itself, until any button is pressed (S13).
+    var peeking by remember { mutableStateOf(false) }
+    val peekBack = remember { FocusRequester() }
+    val shown by androidx.compose.animation.core.animateFloatAsState(if (peeking) 0f else 1f, tween(250), label = "peek")
     var searching by remember { mutableStateOf(false) }
     // A new search remounts the section, so its controls look for the setting even when the section is already open.
     var found by remember { androidx.compose.runtime.mutableIntStateOf(0) }
@@ -162,7 +168,14 @@ fun CustomizationDialog(
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .graphicsLayer { alpha = shown }
             .background(PANEL_BG)
+            // While Home shows, the first press brings the editor back and does nothing else.
+            .onPreviewKeyEvent { e ->
+                if (!peeking) return@onPreviewKeyEvent false
+                if (e.type == KeyEventType.KeyUp) { peeking = false; runCatching { peekBack.requestFocus() } }
+                true
+            }
             // After the focused control, not before it: a list in move mode takes Back to end the move (S2).
             .onKeyEvent { e ->
                 if (e.key == Key.Back) {
@@ -259,7 +272,10 @@ fun CustomizationDialog(
                         enter = fadeIn(animationSpec = tween(250)),
                         exit = fadeOut(animationSpec = tween(200))
                     ) {
-                        Alert(text = tr("Press BACK to go back"))
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            TvSecondaryButton(text = tr("Show Home"), onClick = { peeking = true }, modifier = Modifier.focusRequester(peekBack))
+                            Alert(text = tr("Press BACK to go back"))
+                        }
                     }
                 }
             }
@@ -429,6 +445,10 @@ fun CustomizationDialog(
                 }
             }
         }
+    }
+    if (peeking) androidx.compose.ui.window.Popup(alignment = Alignment.TopCenter) {
+        Text(tr("This is Home with your changes. Press any button to go back to the editor."), color = Color.White, fontSize = 16.sp,
+            modifier = Modifier.padding(top = 24.dp).background(Color(0xCC0B1D33), RoundedCornerShape(12.dp)).padding(horizontal = 18.dp, vertical = 10.dp))
     }
     if (searching) SettingsSearchDialog(onDismiss = { searching = false }) { f ->
         searching = false
