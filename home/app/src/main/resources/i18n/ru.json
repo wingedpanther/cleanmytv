@@ -245,8 +245,6 @@
   "Top bar icons": "Значки верхней панели",
   "Collapse": "Свернуть",
   "Expand": "Развернуть",
-  "📍 Active location: {place}": "📍 Город: {place}",
-  "📍 Active location: Not set (Weather widget is hidden)": "📍 Город не выбран (погода скрыта)",
   "Clear": "Убрать",
   "Temperature": "Температура",
   "Celsius (°C)": "Цельсий (°C)",
@@ -403,9 +401,6 @@
   "ON": "ВКЛ",
   "OFF": "ВЫКЛ",
   "Active": "Включено",
-  "Enter city name (e.g. London, New York, Tokyo)...": "Введите город (например, Москва, Казань, Минск)…",
-  "Searching cities...": "Ищем города…",
-  "No cities found for '{query}'": "Не нашли город «{query}»",
   "selected": "выбрано",
   "not selected": "не выбрано",
   "Save": "Сохранить",
@@ -874,5 +869,11 @@
   "The fireplace isn't on this TV yet. In CleanMyTV on a computer, open CleanMyTV Home, then Look & wallpaper, and press Put the fireplace on the TV.": "Камина на этом телевизоре пока нет. В CleanMyTV на компьютере откройте CleanMyTV Home, затем «Оформление и обои», и нажмите «Отправить камин на телевизор».",
   "OK ticks an item. To move one, press OK on its handle, move it with the arrows, then OK. Back puts it back.": "OK отмечает пункт. Чтобы переместить, нажмите OK на ручке, двигайте стрелками и нажмите OK. «Назад» возвращает обратно.",
   "Sections: Recently used": "Разделы: Недавние",
-  "Sections: Continue watching": "Разделы: Продолжить просмотр"
+  "Sections: Continue watching": "Разделы: Продолжить просмотр",
+  "A town or city, like London": "Город, например Москва",
+  "Searching…": "Поиск…",
+  "Nothing called {query}. Try another spelling.": "Ничего не найдено по запросу «{query}». Попробуйте другое написание.",
+  "The place search didn't answer. Check the TV's internet and try again.": "Поиск мест не ответил. Проверьте интернет на телевизоре и попробуйте снова.",
+  "The weather is for {place}.": "Погода для: {place}.",
+  "No place yet, so Home shows no weather.": "Город не выбран, поэтому Home не показывает погоду."
 }

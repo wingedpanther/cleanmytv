@@ -245,8 +245,6 @@
   "Top bar icons": "Symbole der oberen Leiste",
   "Collapse": "Einklappen",
   "Expand": "Ausklappen",
-  "📍 Active location: {place}": "📍 Aktiver Standort: {place}",
-  "📍 Active location: Not set (Weather widget is hidden)": "📍 Aktiver Standort: Nicht festgelegt (Wetter-Widget ist ausgeblendet)",
   "Clear": "Leeren",
   "Temperature": "Temperatur",
   "Celsius (°C)": "Celsius (°C)",
@@ -403,9 +401,6 @@
   "ON": "EIN",
   "OFF": "AUS",
   "Active": "Aktiv",
-  "Enter city name (e.g. London, New York, Tokyo)...": "Stadtnamen eingeben (z. B. Berlin, London, Tokio)...",
-  "Searching cities...": "Städte werden gesucht...",
-  "No cities found for '{query}'": "Keine Städte für „{query}“ gefunden",
   "selected": "ausgewählt",
   "not selected": "nicht ausgewählt",
   "Save": "Speichern",
@@ -874,5 +869,11 @@
   "The fireplace isn't on this TV yet. In CleanMyTV on a computer, open CleanMyTV Home, then Look & wallpaper, and press Put the fireplace on the TV.": "Der Kamin ist noch nicht auf diesem Fernseher. Öffne in CleanMyTV auf einem Computer CleanMyTV Home, dann Aussehen & Hintergrundbild, und drücke Kaminfeuer auf den TV übertragen.",
   "OK ticks an item. To move one, press OK on its handle, move it with the arrows, then OK. Back puts it back.": "OK hakt einen Eintrag an. Zum Verschieben OK auf dem Griff drücken, mit den Pfeilen bewegen, dann OK. Zurück stellt ihn wieder hin.",
   "Sections: Recently used": "Abschnitte: Zuletzt verwendet",
-  "Sections: Continue watching": "Abschnitte: Weiterschauen"
+  "Sections: Continue watching": "Abschnitte: Weiterschauen",
+  "A town or city, like London": "Ein Ort oder eine Stadt, etwa Berlin",
+  "Searching…": "Suche…",
+  "Nothing called {query}. Try another spelling.": "Nichts namens {query}. Versuch eine andere Schreibweise.",
+  "The place search didn't answer. Check the TV's internet and try again.": "Die Ortssuche hat nicht geantwortet. Prüf das Internet des Fernsehers und versuch es noch einmal.",
+  "The weather is for {place}.": "Das Wetter gilt für {place}.",
+  "No place yet, so Home shows no weather.": "Noch kein Ort, deshalb zeigt Home kein Wetter."
 }

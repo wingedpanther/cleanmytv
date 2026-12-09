@@ -68,36 +68,7 @@ fun ThemesCustomization(config: HomeConfig, ctx: Context, preview: MutableState<
     val aside = stepAside()
 
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        // ---- Themes ----
-        Text(tr("Themes"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-        UndoRow(ctx, "themes")
-        if (themes.isEmpty()) {
-            Text(tr("No themes on the TV yet. The desktop app puts them here when you apply one from its Look tab."), color = MUTED_COLOR, fontSize = 13.sp)
-        } else {
-            themes.forEachIndexed { ti, t ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(t.name + if (t.id in changed) tr(" (your changes)") else "", color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                    val picture = { v: Int -> Previewed(ThemePack.picture(ctx, t.id, v), "${t.name} · ${tr("Picture {n}", "n" to v + 1)}") }
-                    TvPrimaryButton(text = tr("Use theme"), onClick = { Undo.around(ctx, "themes", tr("{name} is on.", "name" to t.name), wallpaper = true) { ThemePack.apply(ctx, t, 0) } },
-                        modifier = Modifier.previews(picture(0), preview).then(if (ti == 0) Modifier.findable(tr("Themes")) else Modifier))
-                    // Only the picture: the colours and icons stay as they are.
-                    for (v in 0 until t.pictures) {
-                        TvSecondaryButton(text = tr("Picture {n}", "n" to v + 1), onClick = { Undo.around(ctx, "themes", tr("New wallpaper: {name}.", "name" to "${t.name} · ${tr("Picture {n}", "n" to v + 1)}"), wallpaper = true) { ThemePack.apply(ctx, t, v, withLook = false) } }, modifier = Modifier.previews(picture(v), preview))
-                    }
-                    if (t.id in changed) TvSecondaryButton(text = tr("Forget changes"), onClick = { aside(); ThemePack.forget(ctx, t.id) })
-                }
-            }
-        }
-        TvSwitch(
-            title = tr("Each theme keeps its changes"),
-            subtitle = tr("Change the look while a theme is on, and the theme keeps it: colours, sizes, glass, shading, spacing and music bars. Rows, folders, App lock and buttons stay the same for every theme."),
-            checked = config.themeMemory,
-            modifier = if (themes.isEmpty()) Modifier.findable(tr("Themes")) else Modifier,
-            onCheckedChange = { ConfigStore.update(ctx, JSONObject().put("theme_memory", it)) }
-        )
-        TvSecondaryButton(text = tr("Save this look as a theme"), onClick = { saveNote = ""; naming = true })
-        if (saveNote.isNotEmpty()) Text(saveNote, color = MUTED_COLOR, fontSize = 13.sp)
-
+        // Wallpaper and Day and night first: a long list of themes pushed them 30 presses down (S16).
         // ---- Wallpaper ----
         Text(tr("Wallpaper"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         UndoRow(ctx, "wallpaper")
@@ -172,6 +143,37 @@ fun ThemesCustomization(config: HomeConfig, ctx: Context, preview: MutableState<
                 TvSecondaryButton(text = tr("Later"), onClick = { move(30) })
             }
         }
+
+        // ---- Themes ----
+        Text(tr("Themes"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        UndoRow(ctx, "themes")
+        if (themes.isEmpty()) {
+            Text(tr("No themes on the TV yet. The desktop app puts them here when you apply one from its Look tab."), color = MUTED_COLOR, fontSize = 13.sp)
+        } else {
+            themes.forEachIndexed { ti, t ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(t.name + if (t.id in changed) tr(" (your changes)") else "", color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    val picture = { v: Int -> Previewed(ThemePack.picture(ctx, t.id, v), "${t.name} · ${tr("Picture {n}", "n" to v + 1)}") }
+                    TvPrimaryButton(text = tr("Use theme"), onClick = { Undo.around(ctx, "themes", tr("{name} is on.", "name" to t.name), wallpaper = true) { ThemePack.apply(ctx, t, 0) } },
+                        modifier = Modifier.previews(picture(0), preview).then(if (ti == 0) Modifier.findable(tr("Themes")) else Modifier))
+                    // Only the picture: the colours and icons stay as they are.
+                    for (v in 0 until t.pictures) {
+                        TvSecondaryButton(text = "${v + 1}", onClick = { Undo.around(ctx, "themes", tr("New wallpaper: {name}.", "name" to "${t.name} · ${tr("Picture {n}", "n" to v + 1)}"), wallpaper = true) { ThemePack.apply(ctx, t, v, withLook = false) } }, modifier = Modifier.previews(picture(v), preview))
+                    }
+                    if (t.id in changed) TvSecondaryButton(text = tr("Forget changes"), onClick = { aside(); ThemePack.forget(ctx, t.id) })
+                }
+            }
+        }
+        TvSwitch(
+            title = tr("Each theme keeps its changes"),
+            subtitle = tr("Change the look while a theme is on, and the theme keeps it: colours, sizes, glass, shading, spacing and music bars. Rows, folders, App lock and buttons stay the same for every theme."),
+            checked = config.themeMemory,
+            modifier = if (themes.isEmpty()) Modifier.findable(tr("Themes")) else Modifier,
+            onCheckedChange = { ConfigStore.update(ctx, JSONObject().put("theme_memory", it)) }
+        )
+        TvSecondaryButton(text = tr("Save this look as a theme"), onClick = { saveNote = ""; naming = true })
+        if (saveNote.isNotEmpty()) Text(saveNote, color = MUTED_COLOR, fontSize = 13.sp)
+
     }
     if (phone) PhoneDialog(ctx) { phone = false }
     if (naming) TextPrompt(

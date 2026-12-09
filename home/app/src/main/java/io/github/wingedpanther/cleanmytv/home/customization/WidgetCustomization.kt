@@ -42,9 +42,9 @@ fun WidgetCustomization(config: HomeConfig, ctx: Context) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(tr("Weather place"), color = TEXT_COLOR, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Text(
-                text = if (hasLocation) tr("📍 Active location: {place}", "place" to config.weatherPlace) else tr("📍 Active location: Not set (Weather widget is hidden)"),
-                color = if (hasLocation) Color(0xFF4CAF50) else MUTED_COLOR,
-                fontSize = 12.sp,
+                text = if (hasLocation) tr("The weather is for {place}.", "place" to config.weatherPlace) else tr("No place yet, so Home shows no weather."),
+                color = if (hasLocation) Color.White else MUTED_COLOR,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Bold
             )
 

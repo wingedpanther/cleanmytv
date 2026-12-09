@@ -21,6 +21,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,7 +69,8 @@ data class Place(
     val lon: Double
 )
 
-suspend fun findPlaces(query: String): List<Place> = withContext(Dispatchers.IO) {
+/** The places called [query], or null when the search couldn't be reached. */
+suspend fun findPlaces(query: String): List<Place>? = withContext(Dispatchers.IO) {
     val q = query.trim()
     if (q.length < 2) return@withContext emptyList()
     val urlStr = "https://geocoding-api.open-meteo.com/v1/search?name=${URLEncoder.encode(q, "UTF-8")}&count=6&language=${I18n.language()}&format=json"
@@ -73,7 +79,7 @@ suspend fun findPlaces(query: String): List<Place> = withContext(Dispatchers.IO)
             connectTimeout = 8_000
             readTimeout = 8_000
         }
-        if (conn.responseCode != 200) return@runCatching emptyList()
+        if (conn.responseCode != 200) return@runCatching null
         val jsonStr = conn.inputStream.bufferedReader().use { it.readText().take(64_000) }
         val results = JSONObject(jsonStr).optJSONArray("results") ?: return@runCatching emptyList()
         val list = mutableListOf<Place>()
@@ -90,7 +96,7 @@ suspend fun findPlaces(query: String): List<Place> = withContext(Dispatchers.IO)
             }
         }
         list
-    }.getOrDefault(emptyList())
+    }.getOrNull()
 }
 
 @Composable
@@ -100,6 +106,9 @@ fun PlaceSearchModal(
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var searchResults by remember { mutableStateOf<List<Place>>(emptyList()) }
+    // The search couldn't be reached: say so, instead of "no cities" (S18).
+    var offline by remember { mutableStateOf(false) }
+    val firstResult = remember { FocusRequester() }
     var isSearching by remember { mutableStateOf(false) }
     var inputFocused by remember { mutableStateOf(false) }
 
@@ -119,10 +128,13 @@ fun PlaceSearchModal(
         if (query.length >= 2) {
             isSearching = true
             delay(350)
-            searchResults = findPlaces(query)
+            val found = findPlaces(query)
+            offline = found == null
+            searchResults = found ?: emptyList()
             isSearching = false
         } else {
             searchResults = emptyList()
+            offline = false
             isSearching = false
         }
     }
@@ -187,9 +199,9 @@ fun PlaceSearchModal(
                         Box(modifier = Modifier.weight(1f)) {
                             if (searchQuery.isEmpty()) {
                                 Text(
-                                    text = tr("Enter city name (e.g. London, New York, Tokyo)..."),
+                                    text = tr("A town or city, like London"),
                                     color = if (inputFocused) CUSTOMIZATION_BG.copy(alpha = 0.6f) else MUTED_COLOR,
-                                    fontSize = 13.sp
+                                    fontSize = 15.sp
                                 )
                             }
                             BasicTextField(
@@ -197,7 +209,7 @@ fun PlaceSearchModal(
                                 onValueChange = { searchQuery = it },
                                 textStyle = TextStyle(
                                     color = if (inputFocused) CUSTOMIZATION_BG else Color.White,
-                                    fontSize = 13.sp,
+                                    fontSize = 15.sp,
                                     fontWeight = FontWeight.SemiBold
                                 ),
                                 cursorBrush = SolidColor(if (inputFocused) CUSTOMIZATION_BG else PRIMARY_BUTTON_COLOR),
@@ -206,11 +218,19 @@ fun PlaceSearchModal(
                                 keyboardActions = KeyboardActions(
                                     onSearch = {
                                         keyboardController?.hide()
+                                        if (searchResults.isNotEmpty()) runCatching { firstResult.requestFocus() }
                                     }
                                 ),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .focusRequester(inputFocusRequester)
+                                    // A one-line field keeps Down for itself on some TVs: Down goes to the results instead.
+                                    .onPreviewKeyEvent { e ->
+                                        if (e.key == Key.DirectionDown && searchResults.isNotEmpty()) {
+                                            if (e.type == KeyEventType.KeyDown) { keyboardController?.hide(); runCatching { firstResult.requestFocus() } }
+                                            true
+                                        } else false
+                                    }
                                     .onFocusChanged { state ->
                                         inputFocused = state.isFocused
                                         if (state.isFocused) {
@@ -231,16 +251,23 @@ fun PlaceSearchModal(
                 ) {
                     if (isSearching) {
                         Text(
-                            text = tr("Searching cities..."),
+                            text = tr("Searching…"),
                             color = PRIMARY_BUTTON_COLOR,
-                            fontSize = 12.sp,
+                            fontSize = 14.sp,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                    } else if (offline) {
+                        Text(
+                            text = tr("The place search didn't answer. Check the TV's internet and try again."),
+                            color = Color(0xFFFFB23C),
+                            fontSize = 14.sp,
                             modifier = Modifier.padding(top = 8.dp)
                         )
                     } else if (searchQuery.trim().length >= 2 && searchResults.isEmpty()) {
                         Text(
-                            text = tr("No cities found for '{query}'", "query" to searchQuery),
+                            text = tr("Nothing called {query}. Try another spelling.", "query" to searchQuery.trim()),
                             color = MUTED_COLOR,
-                            fontSize = 12.sp,
+                            fontSize = 14.sp,
                             modifier = Modifier.padding(top = 8.dp)
                         )
                     } else if (searchResults.isNotEmpty()) {
@@ -248,7 +275,8 @@ fun PlaceSearchModal(
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            items(searchResults) { place ->
+                            items(searchResults.size) { i ->
+                                val place = searchResults[i]
                                 var itemFocused by remember { mutableStateOf(false) }
                                 Surface(
                                     onClick = { onPlaceSelected(place) },
@@ -259,6 +287,7 @@ fun PlaceSearchModal(
                                     shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(8.dp)),
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .then(if (i == 0) Modifier.focusRequester(firstResult) else Modifier)
                                         .onFocusChanged { itemFocused = it.isFocused }
                                 ) {
                                     Row(
@@ -287,7 +316,7 @@ fun PlaceSearchModal(
                                                 Text(
                                                     text = place.detail,
                                                     color = if (itemFocused) CUSTOMIZATION_BG.copy(alpha = 0.7f) else MUTED_COLOR,
-                                                    fontSize = 11.sp,
+                                                    fontSize = 13.sp,
                                                     maxLines = 1,
                                                     overflow = TextOverflow.Ellipsis
                                                 )
