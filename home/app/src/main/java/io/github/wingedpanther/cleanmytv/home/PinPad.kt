@@ -49,6 +49,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface
@@ -137,7 +139,8 @@ fun PinPad(title: String, what: String, accent: Color, onEntered: ((String) -> S
         ) {
             Image(Icons.Outlined.Lock, null, Modifier.size(28.dp), colorFilter = ColorFilter.tint(accent))
             Spacer(Modifier.height(10.dp))
-            Text(title, color = PAD_TEXT, fontSize = 19.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            // Two lines: "Enter the PIN for …" runs past one in German and Russian (H18).
+            Text(title, color = PAD_TEXT, fontSize = 19.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             Spacer(Modifier.height(16.dp))
             Row(Modifier.offset { IntOffset(shake.value.dp.roundToPx(), 0) }, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 repeat(maxOf(4, pin.length)) { i ->
@@ -182,6 +185,27 @@ fun PinPad(title: String, what: String, accent: Color, onEntered: ((String) -> S
  * Over a locked app, however it was opened: by voice, from Settings, from another app. The key service
  * starts it when a locked app comes to the front. Back goes Home rather than into the app.
  */
+/** Time's up for an app, on a TV with no PIN to give more: the message and a way back. */
+@Composable
+private fun TimeUp(title: String, accent: Color, onBack: () -> Unit) {
+    val back = remember { FocusRequester() }
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.82f)), contentAlignment = Alignment.Center) {
+        Column(Modifier.width(360.dp).background(PAD_PANEL, RoundedCornerShape(20.dp)).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Image(Icons.Outlined.Lock, null, Modifier.size(28.dp), colorFilter = ColorFilter.tint(accent))
+            Spacer(Modifier.height(10.dp))
+            Text(title, color = PAD_TEXT, fontSize = 19.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            Text(tr("More time needs a PIN. Set one under App lock."), color = PAD_MUTED, fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
+            Spacer(Modifier.height(18.dp))
+            Surface(
+                onClick = onBack, modifier = Modifier.focusRequester(back).size(width = 180.dp, height = 52.dp),
+                shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)), scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f),
+                colors = ClickableSurfaceDefaults.colors(containerColor = Color.White.copy(alpha = 0.07f), focusedContainerColor = accent)
+            ) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(tr("Back"), color = PAD_TEXT, fontSize = 18.sp) } }
+        }
+    }
+    LaunchedEffect(Unit) { runCatching { back.requestFocus() } }
+}
+
 class LockActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -194,6 +218,8 @@ class LockActivity : ComponentActivity() {
         })
         setContent {
             val limit = intent.getBooleanExtra(EXTRA_LIMIT, false)
+            // A limit set with no PIN on the TV: a pad nobody could answer. It says time's up, and Back goes Home (H24).
+            if (limit && !Lock.hasPin(this)) { TimeUp(tr("Time's up for {app} today", "app" to label), Color(ConfigStore.config.value.accent)) { goHome() }; return@setContent }
             PinPad(if (limit) tr("Time's up for {app} today", "app" to label) else tr("Enter the PIN for {app}", "app" to label), pkg, Color(ConfigStore.config.value.accent)) {
                 if (limit) Limits.extend(this, pkg)
                 launch?.let { runCatching { startActivity(it) }.onFailure { e -> Log.w(TAG, "launch $pkg: $e") } }
