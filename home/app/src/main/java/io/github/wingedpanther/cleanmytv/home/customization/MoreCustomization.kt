@@ -62,7 +62,7 @@ fun MoreCustomization(config: HomeConfig, ctx: Context) {
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(if (config.greeting.isBlank()) tr("No greeting") else "${tr("Good evening")}, ${config.greeting}", color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
+            Text(if (config.greeting.isBlank()) tr("No greeting") else "${io.github.wingedpanther.cleanmytv.home.dayPart()}, ${config.greeting}", color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
             TvSecondaryButton(text = tr("Greeting"), onClick = { greeting = true })
         }
         TvSwitch(
@@ -121,7 +121,7 @@ fun MoreCustomization(config: HomeConfig, ctx: Context) {
         if (config.bedtimeOn) {
             SleepNote()
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("${tr("Turn off at")} ${clock(config.bedtimeAt)}", color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                Text("${tr("Turn off at")} ${clock(ctx, config.bedtimeAt)}", color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
                 TvSecondaryButton(text = tr("Earlier"), onClick = { set("bedtime_at", Math.floorMod(config.bedtimeAt - 15, 24 * 60)) })
                 TvSecondaryButton(text = tr("Later"), onClick = { set("bedtime_at", Math.floorMod(config.bedtimeAt + 15, 24 * 60)) })
             }

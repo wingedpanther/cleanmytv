@@ -73,10 +73,37 @@ private val NAVIGATION = setOf(
     KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_BACK,
 )
 
-/** KEYCODE_PROG_RED -> "Prog red", as the desktop app names them. */
+/**
+ * A button's name in the TV's language for the common ones ("Red button"), else Android's own, tidied:
+ * KEYCODE_MEDIA_TOP_MENU -> "Media top menu". The desktop app names them the same (S25).
+ */
 private fun keyName(code: Int): String {
-    val s = KeyEvent.keyCodeToString(code).removePrefix("KEYCODE_").lowercase().replace('_', ' ')
-    return s.replaceFirstChar { it.uppercase() }
+    val raw = KeyEvent.keyCodeToString(code).removePrefix("KEYCODE_")
+    val known = mapOf(
+        "PROG_RED" to tr("Red button"),
+        "PROG_GREEN" to tr("Green button"),
+        "PROG_YELLOW" to tr("Yellow button"),
+        "PROG_BLUE" to tr("Blue button"),
+        "GUIDE" to tr("Guide"),
+        "TV_INPUT" to tr("Input"),
+        "SETTINGS" to tr("Settings"),
+        "INFO" to tr("Info"),
+        "BOOKMARK" to tr("Bookmark"),
+        "ASSIST" to tr("Assistant"),
+        "VOICE_ASSIST" to tr("Voice"),
+        "SEARCH" to tr("Search"),
+        "MENU" to tr("Menu"),
+        "MEDIA_PLAY_PAUSE" to tr("Play/pause"),
+        "MEDIA_FAST_FORWARD" to tr("Fast forward"),
+        "MEDIA_REWIND" to tr("Rewind"),
+        "CHANNEL_UP" to tr("Channel up"),
+        "CHANNEL_DOWN" to tr("Channel down"),
+        "LAST_CHANNEL" to tr("Last channel"),
+        "CAPTIONS" to tr("Subtitles"),
+        "TV" to tr("TV"),
+        "VOLUME_MUTE" to tr("Mute"),
+    )
+    return known[raw] ?: raw.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() }
 }
 
 /**

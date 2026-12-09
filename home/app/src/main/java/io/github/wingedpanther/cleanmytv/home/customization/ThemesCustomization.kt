@@ -43,7 +43,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
-internal fun clock(minute: Int) = "%02d:%02d".format(minute / 60, minute % 60)
+/** A time of day as the TV writes it: 22:30, or 10:30 PM on a TV set to 12 hours (S25). */
+internal fun clock(ctx: Context, minute: Int): String {
+    val at = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, minute / 60); set(java.util.Calendar.MINUTE, minute % 60) }
+    return android.text.format.DateFormat.getTimeFormat(ctx).format(at.time)
+}
 
 /**
  * Themes, wallpaper and the day and night looks, as the desktop app's Look tab has them. Pictures from the
@@ -137,7 +141,7 @@ fun ThemesCustomization(config: HomeConfig, ctx: Context, preview: MutableState<
         )
         for ((key, label, at) in listOf(Triple("day_at", tr("Day from"), config.dayAt), Triple("night_at", tr("Night from"), config.nightAt))) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("$label ${clock(at)}", color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                Text("$label ${clock(ctx, at)}", color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
                 val move = { by: Int -> ConfigStore.update(ctx, JSONObject().put(key, Math.floorMod(at + by, 24 * 60))); DayNight.reset(ctx) }
                 TvSecondaryButton(text = tr("Earlier"), onClick = { move(-30) })
                 TvSecondaryButton(text = tr("Later"), onClick = { move(30) })
@@ -183,7 +187,11 @@ fun ThemesCustomization(config: HomeConfig, ctx: Context, preview: MutableState<
         onDismiss = { naming = false },
         onDone = { name ->
             naming = false
-            saveNote = runCatching { ThemePack.saveCurrent(ctx, name); tr("Saved as {name}.", "name" to name) }.getOrElse { tr("Not saved: {why}.", "why" to it.message.toString()) }
+            // ThemePack's reasons are for the log; the owner gets one of these instead (S25).
+            saveNote = runCatching { ThemePack.saveCurrent(ctx, name); tr("Saved as {name}.", "name" to name) }.getOrElse {
+                if (!ConfigStore.wallpaper(ctx).exists()) tr("Not saved: a theme needs a wallpaper. Put one on first.")
+                else tr("Not saved. Try another name.")
+            }
         }
     )
 }

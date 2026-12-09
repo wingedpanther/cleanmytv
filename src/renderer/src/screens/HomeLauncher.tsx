@@ -1702,9 +1702,35 @@ const ACTIONS: [ButtonAction, string][] = [
   ['none', t('Do nothing')]
 ]
 
-/** KEYCODE_PROG_RED -> "Prog red". Android's own key names, left in English. */
+/** The common buttons by name in the app's language ("Red button"), the rest as Android names them, tidied. As on the TV. */
+const KEY_NAMES: Record<string, string> = {
+  PROG_RED: t('Red button'),
+  PROG_GREEN: t('Green button'),
+  PROG_YELLOW: t('Yellow button'),
+  PROG_BLUE: t('Blue button'),
+  GUIDE: t('Guide'),
+  TV_INPUT: t('Input'),
+  SETTINGS: t('Settings'),
+  INFO: t('Info'),
+  BOOKMARK: t('Bookmark'),
+  ASSIST: t('Assistant'),
+  VOICE_ASSIST: t('Voice'),
+  SEARCH: t('Search'),
+  MENU: t('Menu'),
+  MEDIA_PLAY_PAUSE: t('Play/pause'),
+  MEDIA_FAST_FORWARD: t('Fast forward'),
+  MEDIA_REWIND: t('Rewind'),
+  CHANNEL_UP: t('Channel up'),
+  CHANNEL_DOWN: t('Channel down'),
+  LAST_CHANNEL: t('Last channel'),
+  CAPTIONS: t('Subtitles'),
+  TV: t('TV'),
+  VOLUME_MUTE: t('Mute')
+}
 const keyName = (name: string): string => {
-  const s = name.replace(/^KEYCODE_/, '').toLowerCase().replace(/_/g, ' ')
+  const raw = name.replace(/^KEYCODE_/, '')
+  if (Object.hasOwn(KEY_NAMES, raw)) return KEY_NAMES[raw]
+  const s = raw.toLowerCase().replace(/_/g, ' ')
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
