@@ -15,23 +15,27 @@ Questions, help and home-screen setups: join the **[CleanMyTV Discord](https://d
 Bugs and feature requests go to [GitHub issues](https://github.com/wingedpanther/cleanmytv/issues).
 If CleanMyTV made your TV nicer to use, you can [buy me a coffee](https://buymeacoffee.com/wingedpanther).
 
-### New in 0.15.0
+### New in 0.15.1
 
-Three new home screen layouts, and Grid is one you arrange yourself. CleanMyTV Home is now 1.13.56. The new
-layouts are fresh, so please [report anything odd](https://github.com/wingedpanther/cleanmytv/issues).
+Home is much faster on slow boxes, more of Customize works from the TV, and there are fixes for reports from
+GitHub and Discord. CleanMyTV Home is now 1.13.68.
 
-- **Carousel and Fan:** the dock's apps as big cards, like a phone's recent apps. Fan stacks them, Carousel
-  lines them up. Both show what's playing, the weather and Glass's menus. Pictures are under
-  [CleanMyTV Home](#cleanmytv-home).
-- **Grid:** put the clock, weather, quick-settings icons, now playing, continue watching, favourites and
-  screen time where you want them on a 12 by 6 grid. Drag them in the Layout tab, or use the arrow keys:
-  Shift resizes and Delete takes a block off.
-- **Music bars (#176):** in Glass, Grid, Carousel and Fan, tall bars rise behind the dock instead of over it.
-- **App lock:** locked apps show their lock on Carousel, Fan and Glass too.
-- **Another launcher (#186):** Use another launcher… works without CleanMyTV Home on the TV. Pick one,
-  like Projectivy, and the TV's own launcher goes off so it can't take Home back.
-- **Customize icon:** ticking it in Quick settings turns on Edit on the TV, which it needs.
-- A new app icon and TV banner.
+- **Faster:** on a Mi Box 4, moving along Shelf went from about 65 ms a frame to 13. Carousel went from 36 to
+  14 and Fan from 36 to 12. Music bars redraw only themselves, at 30 frames a second on boxes with less than
+  3 GB of memory.
+- **Grid (#191):** fills the screen with music bars on, Favourites scrolls, and All apps looks like one more
+  tile. Your named rows can be blocks too.
+- **Carousel and Fan:** sharp app art on 4K TVs.
+- **Fire TV:** Inputs and input tiles leave out HDMI ports, which Fire OS opens as channel setup instead.
+- **Back from Wi-Fi** and other Settings screens now goes to Home.
+- **Customize on the TV:** Undo after a one-press change, a question before removing a row, a folder or the
+  PIN, Show Home to see a change, search that lands on the setting, and a TV and power section. New there:
+  the slideshow's source, timing and Remove, background colour, glass behind Mono logos, Reset the look,
+  and the fireplace crackle behind Home.
+- **Screen time:** hiding the card or loosening the goal asks for the PIN. Two rows can't share a name.
+- **Desktop app:** the Allow prompt, a sideload, putting themes on the TV and the restart check can be
+  stopped. Private DNS checks the server answers first, with Set it anyway. Losing the TV says why and tries
+  again by itself. A Formuler list for the Z11 Pro MAX and Z12 Ultra (#187, #189).
 
 Older releases: the [changelog](docs/CHANGELOG.md) or the [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 

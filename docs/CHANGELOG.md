@@ -4,6 +4,24 @@ What changed in each CleanMyTV release, newest first. The latest one is at the t
 [README](../README.md), and every release with its downloads is on the
 [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 
+## 0.15.0
+
+Three new home screen layouts, and Grid is one you arrange yourself. CleanMyTV Home is now 1.13.56. The new
+layouts are fresh, so please [report anything odd](https://github.com/wingedpanther/cleanmytv/issues).
+
+- **Carousel and Fan:** the dock's apps as big cards, like a phone's recent apps. Fan stacks them, Carousel
+  lines them up. Both show what's playing, the weather and Glass's menus. Pictures are under
+  [CleanMyTV Home](../README.md#cleanmytv-home).
+- **Grid:** put the clock, weather, quick-settings icons, now playing, continue watching, favourites and
+  screen time where you want them on a 12 by 6 grid. Drag them in the Layout tab, or use the arrow keys:
+  Shift resizes and Delete takes a block off.
+- **Music bars (#176):** in Glass, Grid, Carousel and Fan, tall bars rise behind the dock instead of over it.
+- **App lock:** locked apps show their lock on Carousel, Fan and Glass too.
+- **Another launcher (#186):** Use another launcher… works without CleanMyTV Home on the TV. Pick one,
+  like Projectivy, and the TV's own launcher goes off so it can't take Home back.
+- **Customize icon:** ticking it in Quick settings turns on Edit on the TV, which it needs.
+- A new app icon and TV banner.
+
 ## 0.14.1
 
 Fixes for bugs reported on GitHub and Discord since 0.14.0, and Brazilian Portuguese. CleanMyTV Home is now 1.13.54.
