@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -245,6 +245,23 @@ describe('the debug port check on Finish (D19)', () => {
     expect(off.closed).toBe(false)
     expect(off.message).toMatch(/didn't answer at all/)
     expect((await adbClosed('10.0.0.5', answers({ 5555: 'EHOSTUNREACH' }))).message).toMatch(/EHOSTUNREACH/)
+  })
+})
+
+describe('platform-tools is one pinned release (D13)', () => {
+  it('names a release, not latest, with a SHA-256 for each OS', async () => {
+    const { PLATFORM_TOOLS } = await import('../src/main/toolchain')
+    expect(PLATFORM_TOOLS.version).toMatch(/^\d+\.\d+\.\d+$/)
+    for (const os of ['darwin', 'linux', 'win'] as const) expect(PLATFORM_TOOLS.sha256[os]).toMatch(/^[0-9a-f]{64}$/)
+  })
+  it('keeps a download whose SHA-256 matches and deletes one that does not', async () => {
+    const { checkSha256 } = await import('../src/main/toolchain')
+    const dir = mkdtempSync(join(tmpdir(), 'cytv-sha-'))
+    const file = join(dir, 'a.zip')
+    writeFileSync(file, 'hello')
+    expect(() => checkSha256(file, '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824')).not.toThrow()
+    expect(() => checkSha256(file, '0'.repeat(64))).toThrow(/didn't match/)
+    expect(existsSync(file)).toBe(false)
   })
 })
 

@@ -216,7 +216,10 @@ const handlers: Omit<Handlers, 'onLog' | 'onProgress' | 'onStatus'> = {
   checkup: () => checkup.run(),
   checkupFix: async (id) => { await checkup.fix(id); return checkup.run() },
   checks,
-  download: (tool) => tools.get(tool),
+  // A packaged app only ever needs platform-tools (pairing); the JDK and SDK are for building Home from source (D13).
+  download: (tool) => (app.isPackaged && tool !== 'platform-tools'
+    ? Promise.resolve({ ok: false, summary: t('That download is only for building CleanMyTV Home from source.'), warnings: [] })
+    : tools.get(tool)),
   lists: async () => debloat.lists(T.getStatus().probe),
   plan: (id) => debloat.plan(id),
   tvPackages: () => debloat.tvPackages(),

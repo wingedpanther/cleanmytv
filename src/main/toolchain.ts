@@ -260,10 +260,33 @@ export function treeHash(root: string, subdirs: string[]): string {
   return createHash('sha256').update(lines.join('')).digest('hex')
 }
 
+/**
+ * One release of Google's platform-tools, not "latest": its SHA-256 is checked before anything in it runs
+ * (D13). The SHA-1s match Google's own repository2-3.xml for r37.0.3, the stable channel on 9 Dec 2026.
+ */
+export const PLATFORM_TOOLS = {
+  version: '37.0.3',
+  sha256: {
+    darwin: 'df21339b9371fef9b19264404338dc686f59a88a1dce634b963da344909001d6',
+    linux: '214548146cadb2ca3508143d8a1d4be4c59de5bb837253e3ede89ed74cf450d1',
+    win: '89d108360a3bf2924d3bea837239edaccc22fd6ff5befd3787c4348a9fe4f09d'
+  }
+} as const
+
+/** Throws, and deletes [file], unless its SHA-256 is [expected]. */
+export function checkSha256(file: string, expected: string): void {
+  const got = createHash('sha256').update(readFileSync(file)).digest('hex')
+  if (got === expected) return
+  rmSync(file, { force: true })
+  throw new UiError("The download didn't match the copy CleanMyTV expects, so it wasn't used. Try again; if it keeps happening, something on the network is changing it.")
+}
+
 async function getPlatformTools(): Promise<void> {
   const { ptOs } = osArch()
+  const os = ptOs === 'windows' ? 'win' : (ptOs as 'darwin' | 'linux')
   const archive = join(paths.tools, 'platform-tools.zip')
-  await download('platform-tools', `https://dl.google.com/android/repository/platform-tools-latest-${ptOs}.zip`, archive)
+  await download('platform-tools', `https://dl.google.com/android/repository/platform-tools_r${PLATFORM_TOOLS.version}-${os}.zip`, archive)
+  checkSha256(archive, PLATFORM_TOOLS.sha256[os])
   // Unpacked on its own, then moved: the archive cannot write over the JDK, SDK or source next to it.
   const tmp = join(paths.tools, 'tmp-platform-tools')
   rmSync(tmp, { recursive: true, force: true })

@@ -1566,5 +1566,7 @@
   "The recording started on {tv}. Connect to it again to stop it, or press Record again on this TV.": "Запись начата на {tv}. Подключитесь к нему снова, чтобы остановить её, или нажмите «Записать» ещё раз на этом телевизоре.",
   "{host} didn't answer on port 853 from this computer. Private DNS uses that port, so if the TV can't reach it either, every app loses its internet. Check the name, or set it anyway.": "{host} не ответил на порту 853 с этого компьютера. Частный DNS использует этот порт, и если телевизор тоже до него не достучится, все приложения останутся без интернета. Проверьте имя или задайте всё равно.",
   "Set {host} anyway": "Всё равно задать {host}",
-  "See which": "Показать какие"
+  "See which": "Показать какие",
+  "The download didn't match the copy CleanMyTV expects, so it wasn't used. Try again; if it keeps happening, something on the network is changing it.": "Загруженный файл не совпал с копией, которую ожидает CleanMyTV, поэтому он не использован. Попробуйте ещё раз; если повторяется, что-то в сети его меняет.",
+  "That download is only for building CleanMyTV Home from source.": "Эта загрузка нужна только для сборки CleanMyTV Home из исходного кода."
 }

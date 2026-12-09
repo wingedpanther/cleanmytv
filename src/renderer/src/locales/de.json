@@ -1566,5 +1566,7 @@
   "The recording started on {tv}. Connect to it again to stop it, or press Record again on this TV.": "Die Aufnahme lief auf {tv}. Verbinde dich wieder damit, um sie zu beenden, oder drücke auf diesem Fernseher erneut „Aufnehmen“.",
   "{host} didn't answer on port 853 from this computer. Private DNS uses that port, so if the TV can't reach it either, every app loses its internet. Check the name, or set it anyway.": "{host} hat von diesem Computer aus auf Port 853 nicht geantwortet. Privates DNS nutzt diesen Port. Erreicht der Fernseher ihn auch nicht, verliert jede App das Internet. Prüf den Namen oder setze ihn trotzdem.",
   "Set {host} anyway": "{host} trotzdem setzen",
-  "See which": "Welche?"
+  "See which": "Welche?",
+  "The download didn't match the copy CleanMyTV expects, so it wasn't used. Try again; if it keeps happening, something on the network is changing it.": "Der Download passte nicht zu der Kopie, die CleanMyTV erwartet, deshalb wurde er nicht verwendet. Versuch es noch einmal; passiert es weiter, verändert etwas im Netzwerk ihn.",
+  "That download is only for building CleanMyTV Home from source.": "Dieser Download ist nur zum Bauen von CleanMyTV Home aus dem Quellcode."
 }
