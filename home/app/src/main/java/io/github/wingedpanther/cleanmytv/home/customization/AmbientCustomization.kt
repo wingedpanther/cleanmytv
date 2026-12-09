@@ -125,6 +125,12 @@ fun FireplaceCustomization(config: HomeConfig, ctx: Context) {
             checked = config.fireWall,
             onCheckedChange = { ConfigStore.update(ctx, JSONObject().put("fire_wall", it)) }
         )
+        if (config.fireWall) TvSwitch(
+            title = tr("Crackle behind Home too"),
+            subtitle = tr("Off by default, so browsing stays quiet."),
+            checked = config.fireWallSound,
+            onCheckedChange = { ConfigStore.update(ctx, JSONObject().put("fire_wall_sound", it)) }
+        )
 
         TvSwitch(
             title = tr("Crackle in full screen"),

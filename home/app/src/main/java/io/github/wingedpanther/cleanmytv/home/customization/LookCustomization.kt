@@ -38,8 +38,14 @@ import androidx.tv.material3.Text
 import io.github.wingedpanther.cleanmytv.home.ConfigStore
 import io.github.wingedpanther.cleanmytv.home.HomeConfig
 import io.github.wingedpanther.cleanmytv.home.customization.components.findable
+import io.github.wingedpanther.cleanmytv.home.customization.components.TvSecondaryButton
+import io.github.wingedpanther.cleanmytv.home.customization.components.TvSlider
+import io.github.wingedpanther.cleanmytv.home.customization.components.MUTED_COLOR
 import io.github.wingedpanther.cleanmytv.home.tr
 import org.json.JSONObject
+
+/** Dark colours for behind everything when there's no wallpaper; text is white on all of them. */
+private fun BACKGROUNDS() = listOf("#1C2A1F" to tr("Forest"), "#08161E" to tr("Night"), "#16213A" to tr("Navy"), "#1E1B2E" to tr("Plum"), "#111111" to tr("Black"))
 
 @Composable
 fun LookCustomization(config: HomeConfig, ctx: Context) {
@@ -154,6 +160,19 @@ fun LookCustomization(config: HomeConfig, ctx: Context) {
             current = config.iconStyle,
             onSelect = { ConfigStore.update(ctx, JSONObject().put("icon_style", it)) }
         )
+        // Mono and Duotone draw each logo on a pane of glass; this is how much of it (S25).
+        if (config.iconStyle == "mono" || config.iconStyle == "duo") TvSlider(
+            title = tr("Glass behind the logos"),
+            value = config.tileGlass,
+            min = 0, max = 60, unit = "%",
+            onChange = { ConfigStore.update(ctx, JSONObject().put("tile_glass", it)) }
+        )
+        TvRadioGroup(
+            title = tr("Background colour"),
+            options = BACKGROUNDS(),
+            current = "#%06X".format(config.background and 0xFFFFFF),
+            onSelect = { ConfigStore.update(ctx, JSONObject().put("background", it)) }
+        )
 
         // Side-by-Side App Labels Toggles
         Row(
@@ -234,5 +253,14 @@ fun LookCustomization(config: HomeConfig, ctx: Context) {
             checked = config.followColour,
             onCheckedChange = { ConfigStore.update(ctx, JSONObject().put("follow_colour", it)) }
         )
+
+        // Home's own look again, with Undo next to it (S25): the sizes, rows and wallpaper stay.
+        UndoRow(ctx, "look")
+        TvSecondaryButton(text = tr("Reset the look"), onClick = {
+            val defaults = io.github.wingedpanther.cleanmytv.home.HomeConfig().toJson()
+            val change = JSONObject().also { o -> for (k in io.github.wingedpanther.cleanmytv.home.ThemePack.SAVED_LOOK_KEYS) if (k != "wallpaper_from" && defaults.has(k)) o.put(k, defaults.get(k)) }
+            Undo.around(ctx, "look", tr("The look is back to Home's own.")) { ConfigStore.update(ctx, change) }
+        })
+        Text(tr("Colours, shading, icons, focus and font go back to Home's own. Sizes, rows and the wallpaper stay."), color = MUTED_COLOR, fontSize = 13.sp)
     }
 }

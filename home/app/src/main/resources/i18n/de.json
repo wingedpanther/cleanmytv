@@ -905,5 +905,15 @@
   "Keep them": "Behalten",
   "Remove them": "Entfernen",
   "The wallpaper now changes every {n} minutes; Customize, Themes and wallpaper sets how often.": "Das Hintergrundbild wechselt jetzt alle {n} Minuten; wie oft, stellst du unter Anpassen, Themes und Hintergrundbild ein.",
-  "The slideshow is full ({max}). Remove the photos under Themes and wallpaper first.": "Die Diashow ist voll ({max}). Entferne zuerst die Fotos unter Themes und Hintergrundbild."
+  "The slideshow is full ({max}). Remove the photos under Themes and wallpaper first.": "Die Diashow ist voll ({max}). Entferne zuerst die Fotos unter Themes und Hintergrundbild.",
+  "Glass behind the logos": "Glas hinter den Logos",
+  "Background colour": "Hintergrundfarbe",
+  "Crackle behind Home too": "Knistern auch hinter dem Startbildschirm",
+  "Off by default, so browsing stays quiet.": "Standardmäßig deaktiviert, damit das Browsen ungestört bleibt.",
+  "Forest": "Wald",
+  "Night": "Nacht",
+  "Plum": "Pflaume",
+  "Reset the look": "Aussehen zurücksetzen",
+  "The look is back to Home's own.": "Das Aussehen ist wieder das von Home.",
+  "Colours, shading, icons, focus and font go back to Home's own. Sizes, rows and the wallpaper stay.": "Farben, Schatten, Symbole, Fokus und Schrift werden wieder die von Home. Größen, Reihen und das Hintergrundbild bleiben."
 }

@@ -905,5 +905,15 @@
   "Keep them": "Оставить",
   "Remove them": "Удалить",
   "The wallpaper now changes every {n} minutes; Customize, Themes and wallpaper sets how often.": "Обои теперь меняются каждые {n} мин; как часто — в «Настроить Home», «Темы и обои».",
-  "The slideshow is full ({max}). Remove the photos under Themes and wallpaper first.": "Слайд-шоу заполнено ({max}). Сначала удалите фото в «Темы и обои»."
+  "The slideshow is full ({max}). Remove the photos under Themes and wallpaper first.": "Слайд-шоу заполнено ({max}). Сначала удалите фото в «Темы и обои».",
+  "Glass behind the logos": "Стекло под логотипами",
+  "Background colour": "Цвет фона",
+  "Crackle behind Home too": "Треск и на фоне главного экрана",
+  "Off by default, so browsing stays quiet.": "По умолчанию выключен, чтобы листать было тихо.",
+  "Forest": "Лес",
+  "Night": "Ночь",
+  "Plum": "Слива",
+  "Reset the look": "Сбросить вид",
+  "The look is back to Home's own.": "Вид снова стандартный.",
+  "Colours, shading, icons, focus and font go back to Home's own. Sizes, rows and the wallpaper stay.": "Цвета, тени, значки, фокус и шрифт станут стандартными. Размеры, ряды и обои останутся."
 }

@@ -905,5 +905,15 @@
   "Keep them": "Manter",
   "Remove them": "Remover",
   "The wallpaper now changes every {n} minutes; Customize, Themes and wallpaper sets how often.": "O papel de parede agora muda a cada {n} minutos; em Personalizar, Temas e papel de parede você define a frequência.",
-  "The slideshow is full ({max}). Remove the photos under Themes and wallpaper first.": "A apresentação está cheia ({max}). Remova as fotos em Temas e papel de parede antes."
+  "The slideshow is full ({max}). Remove the photos under Themes and wallpaper first.": "A apresentação está cheia ({max}). Remova as fotos em Temas e papel de parede antes.",
+  "Glass behind the logos": "Vidro atrás dos logos",
+  "Background colour": "Cor de fundo",
+  "Crackle behind Home too": "Estalos também atrás da Tela inicial",
+  "Off by default, so browsing stays quiet.": "Desativado por padrão, para que a navegação permaneça silenciosa.",
+  "Forest": "Floresta",
+  "Night": "Noite",
+  "Plum": "Ameixa",
+  "Reset the look": "Restaurar a aparência",
+  "The look is back to Home's own.": "A aparência voltou à do Home.",
+  "Colours, shading, icons, focus and font go back to Home's own. Sizes, rows and the wallpaper stay.": "Cores, sombras, ícones, foco e fonte voltam ao padrão do Home. Tamanhos, linhas e o papel de parede ficam."
 }
