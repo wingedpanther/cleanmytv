@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity() {
         Keyboard.watch(this)
         Fire.syncDream(this)
         TvNote.load(this)
+        SleepTimer.load(this)
         Guest.load(this)
         registerReceiver(asleep, IntentFilter(Intent.ACTION_SCREEN_OFF))
         open.value = intent.getStringExtra(OPEN)
