@@ -53,6 +53,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.graphicsLayer
@@ -123,6 +129,38 @@ private fun fanPlace(rel: Float, screen: Dp): Place {
     return Place(base + 115.dp * rel, (380.dp - 30.dp * rel).coerceAtLeast(200.dp), if (rel > 4.2f) 0f else (1f - 0.15f * rel).coerceAtLeast(0.3f), -rel)
 }
 
+/**
+ * The room behind the cards: a dark ground, and the focused app's colour glowing from behind them. As two
+ * gradients across the screen it was two full passes for the GPU on every frame, the most of what Carousel and
+ * Fan cost on a slow box. Both are soft, so they are painted at an eighth of the size and stretched: one picture.
+ */
+private class Room {
+    private var bitmap: android.graphics.Bitmap? = null
+    private var image: ImageBitmap? = null
+    private var painted: Pair<Color, Boolean>? = null
+    private val paint = android.graphics.Paint()
+
+    fun draw(scope: DrawScope, tint: Color, fan: Boolean) = with(scope) {
+        val w = (size.width / 8f).roundToInt().coerceAtLeast(2)
+        val h = (size.height / 8f).roundToInt().coerceAtLeast(2)
+        var b = bitmap
+        if (b == null || b.width != w || b.height != h) {
+            b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+            bitmap = b; image = b.asImageBitmap(); painted = null
+        }
+        if (painted != tint to fan) {
+            val c = android.graphics.Canvas(b)
+            val clamp = android.graphics.Shader.TileMode.CLAMP
+            paint.shader = android.graphics.LinearGradient(0f, 0f, 0f, h.toFloat(), 0xFF15171C.toInt(), 0xFF0B0C0F.toInt(), clamp)
+            c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paint)
+            paint.shader = android.graphics.RadialGradient(w * (if (fan) 0.66f else 0.5f), h * 0.55f, w * 0.42f, tint.copy(alpha = 0.36f).toArgb(), 0, clamp)
+            c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), paint)
+            painted = tint to fan
+        }
+        drawImage(image!!, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()), filterQuality = FilterQuality.Low)
+    }
+}
+
 @Composable
 internal fun CardsLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (QuickAction) -> Unit, onAllApps: () -> Unit, seen: Int, fan: Boolean) {
     val ctx = LocalContext.current
@@ -141,10 +179,8 @@ internal fun CardsLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: 
     // Home's first focus can be in a section these layouts don't draw: then it starts on the first card.
     val ownStart = ui.focusKey?.startsWith("$section:") != true
     LaunchedEffect(ownStart, pkgs.firstOrNull()) { if (ownStart) { delay(60); runCatching { (cards.firstOrNull() ?: top).requestFocus() } } }
-    BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF15171C), Color(0xFF0B0C0F)))).drawBehind {
-        val centre = Offset(size.width * (if (fan) 0.66f else 0.5f), size.height * 0.55f)
-        drawRect(Brush.radialGradient(listOf(tint.copy(alpha = 0.36f), Color.Transparent), center = centre, radius = size.width * 0.42f))
-    }) {
+    val room = remember { Room() }
+    BoxWithConstraints(Modifier.fillMaxSize().drawBehind { room.draw(this, tint, fan) }) {
         LocalBarsLayer.current?.invoke(Modifier.align(Alignment.BottomCenter).fillMaxWidth())
         val screen = maxWidth
         val middle = maxHeight * (if (fan) 0.52f else 0.49f)
