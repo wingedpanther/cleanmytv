@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,6 +40,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.dropShadow
@@ -73,7 +77,6 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface
@@ -175,7 +178,8 @@ internal fun CardsLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: 
     LaunchedEffect(again) { if (again > 0) at = apps.indexOfFirst { "$section:${it.pkg}" == ui.focusKey }.coerceAtLeast(0) }
     val index = at.coerceIn(0, (apps.size - 1).coerceAtLeast(0))
     val current = apps.getOrNull(index)
-    val pos by animateFloatAsState(index.toFloat(), if (ui.motion) tween(260) else snap(), label = "cards")
+    // Read only in the layout and layer steps, so its frames don't recompose the room.
+    val pos = animateFloatAsState(index.toFloat(), if (ui.motion) tween(260) else snap(), label = "cards")
     val tint by animateColorAsState(current?.let(::cardColour) ?: CARDS_INK, tween(400), label = "room")
     val cards = remember(pkgs) { apps.map { FocusRequester() } }
     val top = remember { FocusRequester() }
@@ -197,22 +201,40 @@ internal fun CardsLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: 
         if (hasStrip) CardsWidgets(ui, playing, minutes, strip, top, card, Modifier.padding(start = CARDS_X, top = CARDS_Y + 28.dp + 14.dp))
         if (fan && current != null) FanLead(current, home.watch.firstOrNull { it.pkg == current.pkg }, used[current.pkg],
             Modifier.padding(start = CARDS_X).width(screen * 0.365f - CARDS_X - 24.dp).align(Alignment.CenterStart))
+        // A card is laid out once, at full size, and its own layer moves, shrinks and fades it as [pos] runs.
+        // Laid out at each frame's width, a move measured and recorded every card again on every frame:
+        // about 14 ms of each frame on the Mi Box 4.
+        val full = if (fan) 380.dp else 420.dp
+        val place = { rel: Float -> if (fan) fanPlace(rel, screen) else rowPlace(rel, screen) }
         apps.forEachIndexed { i, app ->
             // Only the cards near the focused one are drawn; the arrows only ever reach a neighbour.
             if (abs(i - index) > 5) return@forEachIndexed
-            val rel = i - pos
-            val p = if (fan) fanPlace(rel, screen) else rowPlace(rel, screen)
-            val faceH = p.width * 9f / 16f
-            Column(Modifier.offset(x = p.left, y = middle - faceH / 2 - if (fan) 0.dp else CARDS_HEAD).width(p.width).zIndex(p.z).graphicsLayer { alpha = p.alpha }) {
-                if (!fan) CardName(app, used[app.pkg], cardColour(app))
-                CardFace(app, section, home.watch.firstOrNull { it.pkg == app.pkg }.takeIf { !fan && abs(rel) < 0.5f }, ui, p.width,
-                    Modifier.focusRequester(cards[i]).then(ui.focusFor(section, app)).focusProperties {
-                        left = cards.getOrNull(i - 1) ?: FocusRequester.Cancel
-                        right = cards.getOrNull(i + 1) ?: FocusRequester.Cancel
-                        up = if (hasStrip) strip else top
-                        down = FocusRequester.Cancel
-                    }) { at = i; ui.onFocusApp(app) }
-            }
+            // Where the card settles: its name gets that width, and its corners look 20 dp there.
+            val end = place((i - index).toFloat())
+            val near by remember(i) { derivedStateOf { abs(i - pos.value) < 0.5f } }
+            val now = { place(i - pos.value) }
+            if (!fan) CardName(app, used[app.pkg], cardColour(app), Modifier.width(end.width).moving({ now().z }) {
+                val p = now()
+                alpha = p.alpha
+                translationX = p.left.toPx()
+                translationY = (middle - p.width * 9f / 32f - CARDS_HEAD).toPx()
+            })
+            CardFace(app, section, home.watch.firstOrNull { it.pkg == app.pkg }.takeIf { !fan && near }, ui, full, 20.dp * (full / end.width), { full / now().width },
+                Modifier.width(full).moving({ now().z }) {
+                    val p = now()
+                    val s = p.width / full
+                    transformOrigin = TransformOrigin(0f, 0f)
+                    scaleX = s
+                    scaleY = s
+                    alpha = p.alpha
+                    translationX = p.left.toPx()
+                    translationY = (middle - p.width * 9f / 32f).toPx()
+                }.focusRequester(cards[i]).then(ui.focusFor(section, app)).focusProperties {
+                    left = cards.getOrNull(i - 1) ?: FocusRequester.Cancel
+                    right = cards.getOrNull(i + 1) ?: FocusRequester.Cancel
+                    up = if (hasStrip) strip else top
+                    down = FocusRequester.Cancel
+                }) { at = i; ui.onFocusApp(app) }
         }
         val lift = LocalBarsRoom.current
         Row(Modifier.align(Alignment.BottomStart).padding(start = CARDS_X, end = CARDS_X, bottom = CARDS_Y + lift), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -223,10 +245,26 @@ internal fun CardsLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: 
     }
 }
 
+/**
+ * Placed at the room's corner in its own layer, which [layer] moves; [z] orders it among the cards. The
+ * animation is read only here, so a frame re-places the layer without measuring or recording what's in it.
+ * A faded card is drawn with its alpha on each part instead of through a picture of its own: eight such
+ * pictures a frame were most of what Carousel still cost the Mi Box 4's GPU.
+ */
+private fun Modifier.moving(z: () -> Float, layer: GraphicsLayerScope.() -> Unit): Modifier = layout { m, c ->
+    val p = m.measure(c)
+    layout(p.width, p.height) {
+        p.placeWithLayer(0, 0, z()) {
+            compositingStrategy = CompositingStrategy.ModulateAlpha
+            layer()
+        }
+    }
+}
+
 /** The line over a card: a square in the app's colour, its name, and when it was last open. */
 @Composable
-private fun CardName(app: TvApp, lastUsed: Long?, colour: Color) {
-    Row(Modifier.height(CARDS_HEAD).padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun CardName(app: TvApp, lastUsed: Long?, colour: Color, modifier: Modifier) {
+    Row(modifier.height(CARDS_HEAD).padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(18.dp).background(colour, RoundedCornerShape(6.dp)))
         Text(app.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp).weight(1f, fill = false))
         if (lastUsed != null) Text(tr("Opened {when}", "when" to usedWhen(lastUsed)), color = CARDS_SOFT, fontSize = 12.sp, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
@@ -239,10 +277,10 @@ private fun CardName(app: TvApp, lastUsed: Long?, colour: Color) {
  * Fan large on the left. The focused card says what it has to continue. A white edge and a shadow mark the focus.
  */
 @Composable
-private fun CardFace(app: TvApp, section: String, item: WatchItem?, ui: Ui, width: Dp, modifier: Modifier, onFocus: () -> Unit) {
+private fun CardFace(app: TvApp, section: String, item: WatchItem?, ui: Ui, width: Dp, radius: Dp, unscale: () -> Float, modifier: Modifier, onFocus: () -> Unit) {
     val ctx = LocalContext.current
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(radius)
     val colour = if (ui.cfg.cardIcons) CARDS_PLATE else cardColour(app)
     val open = { launch(ctx, app) }
     val menu = { ui.onAppMenu(section, app) }
@@ -267,7 +305,13 @@ private fun CardFace(app: TvApp, section: String, item: WatchItem?, ui: Ui, widt
                 Text(item.title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 5.dp))
                 item.progress?.let { CardsProgress(it, Modifier.padding(top = 9.dp).fillMaxWidth()) }
             }
-            if (Lock.isLocked(ui.cfg, app.pkg)) LockBadge(Modifier.align(Alignment.TopEnd).padding(6.dp))
+            // The card's layer shrinks it; the badge keeps its size.
+            if (Lock.isLocked(ui.cfg, app.pkg)) LockBadge(Modifier.align(Alignment.TopEnd).graphicsLayer {
+                val k = unscale()
+                transformOrigin = TransformOrigin(1f, 0f)
+                scaleX = k
+                scaleY = k
+            }.padding(6.dp))
         }
     }
 }
