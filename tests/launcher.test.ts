@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Server } from 'node:net'
 import { configurePaths } from '../src/main/paths'
 import { setSinks } from '../src/main/log'
@@ -36,6 +36,7 @@ configurePaths(resources, join(home, 'data'))
 describe('CleanMyTV Home', () => {
   let tv: FakeTv
   let server: Server
+  let port: number
   beforeAll(async () => {
     tv = newTv()
     tv.maxData = 256 * 1024
@@ -43,7 +44,6 @@ describe('CleanMyTV Home', () => {
     tv.home = 'com.google.android.apps.tv.launcherx/.home.HomeActivity'
     tv.homeClaims = ['com.google.android.apps.tv.launcherx/.home.HomeActivity']
     tv.leanback = ['com.netflix.ninja', 'com.google.android.youtube.tv']
-    let port: number
     ;({ server, port } = await startFakeAdbd(tv))
     T.init(join(home, 'data', 'adbkey'), () => {})
     expect((await T.connect(`127.0.0.1:${port}`)).state).toBe('connected')
@@ -120,6 +120,36 @@ describe('CleanMyTV Home', () => {
     const r = await L.switchTo('io.github.wingedpanther.cleanmytv.home/.MainActivity')
     tv.homeStuck = false
     expect(r.ok).toBe(false)
+    expect(tv.home).toBe('com.google.android.apps.tv.launcherx/.home.HomeActivity')
+    expect((await H.install()).ok).toBe(true)
+  })
+
+  it('says what to run, instead of failing outright, when the TV drops off with the stock launcher off (D6)', async () => {
+    expect((await L.useStock()).ok).toBe(true)
+    tv.dropOn = /^cmd package set-home-activity --user 0 io\.github/
+    const r = await L.switchTo('io.github.wingedpanther.cleanmytv.home/.MainActivity')
+    expect(r.ok).toBe(false)
+    expect(r.summary).toBe('The TV stopped answering while Home was switched.')
+    expect(r.warnings[0]).toBe('Could not give Home back automatically. Run: pm enable --user 0 com.google.android.apps.tv.launcherx')
+    // Back on the network, the next go puts things right.
+    expect((await T.connect(`127.0.0.1:${port}`)).state).toBe('connected')
+    expect((await H.install()).ok).toBe(true)
+    expect(tv.home).toBe('io.github.wingedpanther.cleanmytv.home/.MainActivity')
+  })
+
+  it('puts the stock launcher back when a command fails after it went off (D6)', async () => {
+    expect((await L.useStock()).ok).toBe(true)
+    // A command that times out leaves the connection up: the rollback can still run.
+    const shell = T.tv().shell.bind(T.tv())
+    const spy = vi.spyOn(T.tv(), 'shell').mockImplementation(async (c: string, ms?: number) => {
+      if (c.startsWith('cmd package set-home-activity --user 0 io.github')) throw new Error('"cmd package set-home-activity" did not finish within 120 s.')
+      return shell(c, ms)
+    })
+    const r = await L.switchTo('io.github.wingedpanther.cleanmytv.home/.MainActivity')
+    spy.mockRestore()
+    expect(r.ok).toBe(false)
+    expect(r.warnings[0]).toBe('com.google.android.apps.tv.launcherx was put back as Home.')
+    expect(tv.packages.get('com.google.android.apps.tv.launcherx')).toBe('enabled')
     expect(tv.home).toBe('com.google.android.apps.tv.launcherx/.home.HomeActivity')
     expect((await H.install()).ok).toBe(true)
   })

@@ -173,8 +173,33 @@ export async function rollback(stock: string): Promise<boolean> {
  */
 /** `failed` when Home didn't move; `notes` for the owner when it did. */
 export async function handOver(stock: string, main: string): Promise<{ failed: InstallResult | null; notes: string[] }> {
-  const pkg = main.split('/')[0]
   const previous = await T.homeComponent().catch(() => null)
+  const wraith = { off: false }
+  try {
+    return await handOverSteps(stock, main, previous, wraith)
+  } catch (e) {
+    // The TV stopped answering, or a command timed out, after the stock launcher may already be off (D6). Put
+    // back what can be put back, so the TV isn't left with no Home, and say what to run if that fails too.
+    log(TASK, 'error', `handover stopped: ${(e as Error).message}`)
+    if (wraith.off) await T.sh(TASK, `pm enable --user 0 ${SETUPWRAITH}`).catch(() => '')
+    const back = stock !== 'none' && (await rollback(stock))
+    return {
+      failed: {
+        ok: false,
+        summary: t('The TV stopped answering while Home was switched.'),
+        warnings: [
+          back ? t('{pkg} was put back as Home.', { pkg: stock })
+            : stock !== 'none' ? t('Could not give Home back automatically. Run: {command}', { command: `pm enable --user 0 ${stock}` }) : t('Could not put the previous Home back automatically.'),
+          (e as Error).message
+        ]
+      },
+      notes: []
+    }
+  }
+}
+
+async function handOverSteps(stock: string, main: string, previous: string | null, wraithState: { off: boolean }): Promise<{ failed: InstallResult | null; notes: string[] }> {
+  const pkg = main.split('/')[0]
   await T.batch(TASK, [
     `cmd package compile -m speed -f ${pkg}`,
     stock === 'none' ? 'echo stock launcher left alone' : `pm disable-user --user 0 ${stock}`,
@@ -192,6 +217,7 @@ export async function handOver(stock: string, main: string): Promise<{ failed: I
     if (owner === 'system') {
       lostWifi = lost
       log(TASK, 'info', `${SETUPWRAITH} took Home; switching it off too`)
+      wraithState.off = true
       await T.batch(TASK, [`pm disable-user --user 0 ${SETUPWRAITH}`, `cmd package set-home-activity --user 0 ${main}`])
       wraith = 'off'
       try { now = await T.homeComponent() } catch { now = null }

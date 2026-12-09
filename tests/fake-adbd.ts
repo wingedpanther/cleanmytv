@@ -75,6 +75,8 @@ export interface FakeTv {
   protectedPkgs?: string[]
   /** The TV drops off the network: it answers nothing more and never closes the connection. */
   gone?: boolean
+  /** The connection breaks when a shell command matching this arrives, after the TV has run it. */
+  dropOn?: RegExp
   /** Packages `pm enable` won't switch back on. */
   stuckOff?: string[]
   /** What `ime list -s` prints: the enabled keyboards. */
@@ -402,6 +404,7 @@ export function startFakeAdbd(tv: FakeTv, listenPort = 0): Promise<{ server: Ser
             const finish = (): void => {
               if (tv.gone) return
               const out = Buffer.from(service.startsWith('shell:') && !slow ? sh(tv, service.slice(6)) : '')
+              if (tv.dropOn?.test(service.slice(6))) { tv.dropOn = undefined; sock.destroy(); return }
               for (let i = 0; i < out.length; i += tv.maxData) sock.write(packet(A_WRTE, remote, local, out.subarray(i, i + tv.maxData)))
               sock.write(packet(A_CLSE, remote, local))
             }
