@@ -39,7 +39,7 @@ fun WidgetCustomization(config: HomeConfig, ctx: Context) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         // --- Weather Location Section ---
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(tr("Weather Location"), color = TEXT_COLOR, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(tr("Weather place"), color = TEXT_COLOR, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Text(
                 text = if (hasLocation) tr("📍 Active location: {place}", "place" to config.weatherPlace) else tr("📍 Active location: Not set (Weather widget is hidden)"),
                 color = if (hasLocation) Color(0xFF4CAF50) else MUTED_COLOR,
@@ -49,7 +49,7 @@ fun WidgetCustomization(config: HomeConfig, ctx: Context) {
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TvPrimaryButton(
-                    text = tr("Search City / Location"),
+                    text = tr("Find a place"),
                     onClick = { showSearchModal = true },
                     icon = { Icon(imageVector = Icons.Outlined.Search, contentDescription = tr("Search"), modifier = Modifier.size(16.dp)) }
                 )
@@ -57,7 +57,7 @@ fun WidgetCustomization(config: HomeConfig, ctx: Context) {
                 if (hasLocation) {
                     val aside = stepAside()
                     TvDestructiveButton(
-                        text = tr("Clear Location"),
+                        text = tr("Clear the place"),
                         onClick = {
                             aside()
                             ConfigStore.update(
@@ -77,7 +77,7 @@ fun WidgetCustomization(config: HomeConfig, ctx: Context) {
         TvRadioGroup(
             // Teletext shows the date and time on every page, whatever this says (W5).
             title = if (config.layout == "teletext") tr("{name}, not used by this layout", "name" to tr("Clock")) else tr("Clock"),
-            options = listOf("time_date" to tr("Time & Date"), "time" to tr("Time Only"), "off" to tr("Off")),
+            options = listOf("time_date" to tr("Time and date"), "time" to tr("Time only"), "off" to tr("Off")),
             current = config.clock,
             onSelect = { ConfigStore.update(ctx, JSONObject().put("clock", it)) }
         )

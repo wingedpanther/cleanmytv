@@ -132,7 +132,7 @@ fun LookCustomization(config: HomeConfig, ctx: Context) {
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Check,
-                                    contentDescription = tr("Selected Accent"),
+                                    contentDescription = tr("Accent in use"),
                                     tint = Color.Black,
                                     modifier = Modifier.padding(6.dp)
                                 )
@@ -146,7 +146,7 @@ fun LookCustomization(config: HomeConfig, ctx: Context) {
         // --- 4. Icon Style & App Labels ---
         TvRadioGroup(
             title = tr("App icons"),
-            options = listOf("banner" to tr("App Banner"), "colour" to tr("Vector Brand Color"), "mono" to tr("Monochrome"), "duo" to tr("Duotone")),
+            options = listOf("banner" to tr("Banners"), "colour" to tr("Colour"), "mono" to tr("Mono"), "duo" to tr("Duotone")),
             current = config.iconStyle,
             onSelect = { ConfigStore.update(ctx, JSONObject().put("icon_style", it)) }
         )
@@ -198,7 +198,7 @@ fun LookCustomization(config: HomeConfig, ctx: Context) {
         // --- 6. Focus & Animation Effects ---
         TvRadioGroup(
             title = tr("Focus"),
-            options = listOf("lift" to tr("3D Lift"), "glow" to tr("Glow Effect"), "outline" to tr("Border Outline"), "none" to tr("None")),
+            options = listOf("lift" to tr("Lift"), "glow" to tr("Glow"), "outline" to tr("Outline"), "none" to tr("None")),
             current = config.focus,
             onSelect = { ConfigStore.update(ctx, JSONObject().put("focus", it)) }
         )

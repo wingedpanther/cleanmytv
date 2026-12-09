@@ -19,6 +19,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.OpenWith
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,12 +58,15 @@ import org.json.JSONObject
 
 @Composable
 fun AppCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
-    val orderedApps = remember(config.order, apps) {
+    // While an app moves, its order lives here and is saved once, on OK; Back drops it (S17).
+    var draft by remember { mutableStateOf<List<String>?>(null) }
+    val order = draft ?: config.order
+    val orderedApps = remember(order, apps) {
         val byPkg = apps.associateBy { it.pkg }
         val orderedList = mutableListOf<TvApp>()
         val seen = mutableSetOf<String>()
 
-        config.order.forEach { pkg ->
+        order.forEach { pkg ->
             byPkg[pkg]?.let { app ->
                 orderedList.add(app)
                 seen.add(pkg)
@@ -89,40 +94,43 @@ fun AppCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
 
         val moved = currentOrderList.removeAt(fromIdx)
         currentOrderList.add(toIdx, moved)
-        withPin {
-            ConfigStore.update(ctx, JSONObject().put("order", JSONArray(currentOrderList)))
-        }
+        draft = currentOrderList
+    }
+    fun endMove(keep: Boolean) {
+        val next = draft
+        draft = null
+        movingPkg = null
+        if (keep && next != null) withPin { ConfigStore.update(ctx, JSONObject().put("order", JSONArray(next))) }
+    }
+    // The Move button of the moving app keeps the focus wherever the app goes, and scrolls it into view.
+    val moveAt = remember { mutableMapOf<String, androidx.compose.ui.focus.FocusRequester>() }
+    LaunchedEffect(draft) {
+        val pkg = movingPkg ?: return@LaunchedEffect
+        androidx.compose.runtime.withFrameNanos { }
+        runCatching { moveAt[pkg]?.requestFocus() }
     }
 
     Column(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier.onPreviewKeyEvent { event ->
             val moving = movingPkg ?: return@onPreviewKeyEvent false
-            if (event.type != KeyEventType.KeyUp) return@onPreviewKeyEvent true
-
-            when (event.key) {
-                Key.DirectionLeft -> {
-                    stepApp(moving, -1)
-                    true
+            // The arrows move on the press, and again while held; OK and Back act on the release.
+            if (event.type == KeyEventType.KeyDown) {
+                when (event.key) {
+                    Key.DirectionLeft -> stepApp(moving, -1)
+                    Key.DirectionRight -> stepApp(moving, 1)
+                    Key.DirectionUp -> stepApp(moving, -5)
+                    Key.DirectionDown -> stepApp(moving, 5)
+                    else -> {}
                 }
-                Key.DirectionRight -> {
-                    stepApp(moving, 1)
-                    true
-                }
-                Key.DirectionUp -> {
-                    stepApp(moving, -5)
-                    true
-                }
-                Key.DirectionDown -> {
-                    stepApp(moving, 5)
-                    true
-                }
-                Key.DirectionCenter, Key.Enter, Key.NumPadEnter, Key.Back, Key.Escape -> {
-                    movingPkg = null
-                    true
-                }
-                else -> true
+                return@onPreviewKeyEvent true
             }
+            if (event.type == KeyEventType.KeyUp) when (event.key) {
+                Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> endMove(keep = true)
+                Key.Back, Key.Escape -> endMove(keep = false)
+                else -> {}
+            }
+            true
         }
     ) {
         TvSlider(
@@ -145,23 +153,23 @@ fun AppCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(tr("App Order & Visibility ({n} apps)", "n" to apps.size), color = TEXT_COLOR, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(tr("App order: {n} apps", "n" to apps.size), color = TEXT_COLOR, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    text = if (movingPkg != null) tr("MOVING ACTIVE: Use ← → ↑ ↓ to shift app position · OK to confirm") else tr("Select Move to activate D-pad grid movement · Select Hide to toggle visibility"),
+                    text = if (movingPkg != null) tr("The arrows move it. OK keeps it there, Back puts it back.") else tr("Move changes an app's place. Hide takes it off Home."),
                     color = if (movingPkg != null) PRIMARY_BUTTON_COLOR else MUTED_COLOR,
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     fontWeight = if (movingPkg != null) FontWeight.Bold else FontWeight.Normal
                 )
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TvSecondaryButton(
-                    text = tr("Reset Order"),
+                    text = tr("Reset order"),
                     onClick = { withPin { Undo.around(ctx, "apps", tr("The order is back to A to Z.")) { ConfigStore.update(ctx, JSONObject().put("order", JSONArray())) } } }
                 )
 
                 TvSecondaryButton(
-                    text = tr("Show All"),
+                    text = tr("Show all"),
                     onClick = { withPin { Undo.around(ctx, "apps", tr("Every app shows again.")) { ConfigStore.update(ctx, JSONObject().put("hidden", JSONArray())) } } }
                 )
             }
@@ -185,8 +193,9 @@ fun AppCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
                             isHidden = isHidden,
                             isMoving = isMoving,
                             onToggleMove = {
-                                movingPkg = if (isMoving) null else app.pkg
+                                if (isMoving) endMove(keep = true) else movingPkg = app.pkg
                             },
+                            moveFocus = moveAt.getOrPut(app.pkg) { androidx.compose.ui.focus.FocusRequester() },
                             onToggleHide = {
                                 val hide: () -> Unit = {
                                     val nextHidden = hiddenSet.toMutableSet()
@@ -220,6 +229,7 @@ private fun AppTile2ButtonCard(
     isMoving: Boolean,
     onToggleMove: () -> Unit,
     onToggleHide: () -> Unit,
+    moveFocus: androidx.compose.ui.focus.FocusRequester,
     modifier: Modifier = Modifier
 ) {
     var hideFocused by remember { mutableStateOf(false) }
@@ -270,7 +280,7 @@ private fun AppTile2ButtonCard(
         Text(
             text = app.label,
             color = if (isHidden) MUTED_COLOR.copy(alpha = 0.5f) else TEXT_COLOR,
-            fontSize = 11.sp,
+            fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -298,14 +308,14 @@ private fun AppTile2ButtonCard(
                 shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(4.dp)),
                 modifier = Modifier
                     .weight(1f)
-                    .height(26.dp)
+                    .height(30.dp)
                     .onFocusChanged { hideFocused = it.isFocused }
             ) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
                         text = if (isHidden) tr("Show") else tr("Hide"),
                         color = if (hideFocused) CUSTOMIZATION_BG else Color.White,
-                        fontSize = 11.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -329,7 +339,8 @@ private fun AppTile2ButtonCard(
                 shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(4.dp)),
                 modifier = Modifier
                     .weight(1.2f)
-                    .height(26.dp)
+                    .height(30.dp)
+                    .focusRequester(moveFocus)
                     .onFocusChanged { moveFocused = it.isFocused }
             ) {
                 Row(
@@ -348,7 +359,7 @@ private fun AppTile2ButtonCard(
                     Text(
                         text = if (isMoving) tr("Done") else tr("Move"),
                         color = if (isMoving || moveFocused) CUSTOMIZATION_BG else Color.White,
-                        fontSize = 11.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }

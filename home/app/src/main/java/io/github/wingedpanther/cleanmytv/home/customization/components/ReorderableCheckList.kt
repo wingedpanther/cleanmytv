@@ -285,7 +285,7 @@ fun <T : Any> ReorderableCheckList(
                             ) {
                                 Icon(
                                     imageVector = if (isMoving) Icons.Outlined.SwapVert else Icons.Outlined.SwipeVertical,
-                                    contentDescription = tr("Drag Handle"),
+                                    contentDescription = tr("Drag handle"),
                                     tint = if (isMoving || isHandleFocused) CUSTOMIZATION_BG else Color.White,
                                     modifier = Modifier.size(18.dp)
                                 )

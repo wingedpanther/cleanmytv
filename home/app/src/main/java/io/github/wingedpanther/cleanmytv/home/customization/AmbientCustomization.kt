@@ -14,6 +14,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import io.github.wingedpanther.cleanmytv.home.customization.components.Alert
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -67,7 +69,7 @@ fun VisualizerCustomization(config: HomeConfig, ctx: Context) {
 
         TvRadioGroup(
             title = tr("Style"),
-            options = listOf("bars" to tr("Spectrum Bars"), "mirror" to tr("Mirrored Bars"), "wave" to tr("Waveform Line")),
+            options = listOf("bars" to tr("Spectrum bars"), "mirror" to tr("Mirrored bars"), "wave" to tr("Waveform line")),
             current = config.vizStyle,
             onSelect = { ConfigStore.update(ctx, JSONObject().put("viz_style", it)) }
         )
@@ -104,28 +106,15 @@ fun VisualizerCustomization(config: HomeConfig, ctx: Context) {
 
 @Composable
 fun FireplaceCustomization(config: HomeConfig, ctx: Context) {
-    val isReady = remember { Fire.ready(ctx) }
+    // Looked at again when the desktop app sends the fire while the editor is open.
+    val fireVersion by Fire.version.collectAsState()
+    val isReady = remember(fireVersion) { Fire.ready(ctx) }
 
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        // --- Fireplace Media Status Card ---
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
-                .background(Color(0x11FFFFFF))
-                .padding(14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(tr("Fireplace Storage Status:"), color = MUTED_COLOR, fontSize = 12.sp)
-                Text(
-                    text = if (isReady) tr("MEDIA READY (VIDEO & CRACKLE INSTALLED)") else tr("NO MEDIA ON TV (UPLOAD FROM DESKTOP APP)"),
-                    color = if (isReady) Color(0xFF4CAF50) else Color(0xFFFFB23C),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+        // With no fire on the TV, its settings would change nothing: one sentence says how to get it (S19).
+        if (!isReady) {
+            Alert(tr("The fireplace isn't on this TV yet. In CleanMyTV on a computer, open CleanMyTV Home, then Look & wallpaper, and press Put the fireplace on the TV."), Modifier.fillMaxWidth())
+            return@Column
         }
 
         TvSwitch(

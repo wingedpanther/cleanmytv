@@ -146,13 +146,13 @@ fun LockCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(tr("Select Locked Apps ({n} locked)", "n" to config.lockApps.size), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(tr("Locked apps: {n}", "n" to config.lockApps.size), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 Text(tr("Select an app to require PIN before launching."), color = MUTED_COLOR, fontSize = 12.sp)
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TvSecondaryButton(
-                    text = tr("Lock All"),
+                    text = tr("Lock all"),
                     onClick = {
                         val allPkgs = apps.map { it.pkg }
                         Undo.around(ctx, "lock", tr("Every app is locked.")) { set(JSONObject().put("lock_apps", JSONArray(allPkgs))) }
@@ -160,7 +160,7 @@ fun LockCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
                 )
 
                 TvSecondaryButton(
-                    text = tr("Unlock All"),
+                    text = tr("Unlock all"),
                     onClick = {
                         Undo.around(ctx, "lock", tr("No app is locked.")) { set(JSONObject().put("lock_apps", JSONArray())) }
                     }

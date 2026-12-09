@@ -152,7 +152,7 @@ fun PlaceSearchModal(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = tr("Search City / Location"),
+                        text = tr("Find a place"),
                         color = Color.White,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
