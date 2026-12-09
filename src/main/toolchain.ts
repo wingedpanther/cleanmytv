@@ -4,7 +4,7 @@
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createWriteStream, existsSync, lstatSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, readFileSync, chmodSync, symlinkSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve, sep } from 'node:path'
+import { basename, dirname, join, resolve, sep } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { inflateRawSync } from 'node:zlib'
@@ -45,7 +45,8 @@ export const sdkReady = (): boolean => existsSync(join(dirs.sdk, 'platforms', 'a
 export const adbPath = (): string => join(dirs.platformTools, exe('adb'))
 export const platformToolsReady = (): boolean => existsSync(adbPath())
 
-export function run(task: string, cmd: string, args: string[], opts: { cwd?: string; env?: NodeJS.ProcessEnv; input?: string; quiet?: boolean; redact?: string[] } = {}): Promise<{ code: number; out: string }> {
+/** [timeoutMs]: the tool is stopped and the call fails after that long (D10); without it, it may run as long as it needs. */
+export function run(task: string, cmd: string, args: string[], opts: { cwd?: string; env?: NodeJS.ProcessEnv; input?: string; quiet?: boolean; redact?: string[]; timeoutMs?: number } = {}): Promise<{ code: number; out: string }> {
   return new Promise((resolve, reject) => {
     const hide = (s: string): string => (opts.redact ?? []).reduce((t, secret) => t.split(secret).join('••••••'), s)
     if (!opts.quiet) log(task, 'cmd', hide([cmd, ...args].join(' ')))
@@ -64,8 +65,14 @@ export function run(task: string, cmd: string, args: string[], opts: { cwd?: str
     }
     child.stdout.on('data', onData)
     child.stderr.on('data', onData)
-    child.on('error', reject)
-    child.on('close', (code) => resolve({ code: code ?? 1, out }))
+    const timer = opts.timeoutMs
+      ? setTimeout(() => {
+          child.kill('SIGKILL')
+          reject(new UiError('"{command}" did not finish within {s} s.', { command: hide([basename(cmd), ...args].join(' ')).slice(0, 60), s: Math.round((opts.timeoutMs ?? 0) / 1000) }))
+        }, opts.timeoutMs)
+      : null
+    child.on('error', (e) => { if (timer) clearTimeout(timer); reject(e) })
+    child.on('close', (code) => { if (timer) clearTimeout(timer); resolve({ code: code ?? 1, out }) })
     // A tool that exits before reading its input makes the write fail with EPIPE; its output says why.
     child.stdin.on('error', () => {})
     if (opts.input !== undefined) { child.stdin.write(opts.input); child.stdin.end() }
@@ -75,7 +82,13 @@ export function run(task: string, cmd: string, args: string[], opts: { cwd?: str
 async function download(tool: ToolId, url: string, file: string): Promise<void> {
   mkdirSync(join(file, '..'), { recursive: true })
   log('download', 'cmd', `download ${url}`)
-  const res = await fetch(url, { redirect: 'follow' })
+  // A download that stops sending for a minute is given up on, instead of waiting forever (D10).
+  const stalled = new AbortController()
+  let quiet = setTimeout(() => stalled.abort(), 60_000)
+  const res = await fetch(url, { redirect: 'follow', signal: stalled.signal }).catch((e) => {
+    clearTimeout(quiet)
+    throw stalled.signal.aborted ? new UiError('download failed: {status} ({url})', { status: 'no data for 60 s', url }) : e
+  })
   // Redirects are followed (Adoptium and GitHub use them), but never down to plain HTTP.
   if (!res.url.startsWith('https://')) throw new UiError('refusing a download that was redirected away from HTTPS ({url})', { url: res.url })
   if (!res.ok || !res.body) throw new UiError('download failed: {status} ({url})', { status: `${res.status} ${res.statusText}`, url })
@@ -84,10 +97,18 @@ async function download(tool: ToolId, url: string, file: string): Promise<void> 
   let last = 0
   const body = Readable.fromWeb(res.body as never)
   body.on('data', (c: Buffer) => {
+    clearTimeout(quiet)
+    quiet = setTimeout(() => stalled.abort(), 60_000)
     received += c.length
     if (Date.now() - last > 150) { last = Date.now(); progress({ tool, received, total, phase: 'download' }) }
   })
-  await pipeline(body, createWriteStream(file))
+  try {
+    await pipeline(body, createWriteStream(file))
+  } catch (e) {
+    throw stalled.signal.aborted ? new UiError('download failed: {status} ({url})', { status: 'no data for 60 s', url }) : e
+  } finally {
+    clearTimeout(quiet)
+  }
   progress({ tool, received, total, phase: 'download' })
 }
 
@@ -315,9 +336,9 @@ export async function pair(typed: string, pairPort: number, code: string, connec
   // The code goes in on stdin (adb asks for it when it is left off), so it never shows in the process
   // list; older adb that only reads it from the command line gets it there, kept out of the log.
   const attempt = async (): Promise<Awaited<ReturnType<typeof run>>> => {
-    const first = await run('pair', adb, ['pair', `${host}:${pairPort}`], { input: code + '\n', redact: [code] })
+    const first = await run('pair', adb, ['pair', `${host}:${pairPort}`], { input: code + '\n', redact: [code], timeoutMs: 30_000 })
     if (/Successfully paired/i.test(first.out) || !/pairing code/i.test(first.out)) return first
-    return run('pair', adb, ['pair', `${host}:${pairPort}`, code], { redact: [code] })
+    return run('pair', adb, ['pair', `${host}:${pairPort}`, code], { redact: [code], timeoutMs: 30_000 })
   }
   let p = await attempt()
   // An adb server that has been running a long time, often someone else's, can fail every pairing like
@@ -328,9 +349,9 @@ export async function pair(typed: string, pairPort: number, code: string, connec
   }
   if (!/Successfully paired/i.test(p.out)) return { ok: false, summary: await whyPairFailed(host, pairPort, connectPort, knockAt), warnings: [p.out.trim()] }
   const target = `${host}:${connectPort}`
-  const c = await run('pair', adb, ['connect', target])
+  const c = await run('pair', adb, ['connect', target], { timeoutMs: 30_000 })
   if (!/connected to/i.test(c.out)) return { ok: false, summary: t('Paired, but could not connect to {target}. Use the port shown under Wireless debugging (not the pairing port).', { target }), warnings: [c.out.trim()] }
-  const tcp = await run('pair', adb, ['-s', target, 'tcpip', '5555'])
+  const tcp = await run('pair', adb, ['-s', target, 'tcpip', '5555'], { timeoutMs: 30_000 })
   await new Promise((r) => setTimeout(r, 3000))
   await run('pair', adb, ['disconnect'], { quiet: true })
   await run('pair', adb, ['kill-server'], { quiet: true })

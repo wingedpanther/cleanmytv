@@ -236,3 +236,13 @@ describe('the debug port check on Finish (D19)', () => {
     expect((await adbClosed('10.0.0.5', answers({ 5555: 'EHOSTUNREACH' }))).message).toMatch(/EHOSTUNREACH/)
   })
 })
+
+describe('running a tool (D10)', () => {
+  it('stops one that runs past its time, and says how long it had', async () => {
+    const { run } = await import('../src/main/toolchain')
+    const started = Date.now()
+    await expect(run('test', process.execPath, ['-e', 'setTimeout(() => {}, 10000)'], { quiet: true, timeoutMs: 300 })).rejects.toThrow(/did not finish within 0 s/)
+    expect(Date.now() - started).toBeLessThan(5000)
+    expect((await run('test', process.execPath, ['-e', 'console.log("hi")'], { quiet: true, timeoutMs: 10000 })).out.trim()).toBe('hi')
+  })
+})
