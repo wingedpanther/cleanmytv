@@ -152,6 +152,20 @@ describe('on a TV', () => {
     expect(r.warnings.join(' ')).toMatch(/app lock stays off/)
   })
 
+  it('restores a backup from another model with only what this TV has (D25)', async () => {
+    const file = join(home, 'tcl.json')
+    const data = { ...(await B.make('9.9.9')), tv: { manufacturer: 'TCL', model: '55C755', device: 'G10', android: '11' },
+      cleanup: [{ list: 'tcl-only-list', switched_off: ['com.sony.dtv.promos', 'com.tcl.bloat'] }] }
+    writeFileSync(file, JSON.stringify(data))
+    tv.packages.set('com.sony.dtv.promos', 'enabled')
+    const preview = await B.open(file)
+    expect(preview).toMatchObject({ otherModel: true, switchOff: ['com.sony.dtv.promos'], missing: ['com.tcl.bloat'] })
+    const r = await B.restore()
+    expect(r.ok).toBe(true)
+    expect(tv.packages.get('com.sony.dtv.promos')).toBe('disabled')
+    expect(tv.commands.some((c) => c.includes('com.tcl.bloat'))).toBe(false)
+  })
+
   it('warns about a backup from another model and refuses files that are not backups', async () => {
     const file = join(home, 'other.json')
     writeFileSync(file, JSON.stringify({ ...(await B.make('9.9.9')), tv: { manufacturer: 'TCL', model: '55C755', device: 'G10', android: '11' } }))

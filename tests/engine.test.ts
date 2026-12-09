@@ -155,6 +155,30 @@ describe('talking to a TV', () => {
     expect(res.summary).toMatch(/Still off: com\.sony\.dtv\.promos/)
   })
 
+  it('keeps the record when the TV drops in the middle of Clean up, so Restore puts things back (D25)', async () => {
+    for (const p of ['com.sony.dtv.promos', 'com.sony.dtv.analytics', 'com.sony.dtv.ads']) tv.packages.set(p, 'enabled')
+    tv.dropOn = /^pm disable-user --user 0 com\.sony\.dtv\.analytics$/
+    const r = await D.apply({ listId: 'custom', disable: ['com.sony.dtv.promos', 'com.sony.dtv.analytics', 'com.sony.dtv.ads'], enable: [] }).catch((e: Error) => ({ ok: false, summary: e.message, warnings: [] }))
+    expect(r.ok).toBe(false)
+    expect(tv.packages.get('com.sony.dtv.promos')).toBe('disabled')
+    expect(tv.packages.get('com.sony.dtv.ads')).toBe('enabled')
+    expect((await T.connect(`127.0.0.1:${port}`)).state).toBe('connected')
+    const list = D.savedListPath('custom', T.getStatus().probe!)
+    expect(D.loadRecord(D.recordPath(list, '127.0.0.1')).packages['com.sony.dtv.promos']).toBe('enabled')
+    expect((await D.restore('custom')).ok).toBe(true)
+    expect(tv.packages.get('com.sony.dtv.promos')).toBe('enabled')
+    expect(tv.packages.get('com.sony.dtv.analytics')).toBe('enabled')
+  })
+
+  it('gives up on a command the TV never answers, and says so (D25)', async () => {
+    tv.gone = true
+    const started = Date.now()
+    await expect(T.sh('test', 'echo never', { timeoutMs: 1500 })).rejects.toThrow()
+    expect(Date.now() - started).toBeLessThan(10_000)
+    tv.gone = false
+    expect((await T.connect(`127.0.0.1:${port}`)).state).toBe('connected')
+  })
+
   it("quotes a Home that is an inner class, so the TV's shell keeps its name whole (D18)", () => {
     const cmds = D.restoreCommands([], { packages: {}, home: 'com.acme.tv/.Launcher$Home', settings: {} } as unknown as Parameters<typeof D.restoreCommands>[1], 'com.acme.tv', [])
     expect(cmds).toContain("cmd package set-home-activity --user 0 'com.acme.tv/.Launcher$Home'")
