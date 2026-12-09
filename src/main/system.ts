@@ -198,18 +198,31 @@ export async function reboot(): Promise<void> {
   await T.tv().shell('reboot').catch(() => undefined)
 }
 
-/** Upstream tools/adb-closed.py: refused or silent means closed. */
-export function adbClosed(host: string): Promise<{ closed: boolean; message: string }> {
+/** What a TCP port on [host] does within [ms]: answers, refuses, or stays silent. */
+export function knock(host: string, port: number, ms: number): Promise<string> {
   return new Promise((resolve) => {
     const s = new Socket()
-    const done = (closed: boolean, message: string): void => { s.destroy(); resolve({ closed, message }) }
-    s.setTimeout(3000)
-    s.once('connect', () => done(false, t('{host}:5555 is still open: network debugging is on. On the TV, switch USB debugging and Network/ADB debugging off, reboot, and check again.', { host })))
-    s.once('timeout', () => done(true, t('{host}:5555 did not answer in 3 s: closed, unless the TV is off or at another address.', { host })))
-    s.once('error', (e: NodeJS.ErrnoException) => {
-      if (e.code === 'ECONNREFUSED') done(true, t('{host}:5555 is closed: the TV refused the connection.', { host }))
-      else done(false, t('Could not check {host}:5555 ({error}). Is the TV on and on this network?', { host, error: e.code ?? e.message }))
-    })
-    s.connect(5555, host)
+    const done = (r: string): void => { s.destroy(); resolve(r) }
+    s.setTimeout(ms)
+    s.once('connect', () => done('open'))
+    s.once('timeout', () => done('silent'))
+    // Any other error comes back as its code, for the message.
+    s.once('error', (e: NodeJS.ErrnoException) => done(e.code === 'ECONNREFUSED' ? 'refused' : e.code ?? e.message))
+    s.connect(port, host)
   })
+}
+
+/**
+ * Upstream tools/adb-closed.py: refused or silent means closed. Silence is also what a TV that is off gives, so
+ * then the ports a TV keeps open for Cast (8009) and its remote app (6466) are tried: any answer, even a refusal,
+ * means the TV is there and 5555 is closed; none means it looks off (D19).
+ */
+export async function adbClosed(host: string, probe = knock): Promise<{ closed: boolean; message: string }> {
+  const adb = await probe(host, 5555, 3000)
+  if (adb === 'open') return { closed: false, message: t('{host}:5555 is still open: network debugging is on. On the TV, switch USB debugging and Network/ADB debugging off, reboot, and check again.', { host }) }
+  if (adb === 'refused') return { closed: true, message: t('{host}:5555 is closed: the TV refused the connection.', { host }) }
+  if (adb !== 'silent') return { closed: false, message: t('Could not check {host}:5555 ({error}). Is the TV on and on this network?', { host, error: adb }) }
+  const others = await Promise.all([probe(host, 8009, 2000), probe(host, 6466, 2000)])
+  if (others.some((r) => r === 'open' || r === 'refused')) return { closed: true, message: t('{host}:5555 did not answer in 3 s: closed, unless the TV is off or at another address.', { host }) }
+  return { closed: false, message: t("{host} didn't answer at all: the TV looks off, or at another address. Turn it on and check again.", { host }) }
 }

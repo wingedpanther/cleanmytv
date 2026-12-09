@@ -1551,5 +1551,6 @@
   "Home now": "Tela inicial agora",
   "{pkg} is Home now. Give Home back to the stock launcher from this tab.": "{pkg} é a Tela inicial agora. Devolva a Tela inicial ao launcher original por esta aba.",
   "Forget the saved look?": "Esquecer a aparência salva?",
-  "Your look from before the first theme is deleted, and there is nothing left to put back.": "Sua aparência de antes do primeiro tema é apagada, e não sobra nada para restaurar."
+  "Your look from before the first theme is deleted, and there is nothing left to put back.": "Sua aparência de antes do primeiro tema é apagada, e não sobra nada para restaurar.",
+  "{host} didn't answer at all: the TV looks off, or at another address. Turn it on and check again.": "{host} não respondeu: a TV parece desligada ou está em outro endereço. Ligue-a e verifique de novo."
 }

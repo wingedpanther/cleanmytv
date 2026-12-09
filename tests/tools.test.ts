@@ -11,6 +11,7 @@ import * as S from '../src/main/storage'
 import * as B from '../src/main/backup'
 import { fullReport, reportConfig, uninstalledForUser } from '../src/main/report'
 import { tellHome } from '../src/main/switchedoff'
+import { adbClosed } from '../src/main/system'
 import { FakeTv, newTv, startFakeAdbd } from './fake-adbd'
 
 const home = mkdtempSync(join(tmpdir(), 'cytv-test-'))
@@ -217,5 +218,21 @@ describe('on a TV', () => {
     expect(text).toMatch(/^CleanMyTV report/)
     expect(text).toMatch(/No TV was connected/)
     expect(text).not.toMatch(/TV log/)
+  })
+})
+
+describe('the debug port check on Finish (D19)', () => {
+  const answers = (ports: Record<number, string>) => async (_h: string, port: number): Promise<string> => ports[port] ?? 'silent'
+  it('calls a refused or silent 5555 closed when the TV answers elsewhere', async () => {
+    expect((await adbClosed('10.0.0.5', answers({ 5555: 'refused' }))).closed).toBe(true)
+    expect((await adbClosed('10.0.0.5', answers({ 8009: 'open' }))).closed).toBe(true)
+    expect((await adbClosed('10.0.0.5', answers({ 6466: 'refused' }))).closed).toBe(true)
+  })
+  it('says open when 5555 answers, and that the TV looks off when nothing does', async () => {
+    expect((await adbClosed('10.0.0.5', answers({ 5555: 'open' }))).closed).toBe(false)
+    const off = await adbClosed('10.0.0.5', answers({}))
+    expect(off.closed).toBe(false)
+    expect(off.message).toMatch(/didn't answer at all/)
+    expect((await adbClosed('10.0.0.5', answers({ 5555: 'EHOSTUNREACH' }))).message).toMatch(/EHOSTUNREACH/)
   })
 })
