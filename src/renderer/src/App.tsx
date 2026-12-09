@@ -257,13 +257,15 @@ export default function App(): ReactNode {
                     <span className="step-num">{isDone ? '✓' : i + 1}</span>
                     <span className="step-label">
                       {s.label}
-                      <span className="step-sub">
-                        {s.id === 'home' && connected && homeBehind
+                      {(() => {
+                        const notice = s.id === 'home' && connected && homeBehind
                           ? t('Update ready for this TV')
                           : s.id === 'debloat' && connected && cameBack > 0
                             ? t('{n} {n|app|apps} came back on', { n: cameBack })
-                            : s.sub}
-                      </span>
+                            : null
+                        // A narrow window hides the usual sub-lines; a notice stays (D20).
+                        return <span className={`step-sub${notice ? ' notice-sub' : ''}`}>{notice ?? s.sub}</span>
+                      })()}
                     </span>
                   </button>
                 </li>

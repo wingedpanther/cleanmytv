@@ -185,6 +185,7 @@ code, .mono { font-family: var(--mono); font-size: 12.5px; }
 .step.done .step-num { background: var(--ink); border-color: var(--ink); color: var(--surface); }
 .step-label { flex: 1; }
 .step-sub { display: block; font-size: 11.5px; color: var(--ink-70); font-weight: 500; }
+.step-sub.notice-sub { color: var(--warn); font-weight: 600; }
 
 .sidebar-foot { margin-top: auto; padding: 0 8px; font-size: 11.5px; color: var(--ink-70); }
 .gh-link { display: flex; align-items: center; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--sidebar-border); color: var(--sidebar-foreground); text-decoration: none; font-weight: 600; }
@@ -517,7 +518,7 @@ table.pkgs tr.dim td { opacity: 0.6; }
 @media (max-width: 1040px) {
   .app { grid-template-columns: 208px 1fr; }
   .grid-2 { grid-template-columns: 1fr; }
-  .step-sub { display: none; }
+  .step-sub:not(.notice-sub) { display: none; }
 }
 
 /* TVs used before: snapshot thumbnails in the picker and the sidebar. */
