@@ -514,8 +514,12 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
     // App lock asks for the PIN here when its "Customize Home" switch is on.
     var editPin by remember { mutableStateOf(false) }
     val openEditor = { if (Lock.needsPin(ctx, Lock.EDITOR)) editPin = true else openEditorNow(ctx) }
-    LaunchedEffect(lastPress, cfg.idleMinutes, openFolder, showInputs, showPanel, showThemes) {
-        if (cfg.idleMinutes == 0 || openFolder != null || showInputs || showPanel || showThemes) return@LaunchedEffect
+    // Anything open over Home. Its buttons go to its own window, not to Home's, so the idle timer can't see
+    // them: it waits while anything is open, and Snow stops (H20).
+    val anyOpen = openFolder != null || menuFor != null || showInputs || showPanel || showThemes || showTimer || showUpdate || showDebugging ||
+        showGuest || watchMenu != null || showFind || showAllApps || panelPin || editPin || pageMenu != null || showToday || backNews.isNotEmpty()
+    LaunchedEffect(lastPress, cfg.idleMinutes, anyOpen) {
+        if (cfg.idleMinutes == 0 || anyOpen) return@LaunchedEffect
         delay(cfg.idleMinutes * 60_000L)
         idle = true
     }
@@ -700,8 +704,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
         if (!text && !glass && !roomed && cfg.followColour && cfg.wash > 0) Wash(focusColour, cfg)
         if (!text && !glass && !roomed && cfg.snow) {
             // Still while anything is open over Home, and with the TV's animations off.
-            val menus = openFolder != null || menuFor != null || showInputs || showPanel || showThemes || showTimer || showUpdate || showDebugging || showGuest || watchMenu != null || showFind || showAllApps || panelPin || editPin
-            Snow(running = resumed() && motion && !menus)
+            Snow(running = resumed() && motion && !anyOpen)
         }
         // Shelf's glass panes frost a blurred copy of the wallpaper, made once per picture, off the main thread.
         val wantFrost = cfg.layout == "shelf" && (cfg.dockGlass > 0 || cfg.clockGlass > 0) && !fireWall
