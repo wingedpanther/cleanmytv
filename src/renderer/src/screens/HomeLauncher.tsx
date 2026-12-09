@@ -47,6 +47,8 @@ export function HomeLauncher({ markDone, refreshTvs, status, homeSeen, openTab }
   const [busy, setBusy] = useState<string | null>(null)
   const [result, setResult] = useState<ApplyResult | null>(null)
   const [saving, setSaving] = useState(false)
+  /** The last send failed: the change waits in `pending` for Try again or the next change (D15). */
+  const [saveFailed, setSaveFailed] = useState(false)
   const [askStock, setAskStock] = useState(false)
   const [stockPick, setStockPick] = useState<StockPick | null>(null)
   const [themeUsed, setThemeUsed] = useState<string | null>(null)
@@ -94,8 +96,12 @@ export function HomeLauncher({ markDone, refreshTvs, status, homeSeen, openTab }
     try {
       const back = await window.cytv.setHomeConfig(change)
       setCfg((prev) => (prev ? { ...back, rows: prev.rows, folders: prev.folders, order: prev.order, greeting: prev.greeting } : back))
+      setSaveFailed(false)
       markDone('home')
     } catch (e) {
+      // Kept for the next go, under anything changed since.
+      pending.current = { ...change, ...pending.current }
+      setSaveFailed(true)
       setResult({ ok: false, summary: errorText(e), warnings: [] })
     } finally {
       setSaving(false)
@@ -350,7 +356,16 @@ export function HomeLauncher({ markDone, refreshTvs, status, homeSeen, openTab }
           {ready && tab === 'lock' && apps && <LockTab cfg={cfg} set={set} apps={apps} setCfg={setCfg} onError={(e) => setResult({ ok: false, summary: errorText(e), warnings: [] })} />}
           {ready && tab === 'screentime' && apps && <ScreenTimeTab cfg={cfg} set={set} apps={apps} />}
           {ready && tab === 'buttons' && apps && <ButtonsTab cfg={cfg} set={set} apps={apps} setCfg={setCfg} brand={status.probe?.manufacturer} onError={(e) => setResult({ ok: false, summary: errorText(e), warnings: [] })} />}
-          {ready && tab !== 'overview' && <p className="small muted">{saving ? t('Sending to the TV…') : t('Saved on the TV.')}</p>}
+          {ready && tab !== 'overview' && (
+            <p className="small muted" role="status">
+              {saving ? t('Sending to the TV…') : saveFailed ? (
+                <>
+                  <b>{t('Not saved.')}</b>{' '}
+                  <button className="btn small" onClick={() => void flush()}>{t('Try again')}</button>
+                </>
+              ) : t('Saved on the TV.')}
+            </p>
+          )}
         </>
       )}
 
