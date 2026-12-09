@@ -348,7 +348,6 @@
   "Rows show under the dock. Folders open on OK. An app can sit in a row and a folder at once.": "Linhas aparecem abaixo da dock. Pastas abrem com OK. Um app pode estar em uma linha e em uma pasta ao mesmo tempo.",
   "No folders yet.": "Nenhuma pasta ainda.",
   "No rows yet.": "Nenhuma linha ainda.",
-  "{n} apps": "{n} apps",
   "Done": "Concluído",
   "Up": "Para cima",
   "Down": "Para baixo",
@@ -857,5 +856,8 @@
   "Ethernet": "Ethernet",
   "Bluetooth": "Bluetooth",
   "{n} {n|app|apps} CleanMyTV switched off {n|is|are} on again, probably after a system update.": "{n} {n|app desativado|apps desativados} pelo CleanMyTV {n|está ativo|estão ativos} de novo, provavelmente após uma atualização do sistema.",
-  "The photo didn't arrive whole. Try again.": "A foto não chegou inteira. Tente de novo."
+  "The photo didn't arrive whole. Try again.": "A foto não chegou inteira. Tente de novo.",
+  "There's already one called {name}. Pick another name.": "Já existe um com o nome {name}. Escolha outro nome.",
+  "\"{name}\" is kept for the dock. Pick another name.": "\"{name}\" está reservado para a dock. Escolha outro nome.",
+  "{n} {n|app|apps}": "{n} {n|app|apps}"
 }

@@ -1560,5 +1560,7 @@
   "CleanMyTV is still changing this TV. Wait until it's done.": "CleanMyTV todavía está cambiando esta TV. Espera a que termine.",
   "Keep it open": "Dejarla abierta",
   "Close anyway": "Cerrar de todos modos",
-  "CleanMyTV is still changing the TV. Closing now can leave the change half done.": "CleanMyTV todavía está cambiando la TV. Si cierras ahora, el cambio puede quedar a medias."
+  "CleanMyTV is still changing the TV. Closing now can leave the change half done.": "CleanMyTV todavía está cambiando la TV. Si cierras ahora, el cambio puede quedar a medias.",
+  "Another one has this name. Home only finds the first, so pick another.": "Ya hay otra con este nombre. Home solo encuentra la primera, así que elige otro.",
+  "\"dock\" is kept for the dock. Pick another name.": "\"dock\" está reservado para el Dock. Elige otro nombre."
 }

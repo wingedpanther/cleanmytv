@@ -81,6 +81,7 @@ private fun Groups(title: String, key: String, groups: List<Group>, max: Int, ct
     // Which group's apps are open for picking, and which name is being typed (-1: a new one).
     var picking by remember { mutableStateOf<Int?>(null) }
     var naming by remember { mutableStateOf<Int?>(null) }
+    var nameNote by remember { mutableStateOf("") }
     val save = { next: List<Group> ->
         ConfigStore.update(ctx, JSONObject().put(key, JSONArray(next.map { JSONObject().put("name", it.name).put("apps", JSONArray(it.apps)) })))
     }
@@ -96,7 +97,7 @@ private fun Groups(title: String, key: String, groups: List<Group>, max: Int, ct
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(g.name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    Text(tr("{n} apps", "n" to g.apps.size), color = MUTED_COLOR, fontSize = 12.sp)
+                    Text(tr("{n} {n|app|apps}", "n" to g.apps.size), color = MUTED_COLOR, fontSize = 12.sp)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TvPrimaryButton(text = if (picking == i) tr("Done") else tr("Apps"), onClick = { picking = if (picking == i) null else i })
@@ -127,9 +128,18 @@ private fun Groups(title: String, key: String, groups: List<Group>, max: Int, ct
         TextPrompt(
             title = if (i < 0) (if (folders) tr("Name the new folder") else tr("Name the new row")) else tr("Rename {name}", "name" to groups[i].name),
             initial = if (i < 0) "" else groups[i].name,
-            onDismiss = { naming = null },
+            note = nameNote,
+            onDismiss = { naming = null; nameNote = "" },
             onDone = { name ->
+                // Folders open by name and new apps find their row by name, so two can't share one (S10).
+                val taken = groups.filterIndexed { j, _ -> j != i }.any { it.name.equals(name, ignoreCase = true) }
+                if (taken || (!folders && name.equals(NewApps.DOCK, ignoreCase = true))) {
+                    nameNote = if (taken) tr("There's already one called {name}. Pick another name.", "name" to name)
+                        else tr("\"{name}\" is kept for the dock. Pick another name.", "name" to name)
+                    return@TextPrompt
+                }
                 naming = null
+                nameNote = ""
                 if (name.isEmpty()) return@TextPrompt
                 if (i < 0) { save(groups + Group(name, emptyList())); picking = groups.size }
                 else save(groups.mapIndexed { j, o -> if (j == i) o.copy(name = name) else o })

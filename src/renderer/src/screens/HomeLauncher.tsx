@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ApplyResult, ButtonAction, HomeButton, HomeConfig, HomeGroup, HomeTheme, ThemeBackup, HomeLayout, HomeSection, HomeStatus, KeyPress, LookSlot, QuickEntry, QuickId, TvApp } from '@shared/api'
+import { followNewApps } from '@shared/rows'
 import type { ScreenProps } from '../App'
 import { AppOrder } from '../components/AppOrder'
 import { ScreenTimeTab } from './ScreenTimeTab'
@@ -625,6 +626,7 @@ function Overview(props: { home: HomeStatus; busy: boolean; run: (label: string,
 }
 
 function AppsTab({ apps, cfg, set }: { apps: TvApp[]; cfg: HomeConfig; set: SetFn }): ReactNode {
+  const followAt = useRef<number | null>(null)
   // Same order as the TV: the saved order first, then the rest alphabetically.
   const ordered = useMemo(() => {
     const by = new Map(apps.map((a) => [a.pkg, a]))
@@ -675,7 +677,11 @@ function AppsTab({ apps, cfg, set }: { apps: TvApp[]; cfg: HomeConfig; set: SetF
         groups={cfg.rows}
         apps={ordered}
         max={8}
-        onChange={(rows) => set({ rows }, 500)}
+        onChange={(rows) => {
+          // New apps follow their row through a rename or a move, as the TV's own editor does (S10).
+          const to = followNewApps(cfg.new_apps_to, cfg.rows, rows, followAt)
+          set(to === cfg.new_apps_to ? { rows } : { rows, new_apps_to: to }, 500)
+        }}
       />
       <Groups
         kind="folders"
@@ -716,6 +722,15 @@ function NewAppsTo({ cfg, set }: { cfg: HomeConfig; set: SetFn }): ReactNode {
 }
 
 /** Named rows or folders: rename, fill with apps, reorder, remove. */
+/** Two rows or two folders with one name: Home only finds the first, and a row can't be called dock. */
+function nameProblem(kind: 'rows' | 'folders', groups: HomeGroup[], i: number): string | null {
+  const name = groups[i].name.trim().toLowerCase()
+  if (!name) return null
+  if (groups.some((g, j) => j !== i && g.name.trim().toLowerCase() === name)) return t('Another one has this name. Home only finds the first, so pick another.')
+  if (kind === 'rows' && name === 'dock') return t('"dock" is kept for the dock. Pick another name.')
+  return null
+}
+
 function Groups(props: { kind: 'rows' | 'folders'; title: string; hint: string; groups: HomeGroup[]; apps: TvApp[]; max: number; onChange: (g: HomeGroup[]) => void }): ReactNode {
   const { groups, apps, onChange } = props
   const label = (pkg: string): string => apps.find((a) => a.pkg === pkg)?.label ?? pkg
@@ -739,7 +754,8 @@ function Groups(props: { kind: 'rows' | 'folders'; title: string; hint: string; 
       {groups.map((g, i) => (
         <div key={i} className="group-card">
           <div className="row">
-            <input type="text" maxLength={30} value={g.name} aria-label={props.kind === 'rows' ? t('Row name') : t('Folder name')} onChange={(e) => update(i, { ...g, name: e.target.value })} style={{ flex: 1 }} />
+            <input type="text" maxLength={30} value={g.name} aria-label={props.kind === 'rows' ? t('Row name') : t('Folder name')} aria-invalid={!!nameProblem(props.kind, groups, i)}
+              aria-describedby={nameProblem(props.kind, groups, i) ? `${props.kind}-name-${i}` : undefined} onChange={(e) => update(i, { ...g, name: e.target.value })} style={{ flex: 1 }} />
             <button className="btn small ghost" disabled={i === 0} onClick={() => move(i, -1)} aria-label={t('Move up')}>
               ↑
             </button>
@@ -750,6 +766,7 @@ function Groups(props: { kind: 'rows' | 'folders'; title: string; hint: string; 
               {t('Remove')}
             </button>
           </div>
+          {nameProblem(props.kind, groups, i) && <p id={`${props.kind}-name-${i}`} className="small report-line" role="alert">{nameProblem(props.kind, groups, i)}</p>}
           <div className="chips">
             {g.apps.length === 0 && <span className="muted small">{t('No apps yet: it stays hidden on the TV until you add some.')}</span>}
             {g.apps.map((p) => (
