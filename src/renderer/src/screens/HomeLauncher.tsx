@@ -6,7 +6,7 @@ import { AppOrder } from '../components/AppOrder'
 import { ScreenTimeTab } from './ScreenTimeTab'
 import { GridEditor } from '../components/GridEditor'
 import { HomePreview, QUICK_LABEL, QUICK_NAME, QuickMark, quickApp, quickLabel, quickOnTv } from '../components/HomePreview'
-import { ActionButton, Busy, Confirm, PinBoxes, ReadFailed, ResultNotice, Slider, StatusChip, Toggle, errorText, usePhase } from '../components/ui'
+import { ActionButton, Busy, Confirm, PinBoxes, ReadFailed, ResultNotice, Slider, StatusChip, Toggle, errorText, roveKeys, usePhase } from '../components/ui'
 import { prepareWallpaper, thumbnail } from '../lib/image'
 import { fetchBingDaily } from '../lib/backgrounds'
 import { findPlaces, type Place } from '../lib/places'
@@ -335,9 +335,9 @@ export function HomeLauncher({ markDone, refreshTvs, status, homeSeen, openTab }
         loadError ? <ReadFailed error={loadError} onRetry={() => void load()} /> : <Busy text={t('Asking the TV about CleanMyTV Home')} />
       ) : (
         <>
-          <div className="tabs" role="tablist">
+          <div className="tabs" role="tablist" onKeyDown={(e) => roveKeys(e)}>
             {TABS.map(([id, label]) => (
-              <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} disabled={id !== 'overview' && !ready} title={id !== 'overview' && !ready ? locked : undefined} onClick={() => setTab(id)}>
+              <button key={id} role="tab" aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} className={tab === id ? 'on' : ''} disabled={id !== 'overview' && !ready} title={id !== 'overview' && !ready ? locked : undefined} onClick={() => setTab(id)}>
                 {label}
               </button>
             ))}

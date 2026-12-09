@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { HomeConfig, ScreenDay, ScreenTimeData, TvApp } from '@shared/api'
 import { addDays, appTotals, daysBetween } from '@shared/screentime'
-import { Busy, Confirm, Slider, Toggle, errorText } from '../components/ui'
+import { Busy, Confirm, Slider, Toggle, errorText, roveKeys } from '../components/ui'
 import { ScreenTimeCard } from '../components/HomePreview'
 import { t } from '../lib/i18n'
 
@@ -159,9 +159,9 @@ export function ScreenTimeTab({ cfg, set, apps }: { cfg: HomeConfig; set: SetFn;
       <div className="card">
         <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
           <h2 style={{ margin: 0 }}>{t('Screen time')}</h2>
-          <div className="seg" role="tablist">
+          <div className="seg" role="tablist" onKeyDown={(e) => roveKeys(e)}>
             {periods.map(([id, l]) => (
-              <button key={id} role="tab" aria-selected={period === id} className={period === id ? 'on' : ''} onClick={() => setPeriod(id)}>{l}</button>
+              <button key={id} role="tab" aria-selected={period === id} tabIndex={period === id ? 0 : -1} className={period === id ? 'on' : ''} onClick={() => setPeriod(id)}>{l}</button>
             ))}
           </div>
         </div>

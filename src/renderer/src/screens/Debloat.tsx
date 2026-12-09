@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { ApplyResult, BrokeSteps, CameBack, DebloatEntry, DebloatListSummary, DebloatPlan, PackageState, SymptomId } from '@shared/api'
 import { SYMPTOMS, symptom } from '@shared/symptoms'
 import type { ScreenProps } from '../App'
-import { ActionButton, CheckupCard, Confirm, ReadFailed, ResultNotice, Skeleton, Toggle, UndoToast, errorText, usePhase } from '../components/ui'
+import { ActionButton, CheckupCard, Confirm, ReadFailed, ResultNotice, Skeleton, Toggle, UndoToast, errorText, usePhase, roveKeys } from '../components/ui'
 import { ShareList } from '../components/ShareList'
 import { defaultTick } from '../lib/ticks'
 import { usbOffWhileDebugging } from '../lib/usb'
@@ -250,12 +250,13 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
         {!lists ? (
           listsError ? <ReadFailed error={listsError} onRetry={readLists} /> : <Skeleton rows={4} label={t('Loading lists')} />
         ) : (
-          <div className="list-picker" role="listbox">
+          <div className="list-picker" role="listbox" onKeyDown={(e) => roveKeys(e, 'y')}>
             {visibleLists.map((l) => (
               <button
                 key={l.id}
                 role="option"
                 aria-selected={l.id === listId}
+                tabIndex={l.id === listId || (!visibleLists.some((x) => x.id === listId) && l === visibleLists[0]) ? 0 : -1}
                 className={`list-opt${l.id === listId ? ' selected' : ''}`}
                 onClick={() => setListId(l.id)}
               >
@@ -332,7 +333,7 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
           )}
 
           <div className="toolbar">
-            <div className="seg" role="tablist">
+            <div className="seg" role="tablist" onKeyDown={(e) => roveKeys(e)}>
               {(
                 [
                   ['all', t('All {n}', { n: counts.all })],
@@ -341,7 +342,7 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
                   ['absent', t('Not installed {n}', { n: counts.absent })]
                 ] as [Filter, string][]
               ).map(([f, label]) => (
-                <button key={f} className={filter === f ? 'on' : ''} onClick={() => setFilter(f)}>
+                <button key={f} role="tab" aria-selected={filter === f} tabIndex={filter === f ? 0 : -1} className={filter === f ? 'on' : ''} onClick={() => setFilter(f)}>
                   {label}
                 </button>
               ))}

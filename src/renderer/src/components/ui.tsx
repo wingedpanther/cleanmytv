@@ -528,3 +528,21 @@ export function CheckupCard({ auto }: { auto: boolean }): ReactNode {
     </div>
   )
 }
+
+/**
+ * Arrow keys in a tab bar or a list of options (D23): Left and Right (Up and Down in a list) move to the next
+ * one and pick it, Home and End to the ends. Put it on the group's onKeyDown; Tab enters the group once,
+ * on the picked one, when the others carry tabIndex -1.
+ */
+export function roveKeys(e: React.KeyboardEvent<HTMLElement>, axis: 'x' | 'y' = 'x'): void {
+  const back = axis === 'x' ? 'ArrowLeft' : 'ArrowUp'
+  const next = axis === 'x' ? 'ArrowRight' : 'ArrowDown'
+  if (![back, next, 'Home', 'End'].includes(e.key)) return
+  const items = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role=tab], [role=option]')].filter((b) => !b.disabled)
+  const at = items.indexOf(document.activeElement as HTMLButtonElement)
+  if (at < 0 || !items.length) return
+  e.preventDefault()
+  const to = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : (at + (e.key === next ? 1 : -1) + items.length) % items.length
+  items[to].focus()
+  items[to].click()
+}
