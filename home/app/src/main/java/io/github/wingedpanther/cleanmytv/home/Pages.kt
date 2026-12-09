@@ -131,7 +131,7 @@ private fun tvSettings(): List<Triple<String, String, String>> = listOf(
 )
 
 private fun start(ctx: Context, i: Intent) =
-    runCatching { ctx.startActivity(Intent(i).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { Log.w(TAG, "search: $it") }
+    runCatching { ctx.startActivity(newTask(i)) }.onFailure { Log.w(TAG, "search: $it") }
 
 /** When Search last asked the TV's voice prompt, for the log line in [heard]. */
 private var voiceAsked = 0L

@@ -48,7 +48,7 @@ object Debugging {
 
     /** Android's own screen for it, where Home can't change the setting itself. */
     fun developerOptions(ctx: Context): Intent? =
-        Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        newTask(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
             .takeIf { it.resolveActivity(ctx.packageManager) != null }
 }
 

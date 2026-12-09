@@ -233,7 +233,7 @@ internal fun TextSettings(onEditor: () -> Unit, onClose: () -> Unit) {
     var armOff by remember { mutableStateOf(false) }
     var barFor by remember { mutableIntStateOf(BRIGHTNESS_LINE) }
     val first = remember { FocusRequester() }
-    fun open(i: Intent?) { i ?: return; runCatching { ctx.startActivity(Intent(i).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+    fun open(i: Intent?) { i ?: return; runCatching { ctx.startActivity(newTask(i)) } }
     fun stepper(c: TvSettings.Choice): ((Int) -> Unit)? = c.set?.let { set -> { d -> val i = (c.current + d).coerceIn(0, c.options.size - 1); if (i != c.current) { set(i); tick++ } } }
     val sleepAt by SleepTimer.at.collectAsState()
     val lines = remember(tick, armOff, sleepAt) {

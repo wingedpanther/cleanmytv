@@ -72,7 +72,7 @@ fun SettingsPanel(accent: Color, bau: Boolean = false, onFind: () -> Unit = {}, 
     var cleaning by remember { mutableStateOf(false) }
     fun open(i: Intent?) {
         i ?: return
-        runCatching { ctx.startActivity(Intent(i).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { Log.w(TAG, "panel: $it") }
+        runCatching { ctx.startActivity(newTask(i)) }.onFailure { Log.w(TAG, "panel: $it") }
     }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(if (bau) BAU_INK.copy(alpha = 0.6f) else Color.Transparent).background(Brush.horizontalGradient(0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.6f)))) {

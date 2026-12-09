@@ -677,7 +677,7 @@ internal fun GlassControl(onFind: () -> Unit, onEditor: (() -> Unit)?, onClose: 
     var tick by remember { mutableIntStateOf(0) }
     val first = remember { FocusRequester() }
     var armOff by remember { mutableStateOf(false) }
-    fun open(i: Intent?) { i ?: return; runCatching { ctx.startActivity(Intent(i).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+    fun open(i: Intent?) { i ?: return; runCatching { ctx.startActivity(newTask(i)) } }
     val volume = remember(tick) { TvSettings.volume(ctx) }
     val brightness = remember(tick) { TvSettings.brightness(ctx) }
     val dns = remember(tick) { TvSettings.dns(ctx) }
@@ -810,7 +810,7 @@ private fun GlassBar(c: TvSettings.Choice, changed: () -> Unit) {
     GlassTile(16.dp, Modifier.fillMaxWidth().height(44.dp).onPreviewKeyEvent { e ->
         if (c.set == null || e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
         when (e.key) { Key.DirectionLeft -> { step(-1); true }; Key.DirectionRight -> { step(1); true }; else -> false }
-    }, focusScale = 1.04f, lift = 0.dp, onClick = { if (c.set == null) c.fallback?.let { runCatching { ctx.startActivity(Intent(it).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } }) { f ->
+    }, focusScale = 1.04f, lift = 0.dp, onClick = { if (c.set == null) c.fallback?.let { runCatching { ctx.startActivity(newTask(it)) } } }) { f ->
         val ink = if (f) GLASS_INK else Color.White
         val part = if (c.options.size > 1) c.current / (c.options.size - 1f) else 0f
         Box(Modifier.fillMaxSize()) {

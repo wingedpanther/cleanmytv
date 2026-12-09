@@ -94,7 +94,16 @@ fun quickActions(): Map<String, QuickAction> = listOf(
  * A screen behind a permission Home doesn't hold is skipped, since starting it would only throw.
  */
 fun resolve(ctx: Context, a: QuickAction): Intent? =
-    a.intents.firstOrNull { canStart(ctx, it) }?.let { Intent(it).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+    a.intents.firstOrNull { canStart(ctx, it) }?.let { newTask(it) }
+
+/**
+ * A copy of [i] that starts in its own task. A Settings screen also clears the Settings task first: Settings
+ * keeps the page someone left open earlier, and Back from Wi-Fi would land there instead of on Home.
+ */
+fun newTask(i: Intent): Intent = Intent(i).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).apply {
+    val settings = i.action?.startsWith("android.settings.") == true || i.component?.packageName?.endsWith(".settings") == true
+    if (settings) addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+}
 
 private fun canStart(ctx: Context, i: Intent): Boolean {
     val info = i.resolveActivityInfo(ctx.packageManager, 0) ?: return false
