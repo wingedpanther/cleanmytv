@@ -12,8 +12,8 @@ android {
         // Android 9: the Mi Box S and nearly every TV still in use.
         minSdk = 26
         targetSdk = 36
-        versionCode = 100
-        versionName = "1.13.62"
+        versionCode = 101
+        versionName = "1.13.63"
     }
 
     buildTypes {
