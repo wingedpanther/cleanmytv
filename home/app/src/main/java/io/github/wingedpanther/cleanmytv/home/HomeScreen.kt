@@ -182,6 +182,15 @@ private fun onAccent(c: Color): Color = if (c.luminance() > 0.36f) GROUND else T
  * 1.7.5 it was always the default green-black, which tinted a black background green (#102). A light
  * background is darkened first, so text over the shade still reads.
  */
+/** The shade up from the bottom, and in Shelf the one down from the top, at [alpha] of their set strength. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.shades(cfg: HomeConfig, alpha: Float) {
+    if (alpha <= 0f) return
+    if (cfg.shadeBottom > 0 && cfg.shadeBottomReach > 0)
+        drawRect(Brush.verticalGradient(1f - cfg.shadeBottomReach / 100f to Color.Transparent, 1f to scrim(cfg, cfg.shadeBottom / 100f * alpha)))
+    if (cfg.layout == "shelf" && cfg.shadeTop > 0 && cfg.shadeTopReach > 0)
+        drawRect(Brush.verticalGradient(0f to scrim(cfg, cfg.shadeTop / 100f * alpha), cfg.shadeTopReach / 100f to Color.Transparent))
+}
+
 private fun scrim(cfg: HomeConfig, alpha: Float): Color {
     val g = Color(cfg.background)
     return (if (g.luminance() > 0.2f) lerp(g, Color.Black, 0.75f) else g).copy(alpha = alpha)
@@ -626,23 +635,33 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
         // slate when there's no wallpaper or the owner picked it; over a wallpaper it lays a scrim so the headline
         // and tray read.
         val glass = cfg.layout == "glass"
-        if (text) Unit
+        // The shades keep text readable over the photo. Each one is a full-screen pass for the GPU on every frame,
+        // and Shelf's two made it the slowest layout on a Mi Box 4 (~65 ms a frame). Over a still wallpaper they go
+        // in the wallpaper's own layer, which the GPU keeps, so a frame draws that one picture. Not under a moving
+        // colour wash or during the intro, which would repaint that layer on every frame.
+        // Carousel and Fan paint their own room over the whole screen, so nothing under it is drawn.
+        val roomed = cfg.layout == "carousel" || cfg.layout == "fan"
+        val shaded = !text && !glass && !roomed
+        val baked = shaded && wallpaper != null && !fireWall && !(cfg.followColour && cfg.wash > 0) && intro.value >= 1f
+        if (text || roomed) Unit
         else if (glass && cfg.glassBackdrop == "slate") GlassBackdrop()
         else if (fireWall) {
             FireWallpaper(cfg, motion)
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = cfg.wallpaperDim / 100f)))
         } else wallpaper?.let {
-            Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = cfg.wallpaperDim / 100f)))
+            Box(Modifier.fillMaxSize().graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent { drawContent(); if (baked) shades(cfg, shown) }) {
+                Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = cfg.wallpaperDim / 100f)))
+            }
         } ?: run { if (glass) GlassBackdrop() }
         if (glassOnPhoto) GlassScrim()
         IntroLayer(intro)
         // The focused app's colour washes in from the top; the wallpaper still shows through.
         // Drawn in the draw phase, so the fading colour doesn't redraw the whole screen each frame.
-        if (!text && !glass && cfg.followColour && cfg.wash > 0) Box(Modifier.fillMaxSize().drawBehind {
+        if (!text && !glass && !roomed && cfg.followColour && cfg.wash > 0) Box(Modifier.fillMaxSize().drawBehind {
             drawRect(Brush.verticalGradient(0f to tint.copy(alpha = tint.alpha * cfg.wash / 100f), cfg.washReach / 100f to Color.Transparent))
         })
-        if (!text && !glass && cfg.snow) {
+        if (!text && !glass && !roomed && cfg.snow) {
             // Still while anything is open over Home, and with the TV's animations off.
             val menus = openFolder != null || menuFor != null || showInputs || showPanel || showThemes || showTimer || showUpdate || showDebugging || showGuest || watchMenu != null || showFind || showAllApps || panelPin || editPin
             Snow(running = resumed() && motion && !menus)
@@ -654,9 +673,8 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
         }
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown }) {
             // Rows sit over the lower half of the photo; a ground-tinted shade keeps their names readable.
-            if (!text && !glass && cfg.shadeBottom > 0 && cfg.shadeBottomReach > 0) {
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(1f - cfg.shadeBottomReach / 100f to Color.Transparent, 1f to scrim(cfg, cfg.shadeBottom / 100f))))
-            }
+            // Otherwise both shades share a layer of their own, which the GPU also keeps: one pass instead of two.
+            if (shaded && !baked) Box(Modifier.fillMaxSize().graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawBehind { shades(cfg, 1f) })
             // The music bars and what sits at the bottom of the screen (L1, #176). Layouts lift their bottom row by the
             // bars' usual height, 12% of the screen, never more, so a taller setting can't squash them. In Glass, Grid,
             // Carousel and Fan the bars are drawn behind the content, so taller bars rise behind the dock and the cards
@@ -917,9 +935,6 @@ internal class Ui(
 @Composable
 private fun ShelfLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (QuickAction) -> Unit) {
     val cfg = ui.cfg
-    if (cfg.shadeTop > 0 && cfg.shadeTopReach > 0) {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to scrim(cfg, cfg.shadeTop / 100f), cfg.shadeTopReach / 100f to Color.Transparent)))
-    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val open = maxHeight * (cfg.topSpace / 100f)
         Column(Modifier.fillMaxSize()) {
