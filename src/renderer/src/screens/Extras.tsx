@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { AppSize, AppSizes, ApplyResult, BackupPreview, SystemState, TvHealth } from '@shared/api'
 import type { ScreenProps } from '../App'
-import { Busy, Confirm, ResultNotice, Skeleton, errorText } from '../components/ui'
+import { Busy, Confirm, ReadFailed, ResultNotice, Skeleton, errorText } from '../components/ui'
 import { t } from '../lib/i18n'
 
 const ADGUARD = 'dns.adguard-dns.com'
@@ -25,12 +25,14 @@ export function Extras({ markDone }: ScreenProps): ReactNode {
   const [busy, setBusy] = useState<string | null>(null)
   const [dnsHost, setDnsHost] = useState('')
   const [askReboot, setAskReboot] = useState(false)
+  const [readError, setReadError] = useState<string | null>(null)
 
   const refresh = (): void => {
+    setReadError(null)
     window.cytv.systemState().then((s) => {
       setSys(s)
       if (s.privateDnsMode === 'hostname' && s.privateDnsHost && s.privateDnsHost !== ADGUARD) setDnsHost(s.privateDnsHost)
-    })
+    }, (e) => setReadError(errorText(e)))
   }
   useEffect(refresh, [])
 
@@ -48,7 +50,7 @@ export function Extras({ markDone }: ScreenProps): ReactNode {
     }
   }
 
-  if (!sys) return <Busy text={t("Reading the TV's settings")} />
+  if (!sys) return readError ? <ReadFailed error={readError} onRetry={refresh} /> : <Busy text={t("Reading the TV's settings")} />
 
   const dnsOn = sys.privateDnsMode === 'hostname' && !!sys.privateDnsHost
   const scale = Number(sys.animationScale === 'null' ? 1 : sys.animationScale)
@@ -220,7 +222,7 @@ function Health({ onRestart }: { onRestart: () => void }): ReactNode {
   }
   useEffect(read, [])
 
-  if (error) return <div className="card"><h2>{t('Health')}</h2><div className="notice warn" style={{ marginBottom: 0 }}>{error}</div></div>
+  if (error) return <div className="card"><h2>{t('Health')}</h2><ReadFailed error={error} onRetry={read} /></div>
   if (!h) return <div className="card"><h2>{t('Health')}</h2><Skeleton rows={3} label={t("Reading the TV's health")} /></div>
 
   const lowMem = h.memTotalMb > 0 && h.memFreeMb / h.memTotalMb < LOW_MEM

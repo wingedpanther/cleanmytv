@@ -103,6 +103,16 @@ export function ResultNotice({ result, onDismiss }: { result: ApplyResult | null
   )
 }
 
+/** A read from the TV that failed: what went wrong and a way to ask again, instead of a spinner that never ends (D9). */
+export function ReadFailed({ error, onRetry }: { error: string; onRetry: () => void }): ReactNode {
+  return (
+    <div className="notice error" role="alert">
+      <p style={{ margin: '0 0 8px' }}>{error}</p>
+      <button className="btn small" onClick={onRetry}>{t('Try again')}</button>
+    </div>
+  )
+}
+
 export function Busy({ text }: { text: string }): ReactNode {
   return (
     <div className="row muted">

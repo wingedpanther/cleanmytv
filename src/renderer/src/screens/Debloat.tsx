@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { ApplyResult, BrokeSteps, CameBack, DebloatEntry, DebloatListSummary, DebloatPlan, PackageState, SymptomId } from '@shared/api'
 import { SYMPTOMS, symptom } from '@shared/symptoms'
 import type { ScreenProps } from '../App'
-import { ActionButton, CheckupCard, Confirm, ResultNotice, Skeleton, Toggle, UndoToast, errorText, usePhase } from '../components/ui'
+import { ActionButton, CheckupCard, Confirm, ReadFailed, ResultNotice, Skeleton, Toggle, UndoToast, errorText, usePhase } from '../components/ui'
 import { ShareList } from '../components/ShareList'
 import { defaultTick } from '../lib/ticks'
 import { usbOffWhileDebugging } from '../lib/usb'
@@ -41,14 +41,17 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
   }
   useEffect(refreshBack, [status.host])
 
-  useEffect(() => {
+  const [listsError, setListsError] = useState<string | null>(null)
+  const readLists = (): void => {
+    setListsError(null)
     // Keep the order lists() gives: matches, then the TV's own brand, with "My TV is not listed" on top.
     window.cytv.lists().then((l) => {
       setLists(l)
       const best = l.find((x) => x.score > 0)
       if (best) setListId(best.id)
-    })
-  }, [status.host])
+    }, (e) => setListsError(errorText(e)))
+  }
+  useEffect(readLists, [status.host]) // eslint-disable-line react-hooks/exhaustive-deps
 
   /** quiet: a reload after Apply or Restore keeps the table on screen instead of the placeholder. */
   async function loadPlan(id: string, quiet = false): Promise<void> {
@@ -244,7 +247,7 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
           <input type="search" placeholder={t('Search brand or model')} value={query} onChange={(e) => setQuery(e.target.value)} style={{ width: 240 }} />
         </div>
         {!lists ? (
-          <Skeleton rows={4} label={t('Loading lists')} />
+          listsError ? <ReadFailed error={listsError} onRetry={readLists} /> : <Skeleton rows={4} label={t('Loading lists')} />
         ) : (
           <div className="list-picker" role="listbox">
             {visibleLists.map((l) => (

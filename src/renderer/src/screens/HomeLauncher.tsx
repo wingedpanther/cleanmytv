@@ -5,7 +5,7 @@ import { AppOrder } from '../components/AppOrder'
 import { ScreenTimeTab } from './ScreenTimeTab'
 import { GridEditor } from '../components/GridEditor'
 import { HomePreview, QUICK_LABEL, QUICK_NAME, QuickMark, quickApp, quickLabel, quickOnTv } from '../components/HomePreview'
-import { ActionButton, Busy, Confirm, PinBoxes, ResultNotice, Slider, StatusChip, Toggle, errorText, usePhase } from '../components/ui'
+import { ActionButton, Busy, Confirm, PinBoxes, ReadFailed, ResultNotice, Slider, StatusChip, Toggle, errorText, usePhase } from '../components/ui'
 import { prepareWallpaper, thumbnail } from '../lib/image'
 import { fetchBingDaily } from '../lib/backgrounds'
 import { findPlaces, type Place } from '../lib/places'
@@ -58,7 +58,9 @@ export function HomeLauncher({ markDone, refreshTvs, status, homeSeen, openTab }
   const pending = useRef<Partial<HomeConfig>>({})
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
+  const [loadError, setLoadError] = useState<string | null>(null)
   async function load(): Promise<void> {
+    setLoadError(null)
     try {
       const h = await window.cytv.homeStatus()
       setHome(h)
@@ -73,6 +75,7 @@ export function HomeLauncher({ markDone, refreshTvs, status, homeSeen, openTab }
       }
     } catch (e) {
       setResult({ ok: false, summary: errorText(e), warnings: [] })
+      setLoadError(errorText(e))
     }
   }
   useEffect(() => {
@@ -301,7 +304,8 @@ export function HomeLauncher({ markDone, refreshTvs, status, homeSeen, openTab }
       <p className="lede">
         {t("CleanMyTV Home is the TV's new home screen: no ads, your apps, your layout. Install it once, then change anything here; the TV shows it straight away and keeps it after a reboot. The stock launcher is one click away on the Overview tab.")}
       </p>
-      <ResultNotice result={result} onDismiss={() => setResult(null)} />
+      {/* With nothing read yet, the error shows once, with Try again, below. */}
+      {!(loadError && !home) && <ResultNotice result={result} onDismiss={() => setResult(null)} />}
       {stockPick && !busy && (
         <StockPicker
           pick={stockPick}
@@ -316,7 +320,7 @@ export function HomeLauncher({ markDone, refreshTvs, status, homeSeen, openTab }
       )}
 
       {!home ? (
-        <Busy text={t('Asking the TV about CleanMyTV Home')} />
+        loadError ? <ReadFailed error={loadError} onRetry={() => void load()} /> : <Busy text={t('Asking the TV about CleanMyTV Home')} />
       ) : (
         <>
           <div className="tabs" role="tablist">
