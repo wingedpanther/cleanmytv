@@ -56,7 +56,6 @@ object CameBack {
 fun CameBackDialog(back: List<String>, accent: Color, onClose: () -> Unit) {
     val ctx = LocalContext.current
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     val names = remember(back) { back.map { CameBack.label(ctx, it) }.sorted() }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.82f)), contentAlignment = Alignment.Center) {
@@ -71,5 +70,6 @@ fun CameBackDialog(back: List<String>, accent: Color, onClose: () -> Unit) {
                 UpdateButton(tr("OK"), accent, Modifier.focusRequester(first).padding(top = 4.dp)) { onClose() }
             }
         }
+        LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos { }; runCatching { first.requestFocus() } }
     }
 }

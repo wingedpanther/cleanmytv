@@ -1,5 +1,14 @@
 package io.github.wingedpanther.cleanmytv.home
 
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,7 +62,9 @@ fun UpdateDialog(release: HomeRelease, accent: Color, onClose: () -> Unit) {
     val progress by Updates.progress.collectAsState()
     var busy by remember { mutableStateOf(false) }
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { Updates.said(""); runCatching { first.requestFocus() } }
+    LaunchedEffect(Unit) { Updates.said("") }
+    val notes = rememberScrollState()
+    var notesFocused by remember { mutableStateOf(false) }
     // Looked at again while the dialog is open: the owner may have just allowed it in Settings.
     var allowed by remember { mutableStateOf(Updates.allowed(ctx)) }
     LaunchedEffect(Unit) {
@@ -71,12 +82,23 @@ fun UpdateDialog(release: HomeRelease, accent: Color, onClose: () -> Unit) {
                 Text("CleanMyTV Home ${release.version}", color = UPDATE_TEXT, fontSize = 22.sp, fontWeight = FontWeight.Medium)
                 Text(tr("You have {version}. Your settings, rows and wallpaper stay as they are.", "version" to Updates.installed(ctx)), color = UPDATE_MUTED, fontSize = 14.sp)
                 Text(tr("What's new"), color = UPDATE_TEXT, fontSize = 16.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 4.dp))
-                // Focusable, so the arrows scroll the notes before they reach the buttons.
+                // Focusable, with a ring when it has focus: Up and Down scroll the notes, and once they're at the end
+                // Down goes on to the buttons (H19). A focused scroll box doesn't move with the arrows by itself.
                 Text(
                     release.notes.ifBlank { tr("No notes for this release.") },
                     color = UPDATE_MUTED, fontSize = 14.sp,
                     modifier = Modifier.fillMaxWidth().height(260.dp).background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(12.dp))
-                        .focusable().verticalScroll(rememberScrollState()).padding(14.dp)
+                        .border(2.dp, if (notesFocused) accent else Color.Transparent, RoundedCornerShape(12.dp))
+                        .onFocusChanged { notesFocused = it.isFocused }
+                        .onKeyEvent { e ->
+                            if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+                            when {
+                                e.key == Key.DirectionDown && notes.canScrollForward -> { scope.launch { notes.animateScrollBy(140f) }; true }
+                                e.key == Key.DirectionUp && notes.canScrollBackward -> { scope.launch { notes.animateScrollBy(-140f) }; true }
+                                else -> false
+                            }
+                        }
+                        .focusable().verticalScroll(notes).padding(14.dp)
                 )
                 if (progress.isNotEmpty()) Text(progress, color = accent, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -94,6 +116,8 @@ fun UpdateDialog(release: HomeRelease, accent: Color, onClose: () -> Unit) {
                 }
             }
         }
+        // Inside the dialog: asked for outside, it ran before the buttons existed and focus was nowhere (H19).
+        LaunchedEffect(Unit) { withFrameNanos { }; runCatching { first.requestFocus() } }
     }
 }
 
