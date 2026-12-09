@@ -542,7 +542,6 @@
   "Turn off at": "Desligar às",
   "What should holding {button} down do?": "O que segurar o botão {button} deve fazer?",
   "When held": "Ao segurar",
-  "{n} apps CleanMyTV switched off are on again, probably after a system update.": "{n} apps desativados pelo CleanMyTV estão ativos de novo, provavelmente após uma atualização do sistema.",
   "Some apps came back": "Alguns apps voltaram",
   "To switch them off again, connect CleanMyTV on your computer and open Clean up.": "Para desativá-los de novo, conecte o CleanMyTV no seu computador e abra Limpeza.",
   "OK": "OK",
@@ -853,5 +852,9 @@
   "Grid": "Grade",
   "Grid shows the blocks where you put them in the CleanMyTV app on your computer. Arrange them there.": "A Grade mostra os blocos onde você os colocou no app CleanMyTV do computador. Organize-os por lá.",
   "Needs usage access. CleanMyTV on a computer turns it on when you pick this layout there.": "Precisa de acesso ao uso. O CleanMyTV no computador ativa isso quando você escolhe este layout lá.",
-  "More time needs a PIN. Set one under App lock.": "Mais tempo precisa de um PIN. Defina um em Bloqueio de apps."
+  "More time needs a PIN. Set one under App lock.": "Mais tempo precisa de um PIN. Defina um em Bloqueio de apps.",
+  "Wi-Fi": "Wi-Fi",
+  "Ethernet": "Ethernet",
+  "Bluetooth": "Bluetooth",
+  "{n} {n|app|apps} CleanMyTV switched off {n|is|are} on again, probably after a system update.": "{n} {n|app desativado|apps desativados} pelo CleanMyTV {n|está ativo|estão ativos} de novo, provavelmente após uma atualização do sistema."
 }

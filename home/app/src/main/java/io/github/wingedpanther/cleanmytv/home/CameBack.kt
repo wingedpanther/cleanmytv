@@ -63,7 +63,7 @@ fun CameBackDialog(back: List<String>, accent: Color, onClose: () -> Unit) {
             Column(Modifier.width(620.dp).background(HomeColours.panel.copy(alpha = 0.95f), RoundedCornerShape(20.dp)).padding(26.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(tr("Some apps came back"), color = Color(0xFFF0EBE5), fontSize = 22.sp, fontWeight = FontWeight.Medium)
                 Text(
-                    tr("{n} apps CleanMyTV switched off are on again, probably after a system update.", "n" to names.size.toString()),
+                    tr("{n} {n|app|apps} CleanMyTV switched off {n|is|are} on again, probably after a system update.", "n" to names.size.toString()),
                     color = Color(0xFFD7CFC4), fontSize = 15.sp
                 )
                 Text(names.take(8).joinToString(", ") + if (names.size > 8) ", …" else "", color = Color(0xFFD7CFC4), fontSize = 14.sp)

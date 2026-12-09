@@ -222,7 +222,7 @@ fun ScreenTimeCardBody(s: ScreenSummary?, c: CardColours) {
                 Text(tr("Yesterday: {time}", "time" to ScreenTime.words(y.total)), color = c.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        UseBars(s.week.map { it.total }, s.week.map { it.day.format(WEEKDAY) }, c.bars, Modifier.width(150.dp).fillMaxHeight(), scaleLabel = false, labelSize = 11f, muted = c.muted)
+        UseBars(s.week.map { it.total }, s.week.map { it.day.format(WEEKDAY) }, c.bars, Modifier.width(150.dp).fillMaxHeight(), scaleLabel = false, labelSize = 12f, muted = c.muted)
         Spacer(Modifier.width(20.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (s.top.isEmpty()) Text(tr("Nothing on yet today."), color = c.muted, fontSize = 13.sp)

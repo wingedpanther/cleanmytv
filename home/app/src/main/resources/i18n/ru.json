@@ -542,7 +542,6 @@
   "Turn off at": "Выключать в",
   "What should holding {button} down do?": "Что делать при удержании {button}?",
   "When held": "При удержании",
-  "{n} apps CleanMyTV switched off are on again, probably after a system update.": "Снова включены приложения, которые CleanMyTV отключил ({n}). Скорее всего, после обновления системы.",
   "Some apps came back": "Некоторые приложения вернулись",
   "To switch them off again, connect CleanMyTV on your computer and open Clean up.": "Чтобы снова их отключить, подключите CleanMyTV на компьютере и откройте «Очистка».",
   "OK": "ОК",
@@ -853,5 +852,9 @@
   "Grid": "Сетка",
   "Grid shows the blocks where you put them in the CleanMyTV app on your computer. Arrange them there.": "Сетка показывает блоки там, где вы разместили их в приложении CleanMyTV на компьютере. Расставляйте их там.",
   "Needs usage access. CleanMyTV on a computer turns it on when you pick this layout there.": "Нужен доступ к статистике использования. CleanMyTV на компьютере включит его, когда вы выберете там этот макет.",
-  "More time needs a PIN. Set one under App lock.": "Чтобы добавить время, нужен PIN-код. Задайте его в разделе «Блокировка приложений»."
+  "More time needs a PIN. Set one under App lock.": "Чтобы добавить время, нужен PIN-код. Задайте его в разделе «Блокировка приложений».",
+  "Wi-Fi": "Wi-Fi",
+  "Ethernet": "Ethernet",
+  "Bluetooth": "Bluetooth",
+  "{n} {n|app|apps} CleanMyTV switched off {n|is|are} on again, probably after a system update.": "Снова включены приложения, которые CleanMyTV отключил ({n}). Скорее всего, после обновления системы."
 }

@@ -51,9 +51,9 @@ val SCREENSAVER = ComponentName("com.android.systemui", "com.android.systemui.So
 
 fun quickActions(): Map<String, QuickAction> = listOf(
     QuickAction("inputs", tr("Inputs"), Icons.Outlined.Input, emptyList()),
-    QuickAction("wifi", "Wi-Fi", Icons.Outlined.Wifi, listOf(settings(Settings.ACTION_WIFI_SETTINGS))),
+    QuickAction("wifi", tr("Wi-Fi"), Icons.Outlined.Wifi, listOf(settings(Settings.ACTION_WIFI_SETTINGS))),
     // Android TV keeps Bluetooth under "Remotes & accessories"; phones have the plain settings screen.
-    QuickAction("bluetooth", "Bluetooth", Icons.Outlined.Bluetooth, listOf(
+    QuickAction("bluetooth", tr("Bluetooth"), Icons.Outlined.Bluetooth, listOf(
         settings(Settings.ACTION_BLUETOOTH_SETTINGS),
         Intent("com.google.android.intent.action.CONNECT_INPUT"),
         Intent().setComponent(ComponentName("com.android.tv.settings", "com.android.tv.settings.accessories.AddAccessoryActivity")),

@@ -471,8 +471,8 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
         HomeConfig.quickApp(id)?.let { p -> byPkg[p]?.let { appAction(it, quickIcons[p]) } } ?: all[id]?.let { a ->
             val b = when {
                 id != "wifi" -> a
-                net.vpn -> a.copy(label = "${if (net.cable) "Ethernet" else a.label} · VPN", icon = if (net.cable) Icons.Outlined.VpnLock else Icons.Outlined.WifiLock)
-                net.cable -> a.copy(label = "Ethernet", icon = Icons.Outlined.SettingsEthernet)
+                net.vpn -> a.copy(label = "${if (net.cable) tr("Ethernet") else a.label} · VPN", icon = if (net.cable) Icons.Outlined.VpnLock else Icons.Outlined.WifiLock)
+                net.cable -> a.copy(label = tr("Ethernet"), icon = Icons.Outlined.SettingsEthernet)
                 else -> a
             }
             cfg.names[id]?.let { b.copy(label = it) } ?: b
@@ -1831,7 +1831,8 @@ private val SQUIRCLE = GenericShape { size, _ ->
 /** "New" on an app installed in the last day, while new apps have somewhere to go. Dark like the lock. */
 @Composable
 private fun NewBadge(modifier: Modifier) {
-    Text(tr("New"), color = TEXT, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+    // 12 sp is the smallest text on Home: smaller doesn't read from the sofa (H21).
+    Text(tr("New"), color = TEXT, fontSize = 12.sp, fontWeight = FontWeight.Bold,
         modifier = modifier.padding(6.dp).background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 2.dp))
 }
 
@@ -1910,7 +1911,7 @@ private fun GeneratedTile(app: TvApp, big: Boolean, named: Boolean) {
             else -> Column(Modifier.padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Image(app.art, null, Modifier.size(icon))
                 Spacer(Modifier.height(5.dp))
-                Text(app.label, color = TEXT, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(app.label, color = TEXT, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

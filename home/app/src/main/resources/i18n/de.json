@@ -542,7 +542,6 @@
   "Turn off at": "Ausschalten um",
   "What should holding {button} down do?": "Was soll {button} beim Gedrückthalten tun?",
   "When held": "Beim Halten",
-  "{n} apps CleanMyTV switched off are on again, probably after a system update.": "{n} Apps, die CleanMyTV ausgeschaltet hat, sind wieder an, wahrscheinlich nach einem Systemupdate.",
   "Some apps came back": "Einige Apps sind zurück",
   "To switch them off again, connect CleanMyTV on your computer and open Clean up.": "Um sie wieder auszuschalten, verbinde CleanMyTV auf deinem Computer und öffne Bereinigen.",
   "OK": "OK",
@@ -853,5 +852,9 @@
   "Grid": "Raster",
   "Grid shows the blocks where you put them in the CleanMyTV app on your computer. Arrange them there.": "Raster zeigt die Blöcke dort, wo du sie in der CleanMyTV-App auf deinem Computer platziert hast. Ordne sie dort an.",
   "Needs usage access. CleanMyTV on a computer turns it on when you pick this layout there.": "Braucht Zugriff auf die Nutzungsdaten. CleanMyTV am Computer schaltet ihn ein, wenn du dieses Layout dort wählst.",
-  "More time needs a PIN. Set one under App lock.": "Mehr Zeit braucht eine PIN. Lege sie unter App-Sperre fest."
+  "More time needs a PIN. Set one under App lock.": "Mehr Zeit braucht eine PIN. Lege sie unter App-Sperre fest.",
+  "Wi-Fi": "WLAN",
+  "Ethernet": "Ethernet",
+  "Bluetooth": "Bluetooth",
+  "{n} {n|app|apps} CleanMyTV switched off {n|is|are} on again, probably after a system update.": "{n} {n|App|Apps}, die CleanMyTV ausgeschaltet hat, {n|ist|sind} wieder an, wahrscheinlich nach einem Systemupdate."
 }

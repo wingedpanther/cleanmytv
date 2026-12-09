@@ -179,8 +179,8 @@ object TvSettings {
         val net = cm.activeNetwork ?: return tr("Not connected")
         val caps = cm.getNetworkCapabilities(net)
         val kind = when {
-            caps?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true -> "Ethernet"
-            caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> "Wi-Fi"
+            caps?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true -> tr("Ethernet")
+            caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> tr("Wi-Fi")
             else -> tr("Connected")
         }
         val ip = cm.getLinkProperties(net)?.linkAddresses?.firstOrNull { it.address is Inet4Address }?.address?.hostAddress
