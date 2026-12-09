@@ -46,6 +46,8 @@ export function HomeLauncher({ markDone, refreshTvs, status, homeSeen, openTab }
   const [apps, setApps] = useState<TvApp[] | null>(null)
   const [tab, setTab] = useState<Tab>('overview')
   const [busy, setBusy] = useState<string | null>(null)
+  const stopThemes = useRef(false)
+  const [themesRunning, setThemesRunning] = useState(false)
   const [result, setResult] = useState<ApplyResult | null>(null)
   const [saving, setSaving] = useState(false)
   /** The last send failed: the change waits in `pending` for Try again or the next change (D15). */
@@ -159,12 +161,19 @@ export function HomeLauncher({ markDone, refreshTvs, status, homeSeen, openTab }
   async function themesToTv(): Promise<void> {
     const total = BUILT_IN_THEMES.length * THEME_PICTURES
     setResult(null)
+    stopThemes.current = false
+    setThemesRunning(true)
     try {
       setBusy(t('Putting the themes on the TV'))
       await window.cytv.themePackBegin()
       let i = 0
       for (const theme of BUILT_IN_THEMES) {
         for (let n = 0; n < THEME_PICTURES; n++) {
+          // Stop lands before the next picture, and the upload isn't finished, so the TV keeps the themes it had (D11).
+          if (stopThemes.current) {
+            setResult({ ok: true, summary: t('Stopped. The TV kept the themes it had.'), warnings: [] })
+            return
+          }
           setBusy(t('Putting the themes on the TV: picture {i} of {total}', { i: ++i, total }))
           const jpeg = paintWallpaper(withPicture(theme.paint, n), `${theme.id}-${n}.jpg`).base64
           await window.cytv.themePackPut({ id: theme.id, name: theme.name, look: theme.look, picture: n, jpeg })
@@ -180,6 +189,7 @@ export function HomeLauncher({ markDone, refreshTvs, status, homeSeen, openTab }
       setResult({ ok: false, summary: errorText(e), warnings: [] })
     } finally {
       setBusy(null)
+      setThemesRunning(false)
     }
   }
 
@@ -315,8 +325,9 @@ export function HomeLauncher({ markDone, refreshTvs, status, homeSeen, openTab }
         />
       )}
       {busy && (
-        <div className="notice">
+        <div className="notice row between">
           <Busy text={busy} />
+          {themesRunning && <button className="btn ghost" onClick={() => { stopThemes.current = true }}>{t('Stop')}</button>}
         </div>
       )}
 

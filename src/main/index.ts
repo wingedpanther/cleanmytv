@@ -15,6 +15,7 @@ import { discover, stopDiscovery } from './discover'
 import { localSubnets, scan } from './scan'
 import { reconnect } from './reconnect'
 import { bootCheck } from './bootcheck'
+import * as stops from './stop'
 import { check as checkUpdate, isNewer, type UpdateCache } from './updates'
 import * as updater from './updater'
 import { toJpeg } from './picture'
@@ -171,6 +172,7 @@ const handlers: Omit<Handlers, 'onLog' | 'onProgress' | 'onStatus'> = {
   lastHost: async () => readSettings().lastHost ?? null,
   checkAdbClosed: (host) => system.adbClosed(host),
   bootCheck: () => bootCheck(),
+  stopJob: async (job) => stops.stop(String(job)),
   checkUpdate: async (force) => {
     const s = readSettings()
     const { info, cache } = await checkUpdate(app.getVersion(), s.update ?? {}, Date.now(), fetch, force === true || !askedGitHub)

@@ -163,6 +163,7 @@ export function Sideload(_props: ScreenProps): ReactNode {
           <div className="row">
             <ActionButton phase={phase} primary label={info.installed ? t('Update on the TV') : t('Install on the TV')} busyLabel={t('Installing')} doneLabel={t('Installed')} disabled={busy} onClick={() => void install()} />
             {!busy && <button className="btn ghost" onClick={() => { setInfo(null); setPath(null) }}>{t('Cancel')}</button>}
+            {phase === 'busy' && sent !== null && <button className="btn ghost" onClick={() => void window.cytv.stopJob('sideload')}>{t('Stop')}</button>}
           </div>
           {phase === 'busy' && sending}
         </div>

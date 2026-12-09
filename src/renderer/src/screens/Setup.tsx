@@ -502,6 +502,7 @@ function WaitingForAllow(): ReactNode {
           })}
         </p>
         <Busy text={t('Waiting for the TV')} />
+        <button className="btn ghost" style={{ marginTop: 10 }} onClick={() => void window.cytv.disconnect()}>{t('Stop waiting')}</button>
       </div>
     </div>
   )

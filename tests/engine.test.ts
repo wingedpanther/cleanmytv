@@ -79,6 +79,24 @@ describe('talking to a TV', () => {
     }
   })
 
+  it('stops waiting for Allow at once when told to (D11)', async () => {
+    const shy = newTv()
+    shy.autoAccept = false
+    const other = await startFakeAdbd(shy)
+    try {
+      const started = Date.now()
+      const waiting = T.connect(`127.0.0.1:${other.port}`)
+      for (let i = 0; i < 50 && T.getStatus().state !== 'waiting-auth'; i++) await new Promise((r) => setTimeout(r, 20))
+      expect(T.getStatus().state).toBe('waiting-auth')
+      T.disconnect()
+      expect((await waiting).state).toBe('idle')
+      expect(Date.now() - started).toBeLessThan(3000)
+    } finally {
+      other.server.close()
+    }
+    expect((await T.connect(`127.0.0.1:${port}`)).state).toBe('connected')
+  })
+
   it('uploads in chunks that fit a 4 KB TV and reads files back', async () => {
     const data = randomBytes(50_000)
     await T.pushB64('test', data, '/data/local/tmp/x.bin')
@@ -86,6 +104,14 @@ describe('talking to a TV', () => {
     const back = await T.pullB64('/data/local/tmp/x.bin')
     expect(back?.equals(data)).toBe(true)
     expect(await T.pullB64('/data/local/tmp/missing')).toBeNull()
+  })
+
+  it('stops an upload between chunks and leaves no part file (D11)', async () => {
+    let chunks = 0
+    await expect(T.pushB64('test', randomBytes(50_000), '/data/local/tmp/stop.bin', () => { chunks++ }, () => chunks >= 2)).rejects.toThrow(/Stopped/)
+    expect(chunks).toBe(2)
+    expect(tv.files.has('/data/local/tmp/stop.bin.b64')).toBe(false)
+    expect(tv.files.has('/data/local/tmp/stop.bin')).toBe(false)
   })
 
   it('refuses shell syntax in names', () => {

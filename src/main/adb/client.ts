@@ -85,6 +85,8 @@ export interface ConnectOptions {
   idleMs?: number
   /** How long the TV gets to answer that check before the connection counts as lost. */
   probeMs?: number
+  /** Aborting it closes the connection, even while it waits for Allow (D11). */
+  signal?: AbortSignal
 }
 
 export class AdbClient {
@@ -126,6 +128,8 @@ export class AdbClient {
   }
 
   private async open(opts: ConnectOptions): Promise<void> {
+    if (opts.signal?.aborted) throw new AdbError('disconnected.', 'closed')
+    opts.signal?.addEventListener('abort', () => this.close(), { once: true })
     const port = opts.port ?? 5555
     this.socket = await new Promise<Socket>((resolve, reject) => {
       const s = tcpConnect({ host: opts.host, port })

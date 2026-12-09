@@ -1568,5 +1568,11 @@
   "Set {host} anyway": "Всё равно задать {host}",
   "See which": "Показать какие",
   "The download didn't match the copy CleanMyTV expects, so it wasn't used. Try again; if it keeps happening, something on the network is changing it.": "Загруженный файл не совпал с копией, которую ожидает CleanMyTV, поэтому он не использован. Попробуйте ещё раз; если повторяется, что-то в сети его меняет.",
-  "That download is only for building CleanMyTV Home from source.": "Эта загрузка нужна только для сборки CleanMyTV Home из исходного кода."
+  "That download is only for building CleanMyTV Home from source.": "Эта загрузка нужна только для сборки CleanMyTV Home из исходного кода.",
+  "Stopped. Nothing was installed.": "Остановлено. Ничего не установлено.",
+  "Stopped waiting. The TV restarts on its own; connect again from Setup once it's up.": "Ожидание остановлено. Телевизор перезагрузится сам; подключитесь снова в настройке, когда он включится.",
+  "Stopped checking. The TV is back on the network.": "Проверка остановлена. Телевизор снова в сети.",
+  "Stopped. The TV kept the themes it had.": "Остановлено. На телевизоре остались прежние темы.",
+  "Stop waiting": "Не ждать",
+  "Stop": "Остановить"
 }

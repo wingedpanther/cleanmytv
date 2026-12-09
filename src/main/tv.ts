@@ -41,6 +41,9 @@ export function report(s: ConnStatus): ConnStatus {
  */
 let attempt = 0
 
+/** The connect in progress: Disconnect (or Stop waiting) ends it at once, even while the TV asks for Allow. */
+let pending: AbortController | null = null
+
 export async function connect(host: string): Promise<ConnStatus> {
   host = host.trim()
   disconnect()
@@ -53,12 +56,15 @@ export async function connect(host: string): Promise<ConnStatus> {
     if (!m || (m[2] && (Number(m[2]) < 1 || Number(m[2]) > 65535))) {
       return setStatus({ state: 'error', host, error: t('That is not an address. Type the IP the TV shows under Settings → Network, like 192.168.1.50.') })
     }
+    const abort = new AbortController()
+    pending = abort
     const c = await AdbClient.connect({
       host: m[1],
       port: m[2] ? Number(m[2]) : 5555,
       keys: loadKeys(keyPath),
-      onAuthPrompt: () => { if (!stale()) setStatus({ state: 'waiting-auth', host }) }
-    })
+      onAuthPrompt: () => { if (!stale()) setStatus({ state: 'waiting-auth', host }) },
+      signal: abort.signal
+    }).finally(() => { if (pending === abort) pending = null })
     if (stale()) { c.close(); return getStatus() }
     c.onClose = (err) => {
       if (client === c) {
@@ -103,6 +109,8 @@ function friendly(err: AdbError): string {
 
 export function disconnect(): void {
   attempt++
+  pending?.abort()
+  pending = null
   if (client) {
     const c = client
     client = null
@@ -173,7 +181,7 @@ export async function batch(task: string, commands: string[]): Promise<string[]>
  * Upload a file as base64 chunks through plain shell commands, then check the MD5 on the TV
  * (upstream tools/b64push.py: large ADB sync pushes hang on some TVs).
  */
-export async function pushB64(task: string, data: Buffer, remote: string, onChunk?: (i: number, n: number) => void): Promise<void> {
+export async function pushB64(task: string, data: Buffer, remote: string, onChunk?: (i: number, n: number) => void, stop?: () => boolean): Promise<void> {
   const c = tv()
   const want = createHash('md5').update(data).digest('hex')
   // base64 of the chunk plus the echo must fit one payload; a multiple of 3 keeps '=' padding out of
@@ -187,6 +195,10 @@ export async function pushB64(task: string, data: Buffer, remote: string, onChun
   const n = Math.max(1, Math.ceil(data.length / chunk))
   log(task, 'cmd', `upload ${remote} (${Math.round(data.length / 1024)} KB, ${n} chunks)`)
   for (let i = 0; i < n; i++) {
+    if (stop?.()) {
+      await c.shell(`rm -f ${tmp}`).catch(() => '')
+      throw new UiError('Stopped. Nothing was installed.')
+    }
     const part = data.subarray(i * chunk, (i + 1) * chunk).toString('base64')
     const out = await c.shell(`echo '${part}' >> ${tmp} && echo ok${i}`, 60000)
     if (!out.includes(`ok${i}`)) throw new UiError('upload chunk {i} of {n} failed: {output}', { i: i + 1, n, output: out.trim() })

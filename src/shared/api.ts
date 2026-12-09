@@ -874,6 +874,8 @@ export interface CytvApi {
   health(): Promise<TvHealth>
   /** [anyway]: set it even when the host doesn't answer from the computer (a network that blocks 853 there). */
   setPrivateDns(host: string | null, anyway?: boolean): Promise<ApplyResult>
+  /** Stops a long job at its next step: 'sideload' (the upload) or 'bootcheck' (the wait for a restart) (D11). */
+  stopJob(job: 'sideload' | 'bootcheck'): Promise<void>
   setAnimationScale(scale: number): Promise<ApplyResult>
   /** Match content frame rate: 0 never, 1 only when the switch is smooth, 2 always (Android 12+). */
   setMatchFrameRate(mode: number): Promise<ApplyResult>

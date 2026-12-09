@@ -3,6 +3,7 @@
 import { readFileSync, statSync } from 'node:fs'
 import { basename, extname } from 'node:path'
 import * as T from './tv'
+import * as stops from './stop'
 import { log, progress } from './log'
 import { apkInfo } from './apk'
 import type { ApplyResult, OpenShelfInfo, SideloadInfo } from '@shared/api'
@@ -73,7 +74,8 @@ async function put(data: Buffer, file: string): Promise<ApplyResult> {
   if (free < need) throw new UiError('The TV needs about {need} MB free to install this, and has {free} MB. TV extras → Storage can clear app caches.', { need: Math.round(need / 1024), free: Math.round(free / 1024) })
   log(TASK, 'cmd', `install ${file} (${name})`)
   try {
-    await T.pushB64(TASK, data, TMP, (i, n) => progress({ tool: 'sideload', received: i, total: n, phase: 'install' }))
+    stops.begin('sideload')
+    await T.pushB64(TASK, data, TMP, (i, n) => progress({ tool: 'sideload', received: i, total: n, phase: 'install' }), () => stops.stopped('sideload'))
     const out = await T.sh(TASK, `pm install -r ${TMP}`, { timeoutMs: 300000 })
     progress({ tool: 'sideload', received: 1, total: 1, phase: 'done' })
     if (/Success/.test(out)) return { ok: true, summary: t("Installed {name}. It's in Home's app list now.", { name }), warnings: [] }

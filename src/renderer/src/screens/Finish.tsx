@@ -78,6 +78,7 @@ export function Finish({ status, markDone }: ScreenProps): ReactNode {
             {t('Restart the TV and check')}
           </button>
           {restarting && <Busy text={t('Restarting the TV and waiting for its home screen. This can take 3 minutes')} />}
+          {restarting && <button className="btn ghost" onClick={() => void window.cytv.stopJob('bootcheck')}>{t('Stop waiting')}</button>}
           {!restarting && status.state !== 'connected' && !boot && <span className="small muted">{t('Connect to the TV first.')}</span>}
         </div>
         {boot && (

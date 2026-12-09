@@ -244,6 +244,7 @@ export function installMock(): void {
       await wait(500)
       return ok('Installing the update. CleanMyTV closes and opens again in a moment.')
     },
+    async stopJob() {},
     async bootCheck() {
       await wait(2500)
       return { ok: true, reconnected: true, summary: 'The TV restarted and its home screen came up (io.github.wingedpanther.cleanmytv.home).' }

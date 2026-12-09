@@ -1568,5 +1568,11 @@
   "Set {host} anyway": "{host} trotzdem setzen",
   "See which": "Welche?",
   "The download didn't match the copy CleanMyTV expects, so it wasn't used. Try again; if it keeps happening, something on the network is changing it.": "Der Download passte nicht zu der Kopie, die CleanMyTV erwartet, deshalb wurde er nicht verwendet. Versuch es noch einmal; passiert es weiter, verändert etwas im Netzwerk ihn.",
-  "That download is only for building CleanMyTV Home from source.": "Dieser Download ist nur zum Bauen von CleanMyTV Home aus dem Quellcode."
+  "That download is only for building CleanMyTV Home from source.": "Dieser Download ist nur zum Bauen von CleanMyTV Home aus dem Quellcode.",
+  "Stopped. Nothing was installed.": "Abgebrochen. Es wurde nichts installiert.",
+  "Stopped waiting. The TV restarts on its own; connect again from Setup once it's up.": "Warten abgebrochen. Der Fernseher startet von selbst neu; verbinde dich in der Einrichtung wieder, sobald er läuft.",
+  "Stopped checking. The TV is back on the network.": "Prüfung abgebrochen. Der Fernseher ist wieder im Netzwerk.",
+  "Stopped. The TV kept the themes it had.": "Abgebrochen. Der Fernseher behält die Themen, die er hatte.",
+  "Stop waiting": "Nicht mehr warten",
+  "Stop": "Stopp"
 }

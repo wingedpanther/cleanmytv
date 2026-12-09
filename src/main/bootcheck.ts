@@ -3,6 +3,7 @@
 // this is the last moment the app can still fix it: if Home doesn't come up, the stock launcher goes back on.
 import { Socket } from 'node:net'
 import * as T from './tv'
+import * as stops from './stop'
 import { log } from './log'
 import { NOT_LAUNCHERS } from './debloat'
 import { HOME_PKG, rollback, stockOnTv } from './launcher'
@@ -33,6 +34,7 @@ const realDeps: BootCheckDeps = {
 
 async function until(deps: BootCheckDeps, ms: number, step: number, test: () => Promise<boolean>): Promise<boolean> {
   for (let waited = 0; waited <= ms; waited += step) {
+    if (stops.stopped('bootcheck')) return false
     if (await test().catch(() => false)) return true
     await deps.sleep(step)
   }
@@ -48,12 +50,17 @@ export async function bootCheck(deps: BootCheckDeps = realDeps): Promise<BootChe
   // Some TVs hand Home back to their own launcher at every boot (#149): that launcher comes up fine, so
   // only knowing Home was ours before the restart tells it apart from a pass.
   const before = (await T.homeComponent().catch(() => null))?.split('/')[0]
+  stops.begin('bootcheck')
   log(TASK, 'cmd', 'reboot')
   await T.tv().shell('reboot').catch(() => '')
   T.disconnect()
   // Give the TV time to go down before knocking, or the old session answers.
   await deps.sleep(15000)
   const up = await until(deps, 240000, 5000, () => deps.portOpen(ip, port))
+  if (stops.stopped('bootcheck')) {
+    log(TASK, 'info', 'stopped waiting for the TV to come back')
+    return { ok: false, reconnected: false, summary: t("Stopped waiting. The TV restarts on its own; connect again from Setup once it's up.") }
+  }
   if (!up || (await T.connect(target)).state !== 'connected') {
     log(TASK, 'error', `${target} did not come back within 4 minutes`)
     return {
@@ -74,6 +81,7 @@ export async function bootCheck(deps: BootCheckDeps = realDeps): Promise<BootChe
     if (!pkg || NOT_LAUNCHERS.includes(pkg)) return false
     return (await T.tv().shell(`pidof ${pkg}`)).trim() !== ''
   })
+  if (stops.stopped('bootcheck')) return { ok: false, reconnected: true, summary: t('Stopped checking. The TV is back on the network.') }
   const home = seen.home
   const pkg = home?.split('/')[0]
   if (before === HOME_PKG && pkg && pkg !== HOME_PKG && !NOT_LAUNCHERS.includes(pkg)) {

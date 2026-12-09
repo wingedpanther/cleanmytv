@@ -629,6 +629,15 @@ describe('CleanMyTV Home', () => {
     expect(T.getStatus().state).toBe('connected')
   })
 
+  it('stops waiting for the TV when told to (D11)', async () => {
+    const stops = await import('../src/main/stop')
+    // The port never opens; Stop arrives while the app knocks.
+    const r = await bootCheck({ sleep: async () => {}, portOpen: async () => { stops.stop('bootcheck'); return false } })
+    expect(r).toMatchObject({ ok: false, reconnected: false })
+    expect(r.summary).toMatch(/Stopped waiting/)
+    expect((await T.connect(T.getStatus().host ?? '')).state).toBe('connected')
+  })
+
   it('puts the stock launcher back when no home screen comes up after the restart', async () => {
     tv.crashing = ['io.github.wingedpanther.cleanmytv.home']
     const r = await bootCheck(instant)
