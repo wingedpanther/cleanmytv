@@ -409,6 +409,7 @@ fun CustomizationDialog(
                                             CustomizationCategory.LOCK -> LockCustomization(config, ctx, apps)
                                             CustomizationCategory.SCREENTIME -> ScreenTimeCustomization(config, ctx)
                                             CustomizationCategory.MORE -> MoreCustomization(config, ctx)
+                                            CustomizationCategory.TV -> TvCustomization(config, ctx)
                                         }
                                     }
                                 }

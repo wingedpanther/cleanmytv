@@ -934,7 +934,9 @@
   "Lock apps behind a PIN": "Заблокируйте приложения PIN-кодом",
   "Style, colour, height and sensitivity": "Стиль, цвет, высота и чувствительность",
   "The fire as the wallpaper, its sound and timer": "Огонь как обои, звук и таймер",
-  "Greeting, names, memory, inputs and power on": "Приветствие, названия, память, входы и включение",
   "Which layout, the space above the apps, sections and top bar icons": "Какая раскладка, место над приложениями, разделы и значки сверху",
-  "Its card on Home, a daily goal and the history": "Её карточка на Home, дневная цель и история"
+  "Its card on Home, a daily goal and the history": "Её карточка на Home, дневная цель и история",
+  "TV and power": "ТВ и питание",
+  "Inputs, what happens at power on, the keyboard and bedtime": "Входы, что происходит при включении, клавиатура и время сна",
+  "Greeting, names, memory, the Other apps folder and updates": "Приветствие, названия, память, папка «Другие приложения» и обновления"
 }

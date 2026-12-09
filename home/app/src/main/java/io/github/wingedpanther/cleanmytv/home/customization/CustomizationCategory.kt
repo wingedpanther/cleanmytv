@@ -15,7 +15,8 @@ enum class CustomizationCategory(val title: String, val subtitle: String) {
     SCREENTIME("Screen time", "Its card on Home, a daily goal and the history"),
     VISUALIZER("Music bars", "Style, colour, height and sensitivity"),
     FIREPLACE("Fireplace", "The fire as the wallpaper, its sound and timer"),
-    MORE("More", "Greeting, names, memory, inputs and power on");
+    TV("TV and power", "Inputs, what happens at power on, the keyboard and bedtime"),
+    MORE("More", "Greeting, names, memory, the Other apps folder and updates");
 
     val label: String get() = tr(title)
 }

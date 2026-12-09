@@ -61,7 +61,7 @@ val SETTINGS_INDEX: List<Findable> = run {
     val L = CustomizationCategory.LAYOUT; val R = CustomizationCategory.ROWS; val K = CustomizationCategory.LOOK
     val T = CustomizationCategory.THEMES; val W = CustomizationCategory.WIDGETS; val A = CustomizationCategory.APPS
     val B = CustomizationCategory.BUTTONS; val P = CustomizationCategory.LOCK; val V = CustomizationCategory.VISUALIZER
-    val F = CustomizationCategory.FIREPLACE; val M = CustomizationCategory.MORE; val S = CustomizationCategory.SCREENTIME
+    val F = CustomizationCategory.FIREPLACE; val M = CustomizationCategory.MORE; val Tv = CustomizationCategory.TV; val S = CustomizationCategory.SCREENTIME
     listOf(
         Findable("Layout", "style arrangement sidebar left panel bau bauhaus clock glass teletext text carousel fan cards recent grid blocks", L),
         Findable("Space above the apps", "top space gap margin dock position", L),
@@ -123,13 +123,13 @@ val SETTINGS_INDEX: List<Findable> = run {
         Findable("Fireplace sound and timer", "crackle volume turn off timer", F),
         Findable("Greeting", "name hello good morning", M),
         Findable("Free memory", "ram memory clean", M),
-        Findable("Live TV in Inputs", "tuner channels antenna hdmi inputs", M),
-        Findable("Inputs as tiles", "hdmi input port tile dock console playstation xbox", M),
-        Findable("Back to the input at power on", "hdmi input power on startup boot", M),
-        Findable("Bedtime", "sleep schedule night turn off time kids", M),
-        Findable("Open at power on", "hdmi input power on startup boot monitor last input", M),
-        Findable("Wait after waking", "power on delay seconds hdmi input", M),
-        Findable("Keep my keyboard", "keyboard ime phone typing standby input method", M),
+        Findable("Live TV in Inputs", "tuner channels antenna hdmi inputs", Tv),
+        Findable("Inputs as tiles", "hdmi input port tile dock console playstation xbox", Tv),
+        Findable("Back to the input at power on", "hdmi input power on startup boot", Tv),
+        Findable("Bedtime", "sleep schedule night turn off time kids", Tv),
+        Findable("Open at power on", "hdmi input power on startup boot monitor last input", Tv),
+        Findable("Wait after waking", "power on delay seconds hdmi input", Tv),
+        Findable("Keep my keyboard", "keyboard ime phone typing standby input method", Tv),
         Findable("Phone apps in their own folder", "other apps phone apps folder", M),
         Findable("Sunrise when the wallpaper changes", "intro animation sunrise", M),
         Findable("Names", "rename label top bar all apps title", M),

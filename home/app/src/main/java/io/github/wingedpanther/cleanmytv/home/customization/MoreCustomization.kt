@@ -55,7 +55,6 @@ fun MoreCustomization(config: HomeConfig, ctx: Context) {
     var naming by remember { mutableStateOf<String?>(null) }
     var checking by remember { mutableStateOf("") }
     var showUpdate by remember { mutableStateOf(false) }
-    var pickInput by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
     val update by Updates.available.collectAsState()
     val scope = rememberCoroutineScope()
     val set = { k: String, v: Any -> ConfigStore.update(ctx, JSONObject().put(k, v)); KeyService.ensureOn(ctx) }
@@ -71,6 +70,87 @@ fun MoreCustomization(config: HomeConfig, ctx: Context) {
             checked = config.memory,
             onCheckedChange = { set("memory", it) }
         )
+        TvSwitch(
+            title = tr("Phone apps in their own folder"),
+            subtitle = tr("Apps with no TV banner go into an Other apps folder"),
+            checked = config.otherApps,
+            onCheckedChange = { set("other_apps", it) }
+        )
+        TvSwitch(
+            title = tr("Sunrise when the wallpaper changes"),
+            subtitle = tr("A new wallpaper starts dim and the light comes in from the top"),
+            checked = config.intro,
+            onCheckedChange = { set("intro", it) }
+        )
+
+        Text(tr("Updates"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(tr("This is CleanMyTV Home {version}.", "version" to Updates.installed(ctx)), color = MUTED_COLOR, fontSize = 13.sp)
+        TvSwitch(
+            title = tr("Look for updates"),
+            subtitle = tr("Once a day. A newer Home puts an update icon first in the top bar."),
+            modifier = Modifier.findable(tr("Updates")),
+            checked = config.updateCheck,
+            onCheckedChange = { set("update_check", it) }
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            TvSecondaryButton(text = tr("Check now"), onClick = {
+                checking = tr("Looking…")
+                scope.launch {
+                    val r = Updates.check(ctx, force = true)
+                    checking = if (r == null) tr("Home is up to date.") else tr("CleanMyTV Home {version} is out.", "version" to r.version)
+                }
+            })
+            update?.let { TvSecondaryButton(text = tr("What's new in {version}", "version" to it.version), onClick = { showUpdate = true }) }
+            if (checking.isNotEmpty()) Text(checking, color = MUTED_COLOR, fontSize = 13.sp)
+        }
+
+        Text(tr("Names"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(tr("Your own words for the top bar icons and the All apps heading."), color = MUTED_COLOR, fontSize = 13.sp)
+        val nameable = listOf("all_apps") + config.quick.filter { it in quickActions() }
+        for (id in nameable) {
+            val usual = if (id == "all_apps") tr("All apps") else quickActions()[id]?.label ?: id
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(config.names[id]?.let { "${it.ifEmpty { tr("No heading") }}  ($usual)" } ?: usual, color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                TvSecondaryButton(text = tr("Rename"), onClick = { naming = id }, modifier = if (id == "all_apps") Modifier.findable(tr("Names")) else Modifier)
+            }
+        }
+    }
+
+    if (showUpdate) update?.let { UpdateDialog(it, Color(config.accent)) { showUpdate = false } }
+    if (greeting) TextPrompt(
+        title = tr("Your name for the greeting"),
+        hint = tr("Home says good morning, good afternoon or good evening to it. Empty turns the greeting off."),
+        initial = config.greeting,
+        maxLength = 40,
+        onDismiss = { greeting = false },
+        onDone = { greeting = false; ConfigStore.update(ctx, JSONObject().put("greeting", it)) }
+    )
+    naming?.let { id ->
+        TextPrompt(
+            title = tr("A new name"),
+            hint = tr("Empty goes back to the usual name."),
+            initial = config.names[id].orEmpty(),
+            onDismiss = { naming = null },
+            onDone = { name ->
+                naming = null
+                val names = JSONObject(config.names as Map<*, *>)
+                if (name.isEmpty()) names.remove(id) else names.put(id, name)
+                ConfigStore.update(ctx, JSONObject().put("names", names))
+            }
+        )
+    }
+}
+
+/**
+ * The TV around Home, out of More (S23): its inputs, what happens at power on, the keyboard after a restart
+ * and the time it goes to bed.
+ */
+@Composable
+fun TvCustomization(config: HomeConfig, ctx: Context) {
+    var pickInput by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
+    val set = { k: String, v: Any -> ConfigStore.update(ctx, JSONObject().put(k, v)); KeyService.ensureOn(ctx) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         TvSwitch(
             title = tr("Live TV in Inputs"),
             subtitle = tr("The TV's tuner, at the top of the Inputs menu"),
@@ -134,50 +214,6 @@ fun MoreCustomization(config: HomeConfig, ctx: Context) {
                 onSelect = { i -> i.toIntOrNull()?.let { set("bedtime_days", org.json.JSONArray(days[it].first)) } }
             )
         }
-        TvSwitch(
-            title = tr("Phone apps in their own folder"),
-            subtitle = tr("Apps with no TV banner go into an Other apps folder"),
-            checked = config.otherApps,
-            onCheckedChange = { set("other_apps", it) }
-        )
-        TvSwitch(
-            title = tr("Sunrise when the wallpaper changes"),
-            subtitle = tr("A new wallpaper starts dim and the light comes in from the top"),
-            checked = config.intro,
-            onCheckedChange = { set("intro", it) }
-        )
-
-        Text(tr("Updates"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-        Text(tr("This is CleanMyTV Home {version}.", "version" to Updates.installed(ctx)), color = MUTED_COLOR, fontSize = 13.sp)
-        TvSwitch(
-            title = tr("Look for updates"),
-            subtitle = tr("Once a day. A newer Home puts an update icon first in the top bar."),
-            modifier = Modifier.findable(tr("Updates")),
-            checked = config.updateCheck,
-            onCheckedChange = { set("update_check", it) }
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TvSecondaryButton(text = tr("Check now"), onClick = {
-                checking = tr("Looking…")
-                scope.launch {
-                    val r = Updates.check(ctx, force = true)
-                    checking = if (r == null) tr("Home is up to date.") else tr("CleanMyTV Home {version} is out.", "version" to r.version)
-                }
-            })
-            update?.let { TvSecondaryButton(text = tr("What's new in {version}", "version" to it.version), onClick = { showUpdate = true }) }
-            if (checking.isNotEmpty()) Text(checking, color = MUTED_COLOR, fontSize = 13.sp)
-        }
-
-        Text(tr("Names"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-        Text(tr("Your own words for the top bar icons and the All apps heading."), color = MUTED_COLOR, fontSize = 13.sp)
-        val nameable = listOf("all_apps") + config.quick.filter { it in quickActions() }
-        for (id in nameable) {
-            val usual = if (id == "all_apps") tr("All apps") else quickActions()[id]?.label ?: id
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(config.names[id]?.let { "${it.ifEmpty { tr("No heading") }}  ($usual)" } ?: usual, color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                TvSecondaryButton(text = tr("Rename"), onClick = { naming = id }, modifier = if (id == "all_apps") Modifier.findable(tr("Names")) else Modifier)
-            }
-        }
     }
 
     pickInput?.let { inputs ->
@@ -187,29 +223,6 @@ fun MoreCustomization(config: HomeConfig, ctx: Context) {
             onDismiss = { pickInput = null },
             current = config.powerOnTarget,
             onPick = { pickInput = null; set("power_on_target", it) }
-        )
-    }
-    if (showUpdate) update?.let { UpdateDialog(it, Color(config.accent)) { showUpdate = false } }
-    if (greeting) TextPrompt(
-        title = tr("Your name for the greeting"),
-        hint = tr("Home says good morning, good afternoon or good evening to it. Empty turns the greeting off."),
-        initial = config.greeting,
-        maxLength = 40,
-        onDismiss = { greeting = false },
-        onDone = { greeting = false; ConfigStore.update(ctx, JSONObject().put("greeting", it)) }
-    )
-    naming?.let { id ->
-        TextPrompt(
-            title = tr("A new name"),
-            hint = tr("Empty goes back to the usual name."),
-            initial = config.names[id].orEmpty(),
-            onDismiss = { naming = null },
-            onDone = { name ->
-                naming = null
-                val names = JSONObject(config.names as Map<*, *>)
-                if (name.isEmpty()) names.remove(id) else names.put(id, name)
-                ConfigStore.update(ctx, JSONObject().put("names", names))
-            }
         )
     }
 }
