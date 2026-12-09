@@ -1549,5 +1549,7 @@
   "These can be Home instead. The TV's own launcher goes off so it can't take Home back.": "Diese können stattdessen Startbildschirm sein. Der eigene Launcher des TVs wird ausgeschaltet, damit er den Startbildschirm nicht zurückholt.",
   "The app switches the TV's own launcher back on and makes it Home.": "Die App schaltet den eigenen Launcher des TVs wieder ein und macht ihn zum Startbildschirm.",
   "Home now": "Startbildschirm jetzt",
-  "{pkg} is Home now. Give Home back to the stock launcher from this tab.": "{pkg} ist jetzt Startbildschirm. Über diesen Tab gibst du ihn an den Standard-Launcher zurück."
+  "{pkg} is Home now. Give Home back to the stock launcher from this tab.": "{pkg} ist jetzt Startbildschirm. Über diesen Tab gibst du ihn an den Standard-Launcher zurück.",
+  "Forget the saved look?": "Gespeicherten Look verwerfen?",
+  "Your look from before the first theme is deleted, and there is nothing left to put back.": "Dein Look von vor dem ersten Theme wird gelöscht, und danach gibt es nichts mehr zum Zurücksetzen."
 }

@@ -1220,6 +1220,8 @@ function ThemesCard({ themes, busy, cfg, set }: { themes: ThemeActions; busy: bo
   const file = useRef<HTMLInputElement>(null)
   const [name, setName] = useState(t('My theme'))
   const [editing, setEditing] = useState(false)
+  // The saved look is the only way back to before the themes: asked first (D17).
+  const [forgetLook, setForgetLook] = useState(false)
   return (
     <div className="card">
       <h2>{t('Themes')}</h2>
@@ -1237,10 +1239,15 @@ function ThemesCard({ themes, busy, cfg, set }: { themes: ThemeActions; busy: bo
             <button className="btn small" disabled={busy} onClick={themes.restore}>
               {t('Put it back')}
             </button>
-            <button className="btn small ghost" disabled={busy} onClick={themes.forget}>
+            <button className="btn small ghost" disabled={busy} onClick={() => setForgetLook(true)}>
               {t('Forget it')}
             </button>
           </span>
+          {forgetLook && (
+            <Confirm title={t('Forget the saved look?')} confirmLabel={t('Forget it')} onConfirm={() => { setForgetLook(false); themes.forget() }} onCancel={() => setForgetLook(false)}>
+              <p>{t('Your look from before the first theme is deleted, and there is nothing left to put back.')}</p>
+            </Confirm>
+          )}
         </div>
       ) : (
         <p className="small muted">{t('Your current look is saved before the first theme, so you can always put it back.')}</p>

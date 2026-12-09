@@ -1549,5 +1549,7 @@
   "These can be Home instead. The TV's own launcher goes off so it can't take Home back.": "Вместо него главным экраном могут быть эти лаунчеры. Родной лаунчер ТВ отключается, чтобы он не забрал главный экран обратно.",
   "The app switches the TV's own launcher back on and makes it Home.": "Приложение снова включает родной лаунчер ТВ и делает его главным экраном.",
   "Home now": "Главный экран сейчас",
-  "{pkg} is Home now. Give Home back to the stock launcher from this tab.": "Теперь главный экран — {pkg}. Вернуть его стандартному лаунчеру можно на этой вкладке."
+  "{pkg} is Home now. Give Home back to the stock launcher from this tab.": "Теперь главный экран — {pkg}. Вернуть его стандартному лаунчеру можно на этой вкладке.",
+  "Forget the saved look?": "Забыть сохранённое оформление?",
+  "Your look from before the first theme is deleted, and there is nothing left to put back.": "Оформление, которое было до первой темы, удаляется, и вернуть его уже не получится."
 }

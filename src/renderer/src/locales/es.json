@@ -1549,5 +1549,7 @@
   "These can be Home instead. The TV's own launcher goes off so it can't take Home back.": "Estas pueden utilizarse como pantalla de Inicio alternativa. El lanzador propio del TV se desactiva para que no recupere la pantalla de Inicio.",
   "The app switches the TV's own launcher back on and makes it Home.": "La app vuelve a activar el lanzador propio del TV y lo convierte en la pantalla de Inicio.",
   "Home now": "Pantalla de Inicio actual",
-  "{pkg} is Home now. Give Home back to the stock launcher from this tab.": "{pkg} es ahora la pantalla de Inicio. Puedes devolverla al lanzador predeterminado desde esta pestaña."
+  "{pkg} is Home now. Give Home back to the stock launcher from this tab.": "{pkg} es ahora la pantalla de Inicio. Puedes devolverla al lanzador predeterminado desde esta pestaña.",
+  "Forget the saved look?": "¿Descartar la apariencia guardada?",
+  "Your look from before the first theme is deleted, and there is nothing left to put back.": "Se borra tu apariencia de antes del primer tema y ya no queda nada que restaurar."
 }
