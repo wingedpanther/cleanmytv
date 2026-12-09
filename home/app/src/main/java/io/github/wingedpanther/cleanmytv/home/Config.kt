@@ -525,6 +525,11 @@ object ConfigStore {
     fun configured(ctx: Context) = file(ctx).exists()
     fun wallpaper(ctx: Context) = File(ctx.filesDir, "wallpaper.jpg")
     fun wallpaperUpload(ctx: Context) = File(ctx.filesDir, "wallpaper.upload")
+    /**
+     * A file of [who]'s own to write a new wallpaper into before it is renamed over wallpaper.jpg. One shared file
+     * let the slideshow and a desktop upload, say, write into each other's picture (H23).
+     */
+    fun wallpaperTemp(ctx: Context, who: String) = File(ctx.filesDir, "wallpaper.$who.tmp")
 
     @Synchronized
     fun load(ctx: Context) {

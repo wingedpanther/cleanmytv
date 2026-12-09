@@ -50,7 +50,7 @@ object Slides {
         if (n == 0) return
         val prefs = ctx.getSharedPreferences("slides", Context.MODE_PRIVATE)
         val i = (prefs.getInt("at", -1) + 1) % n
-        val tmp = ConfigStore.wallpaperUpload(ctx)
+        val tmp = ConfigStore.wallpaperTemp(ctx, "slides")
         File(dir(ctx), "$i.jpg").copyTo(tmp, overwrite = true)
         tmp.renameTo(ConfigStore.wallpaper(ctx))
         prefs.edit().putInt("at", i).apply()

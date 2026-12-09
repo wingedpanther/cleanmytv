@@ -84,7 +84,7 @@ object ThemePack {
     fun apply(ctx: Context, t: PackTheme, v: Int, withLook: Boolean = true) {
         val src = picture(ctx, t.id, v)
         if (!src.exists()) return
-        val tmp = ConfigStore.wallpaperUpload(ctx)
+        val tmp = ConfigStore.wallpaperTemp(ctx, "theme")
         src.copyTo(tmp, overwrite = true)
         tmp.renameTo(ConfigStore.wallpaper(ctx))
         val change = if (withLook) JSONObject((kept(ctx, t.id) ?: t.look).toString()) else JSONObject()

@@ -42,7 +42,7 @@ object Wallpapers {
 
     /** [src] becomes the wallpaper, and the new one comes in with the Sunrise. */
     fun use(ctx: Context, src: File, from: String = "") {
-        val tmp = ConfigStore.wallpaperUpload(ctx)
+        val tmp = ConfigStore.wallpaperTemp(ctx, "bing")
         src.copyTo(tmp, overwrite = true)
         tmp.renameTo(ConfigStore.wallpaper(ctx))
         ConfigStore.update(ctx, JSONObject().put("wallpaper_from", from))

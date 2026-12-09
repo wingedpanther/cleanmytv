@@ -56,7 +56,7 @@ object DayNight {
         val look = runCatching { JSONObject(File(d, "look.json").readText()) }.getOrNull() ?: return false
         val wall = File(d, "wallpaper.jpg")
         if (wall.exists()) {
-            val tmp = ConfigStore.wallpaperUpload(ctx)
+            val tmp = ConfigStore.wallpaperTemp(ctx, "daynight")
             wall.copyTo(tmp, overwrite = true)
             tmp.renameTo(ConfigStore.wallpaper(ctx))
         }
