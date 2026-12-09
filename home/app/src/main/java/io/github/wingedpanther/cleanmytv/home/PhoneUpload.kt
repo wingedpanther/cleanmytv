@@ -28,6 +28,13 @@ object PhoneUpload {
     private const val NOTE_BYTES = 2048
 
     private var server: ServerSocket? = null
+    // Any device on the Wi-Fi can reach the port, so one slow or endless request mustn't hold it (H17): a few
+    // requests at once, each on its own thread, each closed after a minute whatever it's doing, few headers.
+    private const val MAX_OPEN = 4
+    private const val REQUEST_MS = 60_000L
+    private const val MAX_HEADERS = 64
+    private val open = java.util.Collections.synchronizedSet(HashSet<Socket>())
+    private val timer = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "phone-upload-timer").apply { isDaemon = true } }
     private val _note = MutableStateFlow("")
     /** What the last photo did, for the dialog on the TV. */
     val note: StateFlow<String> = _note
@@ -47,7 +54,13 @@ object PhoneUpload {
             s.soTimeout = 1000
             while (!s.isClosed && System.currentTimeMillis() < until) {
                 val c = try { s.accept() } catch (_: java.net.SocketTimeoutException) { continue } catch (_: SocketException) { break }
-                runCatching { c.use { serve(app, it, token) } }.onFailure { Log.w(TAG, "phone upload: $it") }
+                if (open.size >= MAX_OPEN) { runCatching { c.close() }; continue }
+                open += c
+                val cut = timer.schedule({ runCatching { c.close() } }, REQUEST_MS, java.util.concurrent.TimeUnit.MILLISECONDS)
+                Thread({
+                    try { runCatching { c.use { serve(app, it, token) } }.onFailure { Log.w(TAG, "phone upload: $it") } }
+                    finally { cut.cancel(false); open -= c }
+                }, "phone-upload-request").apply { isDaemon = true }.start()
             }
             runCatching { s.close() }
         }, "phone-upload").apply { isDaemon = true }.start()
@@ -58,6 +71,7 @@ object PhoneUpload {
     fun stop() {
         runCatching { server?.close() }
         server = null
+        synchronized(open) { open.forEach { runCatching { it.close() } } }
     }
 
     private fun lanAddress(): String? = runCatching {
@@ -70,7 +84,8 @@ object PhoneUpload {
         c.soTimeout = 20_000
         val input = BufferedInputStream(c.getInputStream())
         val request = line(input) ?: return
-        val headers = generateSequence { line(input)?.takeIf { it.isNotEmpty() } }.toList()
+        val headers = generateSequence { line(input)?.takeIf { it.isNotEmpty() } }.take(MAX_HEADERS + 1).toList()
+        if (headers.size > MAX_HEADERS) return
         val (method, path) = request.split(' ').let { (it.getOrNull(0) ?: "") to (it.getOrNull(1) ?: "") }
         val length = headers.firstOrNull { it.lowercase().startsWith("content-length:") }?.substringAfter(':')?.trim()?.toIntOrNull() ?: 0
         val out = c.getOutputStream()
@@ -85,7 +100,9 @@ object PhoneUpload {
             method == "POST" && (path == "/$token/wallpaper" || path == "/$token/slide") -> {
                 if (length !in 1..MAX_BYTES) return reply("413 Too Large", "text/plain", tr("That photo is over 4 MB."))
                 val f = File(ctx.cacheDir, "phone.jpg")
-                f.outputStream().use { o -> copy(input, o, length) }
+                // A photo cut off on the way isn't put up half-drawn.
+                val got = f.outputStream().use { o -> copy(input, o, length) }
+                if (got < length) { f.delete(); return reply("400 Incomplete", "text/plain", tr("The photo didn't arrive whole. Try again.")) }
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 BitmapFactory.decodeFile(f.path, bounds)
                 if (bounds.outWidth <= 0) { f.delete(); return reply("415 Not a picture", "text/plain", tr("That isn't a picture the TV can show.")) }
@@ -121,7 +138,8 @@ object PhoneUpload {
         }
     }
 
-    private fun copy(input: InputStream, out: java.io.OutputStream, length: Int) {
+    /** Copies up to [length] bytes; how many came. */
+    private fun copy(input: InputStream, out: java.io.OutputStream, length: Int): Int {
         val buf = ByteArray(16 * 1024)
         var left = length
         while (left > 0) {
@@ -130,6 +148,7 @@ object PhoneUpload {
             out.write(buf, 0, n)
             left -= n
         }
+        return length - left
     }
 
     /** Text for a JavaScript string in single quotes. */
