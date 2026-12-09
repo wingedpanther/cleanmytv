@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { LogLine } from '@shared/api'
 import { t } from '../lib/i18n'
+import { errorText } from './ui'
 
 const MAX_LINES = 500
 const NEW_ISSUE = 'https://github.com/wingedpanther/cleanmytv/issues/new'
@@ -29,7 +30,7 @@ export function LogDrawer(): ReactNode {
       const path = await window.cytv.saveReport()
       if (path) setReport({ path, noTv })
     } catch (e) {
-      setReportError(t("Couldn't save the report: {error}", { error: (e as Error).message }))
+      setReportError(t("Couldn't save the report: {error}", { error: errorText(e) }))
     } finally {
       setReportBusy(false)
     }
@@ -48,7 +49,7 @@ export function LogDrawer(): ReactNode {
       setRec('idle')
     } catch (e) {
       setRec('idle')
-      setRecNote(t("Couldn't record: {error}", { error: (e as Error).message }))
+      setRecNote(t("Couldn't record: {error}", { error: errorText(e) }))
     }
   }
 
@@ -110,7 +111,7 @@ export function LogDrawer(): ReactNode {
               className="btn small ghost"
               title={t("Your TV model, Android version, app versions and the TV's app list, then this log, without IP addresses. Paste it into a GitHub issue.")}
               onClick={async () => {
-                const details = await window.cytv.bugReport().catch((e) => `Could not read the details: ${(e as Error).message}`)
+                const details = await window.cytv.bugReport().catch((e) => `Could not read the details: ${errorText(e)}`)
                 navigator.clipboard.writeText(noAddresses(`${details}\n\nActivity:\n${lines.map(line).join('\n') || '(empty)'}`))
               }}
             >

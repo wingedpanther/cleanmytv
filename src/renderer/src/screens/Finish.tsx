@@ -35,7 +35,7 @@ export function Finish({ status, markDone }: ScreenProps): ReactNode {
       setRes(r)
       if (r.closed) markDone('finish')
     } catch (e) {
-      setRes({ closed: false, message: e instanceof Error ? e.message : String(e) })
+      setRes({ closed: false, message: errorText(e) })
     } finally {
       setChecking(false)
     }
