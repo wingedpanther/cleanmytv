@@ -4,7 +4,7 @@
 // inspectable and skippable. It composes the same IPC calls the individual
 // screens use; no new main-process behaviour.
 import { useEffect, useRef, useState } from 'react'
-import type { ApplyResult, DebloatPlan } from '@shared/api'
+import { guidedList, type ApplyResult, type DebloatPlan } from '@shared/api'
 import type { ScreenProps } from '../App'
 import { Busy, StatusChip, Stepper, errorText } from '../components/ui'
 import { defaultOff } from '../lib/ticks'
@@ -32,8 +32,8 @@ export default function Guided({ go, markDone }: ScreenProps): React.ReactElemen
   async function prepare(): Promise<void> {
     try {
       const lists = await window.cytv.lists()
-      const best = lists.reduce((a, b) => (b.score > a.score ? b : a))
-      if (best.score <= 0) {
+      const best = guidedList(lists)
+      if (!best) {
         setPhase({ t: 'failed', message: t('No list matches this TV closely. Use Clean up to pick one by hand — the guided run needs a matching list to be safe.') })
         return
       }
@@ -53,14 +53,17 @@ export default function Guided({ go, markDone }: ScreenProps): React.ReactElemen
     setPhase({ t: 'run', step: t('Preparing') })
     setSkipped(skipDebloat)
     const notes: string[] = []
+    // Why packages stayed on, shown under the result (D4).
+    const warnings: string[] = []
     try {
       if (!skipDebloat && p.disable.length) {
         setPhase({ t: 'run', step: t('Disabling {n} packages from "{list}"', { n: p.disable.length, list: p.plan.title }) })
         // No safety overrides: the stock launcher and setupwraith stay on until CleanMyTV Home is Home,
         // and the Wi-Fi check runs (#33).
         const r = await window.cytv.applyDebloat({ listId: p.plan.listId, disable: p.disable, enable: [] })
-        if (!r.ok) throw new Error(r.summary)
+        // A package the TV refuses is a note, not the end of the run: Home still gets installed (D4).
         notes.push(t('Cleaned up: {summary}', { summary: r.summary.replace(/\.$/, '') }))
+        warnings.push(...r.warnings)
         if (alive.current) markDone('debloat')
       } else {
         notes.push(skipDebloat ? t('Clean up skipped') : t('Nothing left to clean up'))
@@ -71,7 +74,7 @@ export default function Guided({ go, markDone }: ScreenProps): React.ReactElemen
       if (before.unsupported) {
         notes.push(before.unsupported)
         setAt(STAGES.length)
-        setPhase({ t: 'done', result: { ok: true, summary: notes.join(' · '), warnings: [] }, customised: false })
+        setPhase({ t: 'done', result: { ok: true, summary: notes.join(' · '), warnings }, customised: false })
         return
       }
       const outdated = before.installed && before.bundledVersion && before.versionName !== before.bundledVersion
@@ -99,7 +102,7 @@ export default function Guided({ go, markDone }: ScreenProps): React.ReactElemen
       notes.push(t('Next: the restart check on Finish'))
 
       setAt(STAGES.length)
-      setPhase({ t: 'done', result: { ok: true, summary: notes.join(' · '), warnings: [] }, customised: true })
+      setPhase({ t: 'done', result: { ok: true, summary: notes.join(' · '), warnings }, customised: true })
     } catch (e) {
       notes.push(t('Stopped: {error}', { error: errorText(e) }))
       setPhase({ t: 'failed', message: notes.join(' · ') })
@@ -152,6 +155,11 @@ export default function Guided({ go, markDone }: ScreenProps): React.ReactElemen
           <div className="card">
             <StatusChip status="ok" text={t('Done')} />
             <p style={{ margin: '8px 0 0' }}>{phase.result.summary}</p>
+            {phase.result.warnings.length > 0 && (
+              <ul className="small" style={{ margin: '8px 0 0' }}>
+                {phase.result.warnings.map((w, i) => <li key={i}>{w}</li>)}
+              </ul>
+            )}
           </div>
           <div className="row">
             <button className="btn primary" onClick={() => go('home')}>{t('Arrange my home screen')}</button>

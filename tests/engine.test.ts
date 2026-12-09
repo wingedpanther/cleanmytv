@@ -8,6 +8,7 @@ import { androidPublicKey, loadKeys, sign } from '../src/main/adb/keys'
 import { configurePaths } from '../src/main/paths'
 import * as T from '../src/main/tv'
 import * as D from '../src/main/debloat'
+import { guidedList } from '../src/shared/api'
 import { decodeAndroidKey, FakeTv, newTv, startFakeAdbd } from './fake-adbd'
 import type { Server } from 'node:net'
 
@@ -164,6 +165,15 @@ describe('upstream lists', () => {
     const list = D.parseList(readFileSync(resolve('resources/lists/formuler-z-series/debloat.txt'), 'utf8'))
     expect(list.entries.filter((e) => e.suggested)).toHaveLength(13)
     expect(D.stockLaunchers()).toContain('tv.formuler.siptv.leanbacklauncher.real')
+  })
+
+  it('lets the guided run apply a list only on a close match, never on a generic model name (D5)', () => {
+    const box = { host: '', model: 'Android TV', device: 'nobox1', product: 'nobox1', manufacturer: 'Nobrand', release: '11', sdk: 30, build: '', adbSecure: '1' }
+    const all = D.lists(box)
+    expect(Math.max(...all.map((l) => l.score))).toBe(4)
+    expect(guidedList(all)).toBeNull()
+    const z11 = { host: '', model: 'Formuler Z11 Pro MAX', device: 'Z11ProMAXBT1', product: 'Z11ProMAXBT1', manufacturer: 'FORMULER', release: '11', sdk: 30, build: '', adbSecure: '1' }
+    expect(guidedList(D.lists(z11))?.id).toBe('formuler-z-series')
   })
 
   it("matches a model that only the list's tv.json names", () => {

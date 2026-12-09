@@ -906,3 +906,16 @@ declare global {
     cytv: CytvApi
   }
 }
+
+/**
+ * The score a list needs before the guided run applies it without asking (D5): the TV's device name (5), or its
+ * model and brand (4 + 1). A model alone isn't enough: "Android TV" is the model of many boxes and is in hundreds
+ * of lists. Below that the guided run sends the owner to Clean up to pick a list by hand.
+ */
+export const GUIDED_MIN_SCORE = 5
+
+/** The list the guided run would apply on its own, or null when none matches the TV closely enough. */
+export function guidedList(lists: DebloatListSummary[]): DebloatListSummary | null {
+  const best = lists.reduce<DebloatListSummary | null>((a, b) => (!a || b.score > a.score ? b : a), null)
+  return best && best.score >= GUIDED_MIN_SCORE ? best : null
+}
