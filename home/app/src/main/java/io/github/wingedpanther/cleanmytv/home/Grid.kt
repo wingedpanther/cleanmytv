@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.SkipNext
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,6 +74,7 @@ object GridBlocks {
     val MIN: Map<String, Pair<Int, Int>> = mapOf(
         "clock" to (3 to 1), "weather" to (3 to 1), "quick" to (2 to 1), "playing" to (3 to 2), "continue" to (4 to 2),
         "apps" to (3 to 2), "recent" to (3 to 2), "screentime" to (3 to 2), "allapps" to (2 to 1),
+        "row1" to (3 to 2), "row2" to (3 to 2), "row3" to (3 to 2),
     )
     val DEFAULT = listOf(
         GridBlock("clock", 1, 1, 4, 2), GridBlock("weather", 5, 1, 4, 1), GridBlock("quick", 10, 1, 3, 1), GridBlock("playing", 9, 2, 4, 2),
@@ -132,6 +134,14 @@ internal fun GridLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (
         val rh = (maxHeight + GRID_GAP) / GridBlocks.ROWS
         // The blocks that have something to focus. Leaving one goes to the block beside it that shares the most rows or
         // columns, the higher or more left one on a tie: the usual search went past Now playing to Screen time (L5).
+        // row1 to row3: the owner's first three named rows, by their place in the list of rows (#191). Each keeps
+        // Shelf's section name, row<i> by the rows Home shows, so hold OK and Move work the same in them.
+        fun row(id: String): Triple<String, String, List<TvApp>>? {
+            val n = id.removePrefix("row").toIntOrNull() ?: return null
+            val name = ui.cfg.rows.getOrNull(n - 1)?.name ?: return null
+            val i = home.rows.indexOfFirst { it.first == name }
+            return if (i < 0) null else Triple("row$i", name, home.rows[i].second)
+        }
         val live = blocks.filter { b -> when (b.id) {
             "clock", "weather" -> false
             "quick" -> quick.isNotEmpty()
@@ -139,6 +149,7 @@ internal fun GridLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (
             "continue" -> home.watch.isNotEmpty()
             "apps" -> home.dock.isNotEmpty() || home.grid.isNotEmpty()
             "recent" -> home.recent.isNotEmpty()
+            "row1", "row2", "row3" -> row(b.id) != null
             else -> true
         } }
         val doors = remember(blocks) { blocks.associate { it.id to FocusRequester() } }
@@ -170,6 +181,7 @@ internal fun GridLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (
                     }
                     "apps" -> if (home.dock.isNotEmpty()) GridApps(tr("Favourites"), "dock", home.dock, ui, w, h) else GridApps(tr("All apps"), "grid", home.grid, ui, w, h)
                     "recent" -> GridApps(tr("Recently used"), "recent", home.recent, ui, w, h)
+                    "row1", "row2", "row3" -> row(b.id)?.let { (section, name, list) -> GridApps(name, section, list, ui, w, h) }
                 }
             }
         }
@@ -205,6 +217,7 @@ private fun appsFit(w: Dp, h: Dp, ui: Ui): AppsFit {
  * App tiles in rows, as many across as fit the block. With more apps than the block shows, Down on the last
  * row it shows scrolls to the next, and leaving it from the last row goes to the block below (Discord, 8 Dec).
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun GridApps(title: String, section: String, apps: List<TvApp>, ui: Ui, w: Dp, h: Dp) {
     if (apps.isEmpty()) return
@@ -213,10 +226,41 @@ private fun GridApps(title: String, section: String, apps: List<TvApp>, ui: Ui, 
         val lines = apps.chunked(fit.cols)
         val list = androidx.compose.foundation.lazy.rememberLazyListState()
         BackToStart(list)
-        LazyColumn(Modifier.fillMaxWidth().height(h - GRID_TITLE), state = list, verticalArrangement = Arrangement.spacedBy(GAP)) {
-            items(lines.size, key = { lines[it].first().pkg }) { i ->
-                Row(horizontalArrangement = Arrangement.spacedBy(GAP)) { lines[i].forEach { app -> Tile(section, app, ui, Modifier.width(fit.tile), big = false) } }
+        // Whole rows only: the list is as tall as the rows that fit, measured from the first, and a move past the
+        // last one shown brings the next one in whole. It used to show a sliver of the next row and cut the last.
+        var line by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        val room = h - GRID_TITLE
+        val tall = if (line == 0) room else with(androidx.compose.ui.platform.LocalDensity.current) {
+            val one = line.toDp()
+            val n = ((room + GAP) / (one + GAP)).toInt().coerceAtLeast(1)
+            // A few dp over, less than the gap, so a focused row's names aren't clipped and the next row stays out.
+            (one * n + GAP * (n - 1) + GAP / 2).coerceAtMost(room)
+        }
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides remember(line) { wholeRows(line) }) {
+            LazyColumn(Modifier.fillMaxWidth().height(tall), state = list, verticalArrangement = Arrangement.spacedBy(GAP)) {
+                items(lines.size, key = { lines[it].first().pkg }) { i ->
+                    Row(if (i == 0) Modifier.onSizeChanged { line = it.height } else Modifier, horizontalArrangement = Arrangement.spacedBy(GAP)) {
+                        lines[i].forEach { app -> Tile(section, app, ui, Modifier.width(fit.tile), big = false) }
+                    }
+                }
             }
+        }
+    }
+}
+
+/**
+ * Scrolls only as far as it takes to show the focused tile's whole row, [line] px with the name under the tile,
+ * so the rows stay in line with the block. The focused tile alone is shorter than its row.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private fun wholeRows(line: Int) = object : androidx.compose.foundation.gestures.BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        val row = maxOf(size, line.toFloat())
+        return when {
+            offset < 0f -> offset
+            // Past the bottom: the row goes to the top of the block, the tile's top being the row's.
+            offset + row > containerSize -> offset
+            else -> 0f
         }
     }
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { GRID_DEFAULT, GRID_IDS, GRID_MIN, GRID_START, gridClean, gridFits, gridInside, gridPlace, gridRect, type GridBlock } from '../src/shared/grid'
+import { readFileSync } from 'node:fs'
+import { GRID_DEFAULT, GRID_IDS, GRID_MIN, GRID_START, gridClean, gridFits, gridInside, gridPlace, gridRect, gridRowIndex, type GridBlock } from '../src/shared/grid'
 import { clean } from '../src/main/home'
 
 describe('the Grid layout', () => {
@@ -13,6 +14,20 @@ describe('the Grid layout', () => {
       expect(GRID_START[id][0]).toBeGreaterThanOrEqual(GRID_MIN[id][0])
       expect(GRID_START[id][1]).toBeGreaterThanOrEqual(GRID_MIN[id][1])
     }
+  })
+
+  it('knows the same blocks, at the same smallest sizes, as the launcher', () => {
+    const kt = readFileSync('home/app/src/main/java/io/github/wingedpanther/cleanmytv/home/Grid.kt', 'utf8')
+    const min = Object.fromEntries([...kt.matchAll(/"(\w+)" to \((\d) to (\d)\)/g)].map((m) => [m[1], [Number(m[2]), Number(m[3])]]))
+    expect(min).toEqual(GRID_MIN)
+  })
+
+  it('has a block for each of the first three named rows (#191)', () => {
+    expect(gridRowIndex('row1')).toBe(0)
+    expect(gridRowIndex('row3')).toBe(2)
+    expect(gridRowIndex('apps')).toBeNull()
+    const withRow: GridBlock[] = [...GRID_DEFAULT.filter((b) => b.id !== 'screentime'), { id: 'row1', c: 9, r: 4, w: 4, h: 3 }]
+    expect(gridClean(withRow)).toEqual(withRow)
   })
 
   it('refuses a block off the screen, too small, or on another block', () => {

@@ -2,16 +2,24 @@
 // corner to resize it. A block only lands where it fits, so the TV never gets one off the screen or on another.
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import type { HomeConfig, TvApp } from '@shared/api'
-import { GRID_COLS, GRID_DEFAULT, GRID_IDS, GRID_MIN, GRID_ROWS, gridFits, gridPlace, gridRect, type GridBlock, type GridBlockId } from '@shared/grid'
+import { GRID_COLS, GRID_DEFAULT, GRID_IDS, GRID_MIN, GRID_ROWS, gridFits, gridPlace, gridRect, gridRowIndex, type GridBlock, type GridBlockId } from '@shared/grid'
 import { t } from '../lib/i18n'
 import { GridFace } from './HomePreview'
 
 const W = 960
 const H = 540
 
-const NAMES: Record<GridBlockId, string> = {
+const NAMES: Record<Exclude<GridBlockId, 'row1' | 'row2' | 'row3'>, string> = {
   clock: t('Clock'), weather: t('Weather'), quick: t('Top bar icons'), playing: t('Now playing'), continue: t('Continue watching'),
   apps: t('Favourites'), recent: t('Recently used'), screentime: t('Screen time'), allapps: t('All apps')
+}
+
+/** A block's name; a row block goes by the row it shows (#191). */
+function blockName(id: GridBlockId, cfg: HomeConfig): string {
+  const i = gridRowIndex(id)
+  if (i === null) return NAMES[id as keyof typeof NAMES]
+  const row = cfg.rows[i]?.name.trim()
+  return row ? t('Row: {name}', { name: row }) : t('Rows')
 }
 
 interface Drag { id: GridBlockId; size: boolean; x: number; y: number; from: GridBlock; now: GridBlock; ok: boolean }
@@ -110,7 +118,7 @@ export function GridEditor({ cfg, apps, onChange }: { cfg: HomeConfig; apps: TvA
             const bad = drag?.id === b.id && !drag.ok
             return (
               <div key={b.id} onPointerDown={(e) => start(e, saved, false)} onPointerMove={move} onPointerUp={drop} onPointerCancel={drop}
-                tabIndex={0} role="button" aria-label={t('{name}: column {c}, row {r}, {w} wide, {h} tall', { name: NAMES[b.id], c: b.c, r: b.r, w: b.w, h: b.h })}
+                tabIndex={0} role="button" aria-label={t('{name}: column {c}, row {r}, {w} wide, {h} tall', { name: blockName(b.id, cfg), c: b.c, r: b.r, w: b.w, h: b.h })}
                 onFocus={() => setPicked(b.id)} onKeyDown={(e) => key(e, saved)}
                 style={{ position: 'absolute', left: r.left, top: r.top, width: r.width, height: r.height, cursor: drag ? 'grabbing' : 'grab', zIndex: on ? 2 : 1,
                   outline: bad ? '3px solid #E5484D' : on ? `3px solid ${cfg.accent}` : '1px dashed rgba(240,235,229,0.5)', outlineOffset: 2, borderRadius: 10, opacity: bad ? 0.6 : 1 }}>
@@ -125,16 +133,17 @@ export function GridEditor({ cfg, apps, onChange }: { cfg: HomeConfig; apps: TvA
         </div>
       </div>
       <p className="small" style={{ margin: '8px 0 12px', minHeight: 18 }}>
-        {sel ? t('{name}: column {c}, row {r}, {w} wide, {h} tall', { name: NAMES[sel.id], c: sel.c, r: sel.r, w: sel.w, h: sel.h }) : <span className="muted">{t('Pick a block to see where it is.')}</span>}
+        {sel ? t('{name}: column {c}, row {r}, {w} wide, {h} tall', { name: blockName(sel.id, cfg), c: sel.c, r: sel.r, w: sel.w, h: sel.h }) : <span className="muted">{t('Pick a block to see where it is.')}</span>}
       </p>
       <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
-        {GRID_IDS.map((id) => {
+        {/* A row block is offered once the row exists: rows are made under Rows, in the Apps tab. */}
+        {GRID_IDS.filter((id) => { const i = gridRowIndex(id); return i === null || !!cfg.rows[i]?.name.trim() || blocks.some((b) => b.id === id) }).map((id) => {
           const placed = blocks.some((b) => b.id === id)
           const room = placed || gridPlace(blocks, id) !== null
           return (
             <button key={id} className={`btn ${placed ? '' : 'ghost'}`} disabled={!room} title={room ? undefined : t('No room. Move or shrink a block first.')}
               onClick={() => (placed ? onChange(blocks.filter((b) => b.id !== id)) : add(id))}>
-              {placed ? t('Take off: {name}', { name: NAMES[id] }) : t('Add: {name}', { name: NAMES[id] })}
+              {placed ? t('Take off: {name}', { name: blockName(id, cfg) }) : t('Add: {name}', { name: blockName(id, cfg) })}
             </button>
           )
         })}

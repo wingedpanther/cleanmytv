@@ -456,6 +456,14 @@ export function GridFace({ b, w, h, cfg, apps }: { b: GridBlock; w: number; h: n
       return tiles(model(apps, cfg).dock, t('Favourites'))
     case 'recent':
       return tiles(apps.slice(0, 8), t('Recently used'))
+    case 'row1':
+    case 'row2':
+    case 'row3': {
+      const row = cfg.rows[Number(b.id.slice(3)) - 1]
+      if (!row) return null
+      const byPkg = new Map(apps.map((a) => [a.pkg, a]))
+      return tiles(row.apps.map((p) => byPkg.get(p)).filter((a): a is TvApp => !!a), row.name)
+    }
   }
 }
 
