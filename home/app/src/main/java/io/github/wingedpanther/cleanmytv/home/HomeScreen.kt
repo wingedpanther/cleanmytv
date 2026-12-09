@@ -280,7 +280,11 @@ private const val USUAL_NEAR = 4
 @Composable
 fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.runtime.MutableState<String?>) {
     val ctx = LocalContext.current
-    val cfg by ConfigStore.config.collectAsState()
+    val saved by ConfigStore.config.collectAsState()
+    // While an app moves, the order and rows it has reached live here and Home draws them; the file is written
+    // once, when OK ends the move, and Back just drops them (H11).
+    var moveDraft by remember { mutableStateOf<Pair<List<String>, List<Group>>?>(null) }
+    val cfg = remember(saved, moveDraft) { moveDraft?.let { (order, rows) -> saved.copy(order = order, rows = rows) } ?: saved }
     val wallVersion by ConfigStore.wallpaperVersion.collectAsState()
     var apps by remember { mutableStateOf<List<TvApp>>(emptyList()) }
     var inputs by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
@@ -482,16 +486,20 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
     // Long press on a tile: its menu, and Move, which hands the arrow keys to the tile until OK or Back.
     var menuFor by remember { mutableStateOf<Pair<String, TvApp>?>(null) }
     var moving by remember { mutableStateOf<Moving?>(null) }
-    // The order and rows as they were when the move started: Back puts them back.
-    var moveFrom by remember { mutableStateOf<Pair<List<String>, List<Group>>?>(null) }
     // Teletext: the colour word the arrows have reached while a dock app moves.
     var textPick by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(moving == null) { moveFrom = if (moving != null) cfg.order to cfg.rows else null; textPick = null }
+    LaunchedEffect(moving == null) { textPick = null }
     // Teletext's "Add an app": All apps picks an app for the dock instead of opening it.
     var pickForDock by remember { mutableStateOf(false) }
     // After a move, Home leaves focus on the app that moved instead of going back to the first tile.
     var keepFocus by remember { mutableStateOf(false) }
-    LaunchedEffect(appsVersion) { moving = null; keepFocus = false }
+    // Ends a move: OK keeps where the app got to, Back puts it back.
+    fun endMove(keep: Boolean, focus: Boolean = true) {
+        moveDraft?.takeIf { keep }?.let { (order, rows) -> ConfigStore.update(ctx, JSONObject().put("order", JSONArray(order)).put("rows", HomeConfig.groupsJson(rows))) }
+        moveDraft = null
+        moving = null; keepFocus = focus
+    }
+    LaunchedEffect(appsVersion) { endMove(keep = true, focus = false) }
     var showInputs by remember { mutableStateOf(false) }
     var showPanel by remember { mutableStateOf(false) }
     var showThemes by remember { mutableStateOf(false) }
@@ -549,7 +557,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
                 openFolder = null; menuFor = null; pageMenu = null; watchMenu = null
                 showInputs = false; showPanel = false; showThemes = false; showTimer = false; showUpdate = false; showDebugging = false
                 showGuest = false; showFind = false; showToday = false; showAllApps = false; pickForDock = false; panelPin = false; editPin = false
-                moving = null; keepFocus = false; idle = false
+                endMove(keep = true, focus = false); idle = false
                 homeAgain++
                 // The layouts scroll back first, so the first tile is drawn when it's asked to take focus.
                 repeat(3) { withFrameNanos { } }
@@ -595,34 +603,29 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
     }
     fun step(by: Int) {
         val m = moving ?: return
-        val change = if (m.kind == "main") {
-            JSONObject().put("order", JSONArray(Reorder.order(cfg.order, (home.dock + home.grid).map { it.pkg }, m.pkg, by)))
+        moveDraft = if (m.kind == "main") {
+            Reorder.order(cfg.order, (home.dock + home.grid).map { it.pkg }, m.pkg, by) to cfg.rows
         } else {
             val (name, list) = home.rows.getOrNull(m.kind.removePrefix("row").toIntOrNull() ?: -1) ?: return
-            val rows = cfg.rows.map { g -> if (g.name == name) Group(g.name, Reorder.row(g.apps, list.map { it.pkg }, m.pkg, by)) else g }
-            JSONObject().put("rows", JSONArray(rows.map { g -> JSONObject().put("name", g.name).put("apps", JSONArray(g.apps)) }))
+            cfg.order to cfg.rows.map { g -> if (g.name == name) Group(g.name, Reorder.row(g.apps, list.map { it.pkg }, m.pkg, by)) else g }
         }
-        ConfigStore.update(ctx, change)
     }
     // Out of the dock, to just after the last app left in it.
     fun takeOut() {
         val m = moving ?: return
         val all = (home.dock + home.grid).map { it.pkg }.filter { it != m.pkg }
         val at = (home.dock.size).coerceAtMost(all.size)
-        ConfigStore.update(ctx, JSONObject().put("order", JSONArray(all.take(at) + m.pkg + all.drop(at))))
-        moving = null; keepFocus = false
+        moveDraft = all.take(at) + m.pkg + all.drop(at) to cfg.rows
+        endMove(keep = true, focus = false)
     }
     // Back puts the apps where they were before the move.
-    fun cancelMove() {
-        moveFrom?.let { (order, rows) -> ConfigStore.update(ctx, JSONObject().put("order", JSONArray(order)).put("rows", HomeConfig.groupsJson(rows))) }
-        moving = null; keepFocus = true
-    }
+    fun cancelMove() = endMove(keep = false)
     val text = cfg.layout == "teletext"
     // Glass over the owner's photo: darker glass and a scrim, since white glass vanishes over a bright picture.
     val glassOnPhoto = cfg.layout == "glass" && cfg.glassBackdrop == "wallpaper" && (fireWall || wallpaper != null)
     val textActions = TextActions(
         apps = { showAllApps = true }, find = { showFind = true }, settings = { openPanel() }, inputs = { showInputs = true }.takeIf { inputs.isNotEmpty() },
-        takeOut = { takeOut() }, done = { moving = null; keepFocus = true }, add = { moving = null; keepFocus = true; pickForDock = true; showAllApps = true },
+        takeOut = { takeOut() }, done = { endMove(keep = true) }, add = { endMove(keep = true); pickForDock = true; showAllApps = true },
         cancel = { cancelMove() }, customize = { openEditor() }, today = { showToday = true },
     )
     // The focused app's colour, for the wash. Only Wash reads it: read here, every move of the remote rebuilt all
@@ -667,7 +670,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
                     else -> {}
                 }
                 if (e.type == KeyEventType.KeyUp && (e.key == Key.Back || e.key == Key.Escape)) cancelMove()
-                else if (e.type == KeyEventType.KeyUp && e.key in DONE_KEYS) { moving = null; keepFocus = true }
+                else if (e.type == KeyEventType.KeyUp && e.key in DONE_KEYS) endMove(keep = true)
                 return@onPreviewKeyEvent true
             }
             if (e.type == KeyEventType.KeyDown) Motion.seen(e.key)
