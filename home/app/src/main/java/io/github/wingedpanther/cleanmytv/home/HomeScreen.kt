@@ -249,7 +249,8 @@ internal class Home(all: List<TvApp>, val cfg: HomeConfig, recentPkgs: List<Stri
     val dock = newcomers + shown.filter { it.pkg !in inFolders && it !in other && it !in newcomers }.take(cfg.dockSize)
     val grid = shown.filter { it.pkg !in inFolders && it !in dock && it !in other }
     val rows = cfg.rows.map { g -> g.name to g.apps.mapNotNull { byPkg[it] }.filter { it.pkg !in cfg.hidden } }.filter { it.second.isNotEmpty() }
-    val folders = (cfg.folders.map { g -> g.name to g.apps.mapNotNull { byPkg[it] } } + listOf(tr("Other apps") to other)).filter { it.second.isNotEmpty() }
+    // Hidden apps leave folders too: "Hide from Home" did nothing for an app in one (H8).
+    val folders = (cfg.folders.map { g -> g.name to g.apps.mapNotNull { byPkg[it] }.filter { it.pkg !in cfg.hidden } } + listOf(tr("Other apps") to other)).filter { it.second.isNotEmpty() }
     val recent = recentPkgs.mapNotNull { byPkg[it] }.filter { it.pkg !in cfg.hidden }
     val watch = WatchNext.pick(watching, byPkg.keys, cfg, removed = watchRemoved)
     fun app(pkg: String): TvApp? = byPkg[pkg]
@@ -788,7 +789,11 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
         }
     }
 
-    openFolder?.let { (name, list) -> FolderOverlay(name, list, ui) { openFolder = null } }
+    // The open folder shows what's in it now, by name, so an app hidden or moved from inside it goes (H8).
+    openFolder?.let { (name, _) ->
+        val now = home.folders.firstOrNull { it.first == name }?.second
+        if (now == null) LaunchedEffect(Unit) { openFolder = null } else FolderOverlay(name, now, ui) { openFolder = null }
+    }
     if (showInputs) InputsOverlay(inputs, ui) { showInputs = false }
     menuFor?.let { (section, app) ->
         // Folders keep their order in the desktop app; the dock, All apps and rows move here.
@@ -2342,7 +2347,7 @@ private fun FolderOverlay(name: String, list: List<TvApp>, ui: Ui, onClose: () -
                 }
             }
         }
-        LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+        LaunchedEffect(list.map { it.pkg }) { runCatching { focus.requestFocus() } }
     }
 }
 
