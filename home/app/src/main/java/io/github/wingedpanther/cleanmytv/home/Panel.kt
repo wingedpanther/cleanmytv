@@ -94,6 +94,7 @@ fun SettingsPanel(accent: Color, bau: Boolean = false, onFind: () -> Unit = {}, 
                 }
                 val network = remember(tick) { TvSettings.network(ctx) }
                 val adb = remember(tick) { TvSettings.debuggingOn(ctx) }
+                val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
                 val fire = remember(tick) { Fire.ready(ctx) }
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (bau) 0.dp else 6.dp)) {
                     item("find") { PanelRow(tr("Search this TV"), "", tr("Apps, the TV's settings and Home's"), accent, Modifier.focusRequester(first), bau = bau) { onClose(); onFind() } }
@@ -170,7 +171,8 @@ fun SettingsPanel(accent: Color, bau: Boolean = false, onFind: () -> Unit = {}, 
                     }
                     if (adb) item("adb") {
                         PanelRow(tr("Debugging"), if (armOff) tr("Press OK again to turn it off") else tr("On"), tr("CleanMyTV can't connect once it's off"), accent, bau = bau, toggle = !armOff) {
-                            if (armOff) { TvSettings.debuggingOff(ctx); armOff = false; tick++ } else armOff = true
+                            // The row goes once debugging is off: the focus moves to the row below (or above) first (H13).
+                            if (armOff) { if (!focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down)) focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Up); TvSettings.debuggingOff(ctx); armOff = false; tick++ } else armOff = true
                         }
                     }
                     if (!bau) {

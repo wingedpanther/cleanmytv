@@ -633,7 +633,16 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
     val focusColour = remember { mutableStateOf<Color?>(null) }
     // The Bing caption, while the picture it belongs to is the one on screen.
     val shownCaption = caption?.takeIf { cfg.bingCaption && !fireWall && wallpaper != null }
+    // The music stops and the Now playing card goes while it has the focus: the focus goes to the first app (H13).
+    var nowPlayingFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(track == null) {
+        if (track != null || !nowPlayingFocused) return@LaunchedEffect
+        nowPlayingFocused = false
+        repeat(2) { withFrameNanos { } }
+        runCatching { first.requestFocus() }
+    }
     val ui = Ui(cfg, accent, first, movingKey ?: focusAfter ?: home.first, onFolder = { openFolder = it }, track = track, weather = weather, memory = memory,
+        onNowPlayingFocus = { nowPlayingFocused = it },
         onFocusApp = { a -> focusColour.value = a.colour?.let { Color(it) } },
         motion = motion, onAppMenu = { s, a -> if (!guest) { menuFor = s to a; if (tip) tip = false; Hints.done(ctx) } },
         onWatchMenu = { if (!guest) watchMenu = it }, movingKey = movingKey,
@@ -1025,6 +1034,8 @@ internal class Ui(
     /** Screen time's numbers for its section; [screenTimeSeen] once they've been looked for, null meaning no usage access. */
     val screenTime: ScreenSummary? = null,
     val screenTimeSeen: Boolean = false,
+    /** The Now playing card tells Home when it holds the focus, so Home can catch it when the card goes. */
+    val onNowPlayingFocus: (Boolean) -> Unit = {},
 ) {
     /** Banners are always wide; the icon styles take the chosen shape. */
     val shape: String = if (cfg.iconStyle == "banner") "wide" else cfg.tileShape
@@ -2009,7 +2020,8 @@ private fun ScreenTimeCard(ui: Ui) {
 private fun NowPlayingCard(t: Track, ui: Ui) {
     val ctx = LocalContext.current
     Row(
-        Modifier.padding(horizontal = BLEED, vertical = 12.dp).width(520.dp).background(PANEL.copy(alpha = 0.88f), RoundedCornerShape(14.dp)).padding(12.dp).focusGroup(),
+        Modifier.padding(horizontal = BLEED, vertical = 12.dp).width(520.dp).background(PANEL.copy(alpha = 0.88f), RoundedCornerShape(14.dp)).padding(12.dp)
+            .onFocusChanged { ui.onNowPlayingFocus(it.hasFocus) }.focusGroup(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
