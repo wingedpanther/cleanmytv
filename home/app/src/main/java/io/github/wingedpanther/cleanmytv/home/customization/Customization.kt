@@ -392,6 +392,8 @@ fun CustomizationDialog(
                                 modifier = Modifier.fillMaxSize(),
                                 verticalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
+                                // What the section holds, in a line, as the menu is browsed (S24).
+                                item { Text(tr(shownCategory.subtitle), color = MUTED_COLOR, fontSize = 14.sp) }
                                 item {
                                     Box(modifier = Modifier.focusGroup().focusRequester(contentFocusRequester)) {
                                         when (shownCategory) {

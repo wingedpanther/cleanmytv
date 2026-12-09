@@ -44,12 +44,15 @@ fun TvRadioGroup(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(title, color = TEXT_COLOR, fontSize = 15.sp, fontWeight = FontWeight.Bold)
 
-        // One height for the row: a long option wraps to two lines, and the others match it (S20).
+        // Five to a row, so nine layouts don't break their names in half; each row has one height, a
+        // long option wrapping to two lines and the others matching it (S20).
+        val perRow = if (options.size > 5) (options.size + 1) / 2 else options.size
+        options.chunked(perRow.coerceAtLeast(1)).forEach { row ->
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min)
         ) {
-            options.forEach { (value, label) ->
+            row.forEach { (value, label) ->
                 val isSelected = value == current
                 var isFocused by remember { mutableStateOf(false) }
 
@@ -92,6 +95,9 @@ fun TvRadioGroup(
                     }
                 }
             }
+            // A short last row keeps the same widths as the one above.
+            repeat(perRow - row.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }
+        }
         }
     }
 }

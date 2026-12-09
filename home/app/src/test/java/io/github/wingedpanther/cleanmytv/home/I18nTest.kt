@@ -27,7 +27,7 @@ class I18nTest {
 
     /** The search index and the section names are English in the code and go through tr() when shown. */
     private val tables: Set<String> =
-        SETTINGS_INDEX.flatMap { listOf(it.name, it.words) }.toSet() + CustomizationCategory.values().map { it.title }
+        SETTINGS_INDEX.flatMap { listOf(it.name, it.words) }.toSet() + CustomizationCategory.values().flatMap { listOf(it.title, it.subtitle) }
 
     private fun unescape(s: String): String = Regex("""\\(u[0-9a-fA-F]{4}|.)""").replace(s) { m ->
         val e = m.groupValues[1]

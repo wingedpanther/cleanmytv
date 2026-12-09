@@ -74,6 +74,18 @@ fun LayoutCustomization(config: HomeConfig, ctx: Context) {
             current = config.layout,
             onSelect = { ConfigStore.update(ctx, JSONObject().put("layout", it)) }
         )
+        // What the picked layout is, in the desktop app's words (S24).
+        mapOf(
+            "shelf" to tr("Top bar, open space, apps lower down."),
+            "split" to tr("Clock and quick settings on the left, apps on the right."),
+            "rail" to tr("Icons down the left edge that open with labels."),
+            "bau" to tr("A big bold clock and three shapes on the left, the top bar icons listed under them. Apps on the right."),
+            "glass" to tr("What the focused dock app has to continue, in large type, and the dock in a glass tray. Amber unless you pick an accent."),
+            "teletext" to tr("Numbered pages of text on black, like an old broadcast text service. A number key opens a line. Its own colours and type: wallpaper, accent and font don't apply."),
+            "carousel" to tr("The dock's apps as cards in one row, like a phone's recent apps. The one you are on is large in the middle and says what it has to continue. Its own dark room: the wallpaper doesn't apply."),
+            "fan" to tr("The dock's apps as overlapping cards, the one you are on in front, with its name large on the left. Its own dark room: the wallpaper doesn't apply."),
+            "grid" to tr("Your own arrangement of the clock, weather, dock, Continue watching and other blocks on a 12 by 6 grid. You arrange it in CleanMyTV on a computer."),
+        )[config.layout]?.let { Text(it, color = MUTED_COLOR, fontSize = 14.sp) }
 
         if (config.layout == "grid") Alert(text = tr("Grid shows the blocks where you put them in the CleanMyTV app on your computer. Arrange them there."), modifier = Modifier.fillMaxWidth())
 
