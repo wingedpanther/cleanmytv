@@ -75,6 +75,8 @@ export interface FakeTv {
   protectedPkgs?: string[]
   /** The TV drops off the network: it answers nothing more and never closes the connection. */
   gone?: boolean
+  /** How long the TV takes to finish connecting once the key is accepted, as one waiting on the Allow prompt. */
+  cnxnDelayMs?: number
   /** The connection breaks when a shell command matching this arrives, after the TV has run it. */
   dropOn?: RegExp
   /** Packages `pm enable` won't switch back on. */
@@ -390,10 +392,17 @@ export function startFakeAdbd(tv: FakeTv, listenPort = 0): Promise<{ server: Ser
             const ok = tv.trusted.some((pub) => {
               try { return publicDecrypt({ key: decodeAndroidKey(pub).key, padding: constants.RSA_PKCS1_PADDING }, data).equals(Buffer.concat([DIGEST, token])) } catch { return false }
             })
-            if (ok) sock.write(packet(A_CNXN, 0x01000000, tv.maxData, banner))
+            if (ok) {
+              const hello = (): void => { if (!sock.destroyed) sock.write(packet(A_CNXN, 0x01000000, tv.maxData, banner)) }
+              if (tv.cnxnDelayMs) setTimeout(hello, tv.cnxnDelayMs); else hello()
+            }
             else { token = randomBytes(20); sock.write(packet(A_AUTH, 1, 0, token)) }
           } else if (cmd === A_AUTH && a0 === 3) {
-            if (tv.autoAccept) { tv.trusted.push(data.toString().replace(/\0$/, '')); sock.write(packet(A_CNXN, 0x01000000, tv.maxData, banner)) }
+            if (tv.autoAccept) {
+              tv.trusted.push(data.toString().replace(/\0$/, ''))
+              const hello = (): void => { if (!sock.destroyed) sock.write(packet(A_CNXN, 0x01000000, tv.maxData, banner)) }
+              if (tv.cnxnDelayMs) setTimeout(hello, tv.cnxnDelayMs); else hello()
+            }
           } else if (cmd === A_OPEN) {
             if (len > tv.maxData) { sock.destroy(); return }
             const local = a0, remote = nextRemote++

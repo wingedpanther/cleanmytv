@@ -35,9 +35,17 @@ export function report(s: ConnStatus): ConnStatus {
   return setStatus(s)
 }
 
+/**
+ * Counts connects and disconnects. A connect that finishes after a newer one started, or after a disconnect,
+ * closes its own socket and changes nothing: it used to take over from the newer one (D3).
+ */
+let attempt = 0
+
 export async function connect(host: string): Promise<ConnStatus> {
   host = host.trim()
   disconnect()
+  const mine = ++attempt
+  const stale = (): boolean => mine !== attempt
   setStatus({ state: 'connecting', host })
   try {
     // "ip" or "ip:port"; the record and messages use the IP, as upstream's TV_HOST does.
@@ -49,8 +57,9 @@ export async function connect(host: string): Promise<ConnStatus> {
       host: m[1],
       port: m[2] ? Number(m[2]) : 5555,
       keys: loadKeys(keyPath),
-      onAuthPrompt: () => setStatus({ state: 'waiting-auth', host })
+      onAuthPrompt: () => { if (!stale()) setStatus({ state: 'waiting-auth', host }) }
     })
+    if (stale()) { c.close(); return getStatus() }
     c.onClose = (err) => {
       if (client === c) {
         client = null
@@ -59,8 +68,10 @@ export async function connect(host: string): Promise<ConnStatus> {
     }
     client = c
     const probe = await readProbe(c, m[1])
+    if (stale()) return getStatus()
     return setStatus({ state: 'connected', host, probe })
   } catch (e) {
+    if (stale()) return getStatus()
     const err = e as AdbError
     const m = /^([A-Za-z0-9.-]+)(?::(\d{1,5}))?$/.exec(host)
     const f: Failure | null = m ? { code: err.code, errno: errnoOf(englishOf(err)), host: m[1], port: m[2] ? Number(m[2]) : 5555 } : null
@@ -91,6 +102,7 @@ function friendly(err: AdbError): string {
 }
 
 export function disconnect(): void {
+  attempt++
   if (client) {
     const c = client
     client = null

@@ -59,6 +59,26 @@ describe('talking to a TV', () => {
     expect(T.host()).toBe('127.0.0.1')
   })
 
+  it('keeps the newer TV when an older connect finishes after it (D3)', async () => {
+    const slow = newTv()
+    slow.trusted = [...tv.trusted]
+    slow.cnxnDelayMs = 400
+    const other = await startFakeAdbd(slow)
+    try {
+      const late = T.connect(`127.0.0.1:${other.port}`)
+      await new Promise((r) => setTimeout(r, 50))
+      const now = await T.connect(`127.0.0.1:${port}`)
+      expect(now.state).toBe('connected')
+      await late
+      expect(T.getStatus()).toMatchObject({ state: 'connected', host: `127.0.0.1:${port}` })
+      await T.sh('test', 'echo which-tv')
+      expect(tv.commands).toContain('echo which-tv')
+      expect(slow.commands).not.toContain('echo which-tv')
+    } finally {
+      other.server.close()
+    }
+  })
+
   it('uploads in chunks that fit a 4 KB TV and reads files back', async () => {
     const data = randomBytes(50_000)
     await T.pushB64('test', data, '/data/local/tmp/x.bin')
