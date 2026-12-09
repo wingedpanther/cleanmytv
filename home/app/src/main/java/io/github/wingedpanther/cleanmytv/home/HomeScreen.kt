@@ -527,6 +527,10 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
     val shown by animateFloatAsState(if (idle) 0f else 1f, tween(if (idle) 1200 else 250), label = "idle")
     val first = remember { FocusRequester() }
     var homeAgain by remember { mutableIntStateOf(0) }
+    // Where focus goes after the focused app is hidden: the app after it in its row, or the one before (H13).
+    var focusAfter by remember { mutableStateOf<String?>(null) }
+    var menuRow by remember { mutableStateOf<Pair<String, List<String>>?>(null) }
+    var hiddenSeen by remember { mutableStateOf(cfg.hidden) }
     LaunchedEffect(open.value) {
         when (open.value) {
             "inputs" -> showInputs = true
@@ -626,7 +630,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
     val focusColour = remember { mutableStateOf<Color?>(null) }
     // The Bing caption, while the picture it belongs to is the one on screen.
     val shownCaption = caption?.takeIf { cfg.bingCaption && !fireWall && wallpaper != null }
-    val ui = Ui(cfg, accent, first, movingKey ?: home.first, onFolder = { openFolder = it }, track = track, weather = weather, memory = memory,
+    val ui = Ui(cfg, accent, first, movingKey ?: focusAfter ?: home.first, onFolder = { openFolder = it }, track = track, weather = weather, memory = memory,
         onFocusApp = { a -> focusColour.value = a.colour?.let { Color(it) } },
         motion = motion, onAppMenu = { s, a -> if (!guest) { menuFor = s to a; if (tip) tip = false; Hints.done(ctx) } },
         onWatchMenu = { if (!guest) watchMenu = it }, movingKey = movingKey,
@@ -795,7 +799,29 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
         if (now == null) LaunchedEffect(Unit) { openFolder = null } else FolderOverlay(name, now, ui) { openFolder = null }
     }
     if (showInputs) InputsOverlay(inputs, ui) { showInputs = false }
+    // An app hidden from its menu takes the focus with it: it goes to the app beside it instead (H13).
+    LaunchedEffect(cfg.hidden) {
+        val gone = cfg.hidden - hiddenSeen.toSet()
+        hiddenSeen = cfg.hidden
+        val (section, pkgs) = menuRow ?: return@LaunchedEffect
+        val at = pkgs.indexOfFirst { it in gone }
+        if (at < 0 || openFolder != null) return@LaunchedEffect
+        val next = pkgs.drop(at + 1).firstOrNull { it !in cfg.hidden } ?: pkgs.take(at).lastOrNull { it !in cfg.hidden }
+        focusAfter = next?.let { "$section:$it" }
+        repeat(2) { withFrameNanos { } }
+        runCatching { first.requestFocus() }
+        focusAfter = null
+    }
     menuFor?.let { (section, app) ->
+        LaunchedEffect(section, app.pkg) {
+            menuRow = section to when {
+                section == "dock" -> home.dock
+                section == "grid" -> home.grid
+                section == "recent" -> home.recent
+                section.startsWith("row") -> home.rows.getOrNull(section.removePrefix("row").toIntOrNull() ?: -1)?.second.orEmpty()
+                else -> emptyList()
+            }.map { it.pkg }
+        }
         // Folders keep their order in the desktop app; the dock, All apps and rows move here.
         val kind = when {
             section == "dock" || section == "grid" -> "main"
