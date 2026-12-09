@@ -51,6 +51,7 @@ import io.github.wingedpanther.cleanmytv.home.customization.components.TvSeconda
 import io.github.wingedpanther.cleanmytv.home.customization.components.TvSwitch
 import io.github.wingedpanther.cleanmytv.home.customization.components.stepAside
 import io.github.wingedpanther.cleanmytv.home.customization.components.CARD_GOES
+import io.github.wingedpanther.cleanmytv.home.customization.components.findable
 import io.github.wingedpanther.cleanmytv.home.tr
 import kotlinx.coroutines.delay
 import io.github.wingedpanther.cleanmytv.home.buttonsJson
@@ -120,6 +121,7 @@ fun ButtonsCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
         TvSwitch(
             title = tr("Remote buttons"),
             subtitle = tr("Give spare buttons, like the colour buttons or a streaming app's, a new job"),
+            modifier = Modifier.findable(tr("Sleep timer button")),
             checked = config.buttonsOn,
             onCheckedChange = {
                 ConfigStore.update(ctx, JSONObject().put("buttons_on", it))

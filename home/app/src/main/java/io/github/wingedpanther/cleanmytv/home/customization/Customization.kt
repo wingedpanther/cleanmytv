@@ -109,6 +109,12 @@ fun CustomizationDialog(
         selectedCategory = f.where
         inContentPane = true
     }
+    // A search the section had no control for lets go after a moment, so a later section doesn't take it (S12).
+    LaunchedEffect(found) {
+        if (found == 0) return@LaunchedEffect
+        delay(1500)
+        Find.target = null
+    }
     // The picture under the focus in Themes and wallpaper, shown in the room to the right of the section.
     val preview = remember { mutableStateOf<Previewed?>(null) }
 

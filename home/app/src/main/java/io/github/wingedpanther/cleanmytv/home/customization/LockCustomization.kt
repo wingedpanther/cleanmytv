@@ -56,6 +56,7 @@ import io.github.wingedpanther.cleanmytv.home.customization.components.TvSeconda
 import io.github.wingedpanther.cleanmytv.home.customization.components.TvSwitch
 import io.github.wingedpanther.cleanmytv.home.customization.components.stepAside
 import io.github.wingedpanther.cleanmytv.home.customization.components.CARD_GOES
+import io.github.wingedpanther.cleanmytv.home.customization.components.findable
 import io.github.wingedpanther.cleanmytv.home.tr
 import org.json.JSONArray
 import org.json.JSONObject
@@ -117,6 +118,7 @@ fun LockCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
         TvSwitch(
             title = tr("Customize Home"),
             subtitle = tr("This editor asks for the PIN before it opens. App lock here always does."),
+            modifier = Modifier.findable(tr("Customize Home lock")),
             checked = config.lockEditor,
             onCheckedChange = { set(JSONObject().put("lock_editor", it)) }
         )
@@ -270,7 +272,7 @@ fun LockCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
                 TvDestructiveButton(text = tr("Remove"), onClick = { aside(); set(JSONObject().put("limits", JSONObject((config.limits - pkg) as Map<*, *>))) })
             }
         }
-        TvSecondaryButton(text = tr("Add a daily limit"), onClick = { pickingLimit = true })
+        TvSecondaryButton(text = tr("Add a daily limit"), onClick = { pickingLimit = true }, modifier = Modifier.findable(tr("Daily limits")))
         if (config.limits.isNotEmpty()) ServiceNote(tr("the limits don't count"))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             TvSecondaryButton(text = tr("Change the PIN"), onClick = { settingPin = true })

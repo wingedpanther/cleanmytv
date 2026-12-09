@@ -37,6 +37,7 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import io.github.wingedpanther.cleanmytv.home.ConfigStore
 import io.github.wingedpanther.cleanmytv.home.HomeConfig
+import io.github.wingedpanther.cleanmytv.home.customization.components.findable
 import io.github.wingedpanther.cleanmytv.home.tr
 import org.json.JSONObject
 
@@ -83,9 +84,11 @@ fun LookCustomization(config: HomeConfig, ctx: Context) {
                 add(Triple(tr("App colour"), "wash", config.wash)); add(Triple(tr("App colour reach"), "wash_reach", config.washReach))
             }
         }
-        for ((title, key, value) in shades) {
+        for ((i, shade) in shades.withIndex()) {
+            val (title, key, value) = shade
             TvSlider(
                 title = title,
+                alsoFind = if (i == 0) tr("Shading") else null,
                 value = value,
                 min = if (key == "wash_reach") 10 else 0, max = 100, unit = "%",
                 onChange = { ConfigStore.update(ctx, JSONObject().put(key, it)) }
@@ -100,7 +103,7 @@ fun LookCustomization(config: HomeConfig, ctx: Context) {
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                hexAccents.forEach { (colorVal, name) ->
+                hexAccents.forEachIndexed { i, (colorVal, name) ->
                     val isSelected = (config.accent and 0xFFFFFFFFL) == (colorVal.toLong() and 0xFFFFFFFFL)
                     val focusedBorderColor = if (colorVal == 0xFFFFFFFF.toInt()) PRIMARY_BUTTON_COLOR else Color.White
                     Surface(
@@ -122,6 +125,7 @@ fun LookCustomization(config: HomeConfig, ctx: Context) {
                         ),
                         shape = ClickableSurfaceDefaults.shape(shape = CircleShape),
                         modifier = Modifier
+                            .then(if (i == 0) Modifier.findable(tr("Accent colour")) else Modifier)
                             .height(36.dp)
                             .width(36.dp)
                     ) {

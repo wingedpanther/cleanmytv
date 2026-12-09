@@ -52,6 +52,7 @@ import io.github.wingedpanther.cleanmytv.home.HomeConfig
 import io.github.wingedpanther.cleanmytv.home.Lock
 import io.github.wingedpanther.cleanmytv.home.PinPad
 import io.github.wingedpanther.cleanmytv.home.TvApp
+import io.github.wingedpanther.cleanmytv.home.customization.components.findable
 import io.github.wingedpanther.cleanmytv.home.tr
 import org.json.JSONArray
 import org.json.JSONObject
@@ -196,6 +197,7 @@ fun AppCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
                                 if (isMoving) endMove(keep = true) else movingPkg = app.pkg
                             },
                             moveFocus = moveAt.getOrPut(app.pkg) { androidx.compose.ui.focus.FocusRequester() },
+                            hideModifier = if (globalIndex == 0) Modifier.findable(tr("Hide apps")) else Modifier,
                             onToggleHide = {
                                 val hide: () -> Unit = {
                                     val nextHidden = hiddenSet.toMutableSet()
@@ -230,6 +232,7 @@ private fun AppTile2ButtonCard(
     onToggleMove: () -> Unit,
     onToggleHide: () -> Unit,
     moveFocus: androidx.compose.ui.focus.FocusRequester,
+    hideModifier: Modifier = Modifier,
     modifier: Modifier = Modifier
 ) {
     var hideFocused by remember { mutableStateOf(false) }
@@ -306,7 +309,7 @@ private fun AppTile2ButtonCard(
                     disabledBorder = Border.None
                 ),
                 shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(4.dp)),
-                modifier = Modifier
+                modifier = hideModifier
                     .weight(1f)
                     .height(30.dp)
                     .onFocusChanged { hideFocused = it.isFocused }

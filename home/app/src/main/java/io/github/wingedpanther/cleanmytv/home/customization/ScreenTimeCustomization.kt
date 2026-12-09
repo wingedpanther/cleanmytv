@@ -89,8 +89,8 @@ fun ScreenTimeCustomization(config: HomeConfig, ctx: Context) {
             }
         )
         if ("screentime" in config.sections) {
-            Text(tr("The card on Home"), color = Color.White, fontSize = 15.sp, modifier = Modifier.findable(tr("The card on Home")))
-            TvRadioGroup(tr("Background"), cardBg(), config.stBg) { ConfigStore.update(ctx, JSONObject().put("st_bg", it)) }
+            Text(tr("The card on Home"), color = Color.White, fontSize = 15.sp)
+            TvRadioGroup(tr("Background"), cardBg(), config.stBg, alsoFind = tr("The card on Home")) { ConfigStore.update(ctx, JSONObject().put("st_bg", it)) }
             TvSlider(tr("Background opacity"), config.stOpacity, 0, 100, "%") { ConfigStore.update(ctx, JSONObject().put("st_opacity", it)) }
             TvRadioGroup(tr("Text"), cardText(), config.stText) { ConfigStore.update(ctx, JSONObject().put("st_text", it)) }
             TvRadioGroup(tr("Bars"), cardBars(), config.stBars) { ConfigStore.update(ctx, JSONObject().put("st_bars", it)) }

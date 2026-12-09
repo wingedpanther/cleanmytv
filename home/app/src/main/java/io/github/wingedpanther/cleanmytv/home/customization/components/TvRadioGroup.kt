@@ -34,6 +34,8 @@ fun TvRadioGroup(
     title: String,
     options: List<Pair<String, String>>,
     current: String,
+    /** A search for this name lands here too, when the choice leads a group with its own name. */
+    alsoFind: String? = null,
     onSelect: (String) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -60,6 +62,7 @@ fun TvRadioGroup(
                     modifier = Modifier
                         .weight(1f)
                         .then(if (isSelected) Modifier.findable(title) else Modifier)
+                        .then(if (isSelected && alsoFind != null) Modifier.findable(alsoFind) else Modifier)
                         .onFocusChanged { isFocused = it.isFocused }
                         .semantics {
                             role = Role.RadioButton

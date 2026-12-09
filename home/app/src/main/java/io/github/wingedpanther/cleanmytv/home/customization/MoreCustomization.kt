@@ -152,6 +152,7 @@ fun MoreCustomization(config: HomeConfig, ctx: Context) {
         TvSwitch(
             title = tr("Look for updates"),
             subtitle = tr("Once a day. A newer Home puts an update icon first in the top bar."),
+            modifier = Modifier.findable(tr("Updates")),
             checked = config.updateCheck,
             onCheckedChange = { set("update_check", it) }
         )
@@ -174,7 +175,7 @@ fun MoreCustomization(config: HomeConfig, ctx: Context) {
             val usual = if (id == "all_apps") tr("All apps") else quickActions()[id]?.label ?: id
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(config.names[id]?.let { "${it.ifEmpty { tr("No heading") }}  ($usual)" } ?: usual, color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                TvSecondaryButton(text = tr("Rename"), onClick = { naming = id })
+                TvSecondaryButton(text = tr("Rename"), onClick = { naming = id }, modifier = if (id == "all_apps") Modifier.findable(tr("Names")) else Modifier)
             }
         }
     }

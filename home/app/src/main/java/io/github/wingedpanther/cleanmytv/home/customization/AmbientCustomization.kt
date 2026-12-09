@@ -33,6 +33,7 @@ import io.github.wingedpanther.cleanmytv.home.ConfigStore
 import io.github.wingedpanther.cleanmytv.home.Fire
 import io.github.wingedpanther.cleanmytv.home.HomeConfig
 import io.github.wingedpanther.cleanmytv.home.Surround
+import io.github.wingedpanther.cleanmytv.home.customization.components.findable
 import io.github.wingedpanther.cleanmytv.home.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -69,6 +70,7 @@ fun VisualizerCustomization(config: HomeConfig, ctx: Context) {
 
         TvRadioGroup(
             title = tr("Style"),
+            alsoFind = tr("Music bars style and colour"),
             options = listOf("bars" to tr("Spectrum bars"), "mirror" to tr("Mirrored bars"), "wave" to tr("Waveform line")),
             current = config.vizStyle,
             onSelect = { ConfigStore.update(ctx, JSONObject().put("viz_style", it)) }
@@ -127,6 +129,7 @@ fun FireplaceCustomization(config: HomeConfig, ctx: Context) {
         TvSwitch(
             title = tr("Crackle in full screen"),
             subtitle = tr("The fire's sound when it fills the screen"),
+            modifier = Modifier.findable(tr("Fireplace sound and timer")),
             checked = config.fireSound,
             onCheckedChange = { ConfigStore.update(ctx, JSONObject().put("fire_sound", it)) }
         )

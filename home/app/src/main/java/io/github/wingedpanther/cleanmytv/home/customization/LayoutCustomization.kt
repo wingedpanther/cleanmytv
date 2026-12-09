@@ -37,6 +37,7 @@ import io.github.wingedpanther.cleanmytv.home.HomeConfig
 import io.github.wingedpanther.cleanmytv.home.WatchNext
 import io.github.wingedpanther.cleanmytv.home.canOpen
 import io.github.wingedpanther.cleanmytv.home.quickActions
+import io.github.wingedpanther.cleanmytv.home.customization.components.findable
 import io.github.wingedpanther.cleanmytv.home.tr
 import io.github.wingedpanther.cleanmytv.home.tvInputs
 import org.json.JSONArray
@@ -266,6 +267,7 @@ private fun CollapsibleCard(
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
             shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(8.dp)),
             modifier = Modifier
+                .findable(title)
                 .fillMaxWidth()
                 .onFocusChanged { isHeaderFocused = it.isFocused }
         ) {

@@ -28,6 +28,7 @@ import io.github.wingedpanther.cleanmytv.home.ConfigStore
 import io.github.wingedpanther.cleanmytv.home.HomeConfig
 import io.github.wingedpanther.cleanmytv.home.customization.components.stepAside
 import io.github.wingedpanther.cleanmytv.home.customization.components.CARD_GOES
+import io.github.wingedpanther.cleanmytv.home.customization.components.findable
 import io.github.wingedpanther.cleanmytv.home.tr
 import org.json.JSONObject
 
@@ -50,6 +51,7 @@ fun WidgetCustomization(config: HomeConfig, ctx: Context) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TvPrimaryButton(
                     text = tr("Find a place"),
+                    modifier = Modifier.findable(tr("Weather")),
                     onClick = { showSearchModal = true },
                     icon = { Icon(imageVector = Icons.Outlined.Search, contentDescription = tr("Search"), modifier = Modifier.size(16.dp)) }
                 )

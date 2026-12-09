@@ -36,6 +36,7 @@ import io.github.wingedpanther.cleanmytv.home.customization.components.TvSeconda
 import io.github.wingedpanther.cleanmytv.home.customization.components.TvSwitch
 import io.github.wingedpanther.cleanmytv.home.customization.components.stepAside
 import io.github.wingedpanther.cleanmytv.home.customization.components.CARD_GOES
+import io.github.wingedpanther.cleanmytv.home.customization.components.findable
 import io.github.wingedpanther.cleanmytv.home.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -73,11 +74,12 @@ fun ThemesCustomization(config: HomeConfig, ctx: Context, preview: MutableState<
         if (themes.isEmpty()) {
             Text(tr("No themes on the TV yet. The desktop app puts them here when you apply one from its Look tab."), color = MUTED_COLOR, fontSize = 13.sp)
         } else {
-            themes.forEach { t ->
+            themes.forEachIndexed { ti, t ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(t.name + if (t.id in changed) tr(" (your changes)") else "", color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
                     val picture = { v: Int -> Previewed(ThemePack.picture(ctx, t.id, v), "${t.name} · ${tr("Picture {n}", "n" to v + 1)}") }
-                    TvPrimaryButton(text = tr("Use theme"), onClick = { Undo.around(ctx, "themes", tr("{name} is on.", "name" to t.name), wallpaper = true) { ThemePack.apply(ctx, t, 0) } }, modifier = Modifier.previews(picture(0), preview))
+                    TvPrimaryButton(text = tr("Use theme"), onClick = { Undo.around(ctx, "themes", tr("{name} is on.", "name" to t.name), wallpaper = true) { ThemePack.apply(ctx, t, 0) } },
+                        modifier = Modifier.previews(picture(0), preview).then(if (ti == 0) Modifier.findable(tr("Themes")) else Modifier))
                     // Only the picture: the colours and icons stay as they are.
                     for (v in 0 until t.pictures) {
                         TvSecondaryButton(text = tr("Picture {n}", "n" to v + 1), onClick = { Undo.around(ctx, "themes", tr("New wallpaper: {name}.", "name" to "${t.name} · ${tr("Picture {n}", "n" to v + 1)}"), wallpaper = true) { ThemePack.apply(ctx, t, v, withLook = false) } }, modifier = Modifier.previews(picture(v), preview))
@@ -90,6 +92,7 @@ fun ThemesCustomization(config: HomeConfig, ctx: Context, preview: MutableState<
             title = tr("Each theme keeps its changes"),
             subtitle = tr("Change the look while a theme is on, and the theme keeps it: colours, sizes, glass, shading, spacing and music bars. Rows, folders, App lock and buttons stay the same for every theme."),
             checked = config.themeMemory,
+            modifier = if (themes.isEmpty()) Modifier.findable(tr("Themes")) else Modifier,
             onCheckedChange = { ConfigStore.update(ctx, JSONObject().put("theme_memory", it)) }
         )
         TvSecondaryButton(text = tr("Save this look as a theme"), onClick = { saveNote = ""; naming = true })
@@ -99,7 +102,7 @@ fun ThemesCustomization(config: HomeConfig, ctx: Context, preview: MutableState<
         Text(tr("Wallpaper"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         UndoRow(ctx, "wallpaper")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TvPrimaryButton(text = tr("From your phone"), onClick = { phone = true })
+            TvPrimaryButton(text = tr("From your phone"), onClick = { phone = true }, modifier = Modifier.findable(tr("Wallpaper")))
             TvSecondaryButton(text = tr("Bing picture of the day"), onClick = {
                 bing = tr("Getting today's picture…")
                 val before = Undo.begin(ctx, wallpaper = true)
@@ -135,7 +138,7 @@ fun ThemesCustomization(config: HomeConfig, ctx: Context, preview: MutableState<
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (n in 0 until slides) {
                     val photo = Previewed(Slides.file(ctx, n), "${tr("The slideshow's photos")} · ${n + 1}")
-                    TvSecondaryButton(text = "${n + 1}", onClick = { Undo.around(ctx, "wallpaper", tr("New wallpaper: slideshow photo {n}.", "n" to n + 1), wallpaper = true) { Wallpapers.use(ctx, Slides.file(ctx, n)) } }, modifier = Modifier.previews(photo, preview))
+                    TvSecondaryButton(text = "${n + 1}", modifier = Modifier.previews(photo, preview).then(if (n == 0) Modifier.findable(tr("Slideshow photos")) else Modifier), onClick = { Undo.around(ctx, "wallpaper", tr("New wallpaper: slideshow photo {n}.", "n" to n + 1), wallpaper = true) { Wallpapers.use(ctx, Slides.file(ctx, n)) } })
                 }
             }
         }
@@ -148,6 +151,7 @@ fun ThemesCustomization(config: HomeConfig, ctx: Context, preview: MutableState<
             for (slot in listOf("day", "night")) {
                 TvSecondaryButton(
                     text = (if (slot == "day") tr("Save this look as day") else tr("Save this look as night")) + (if (slot in saved) tr(" (saved)") else ""),
+                    modifier = if (slot == "day") Modifier.findable(tr("Day and night")) else Modifier,
                     onClick = { DayNight.save(ctx, slot); saved = DayNight.saved(ctx) }
                 )
             }

@@ -127,7 +127,8 @@ private fun Groups(title: String, key: String, groups: List<Group>, max: Int, ct
                     Text(tr("{n} {n|app|apps}", "n" to g.apps.size), color = MUTED_COLOR, fontSize = 12.sp)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TvPrimaryButton(text = if (picking == i) tr("Done") else tr("Apps"), onClick = { picking = if (picking == i) null else i })
+                    TvPrimaryButton(text = if (picking == i) tr("Done") else tr("Apps"), onClick = { picking = if (picking == i) null else i },
+                        modifier = if (i == 0) Modifier.findable(if (folders) tr("Folders") else tr("Rows")) else Modifier)
                     TvSecondaryButton(text = tr("Rename"), onClick = { naming = i })
                     if (i > 0) TvSecondaryButton(text = tr("Up"), modifier = Modifier.focusRequester(upAt.getOrPut(g.name) { FocusRequester() }),
                         onClick = { follow = g.name to "up"; save(groups.toMutableList().apply { add(i - 1, removeAt(i)) }); picking = null })
@@ -149,7 +150,8 @@ private fun Groups(title: String, key: String, groups: List<Group>, max: Int, ct
                 }
             }
         } }
-        if (groups.size < max) TvSecondaryButton(text = if (folders) tr("New folder") else tr("New row"), onClick = { naming = -1 })
+        if (groups.size < max) TvSecondaryButton(text = if (folders) tr("New folder") else tr("New row"), onClick = { naming = -1 },
+            modifier = if (groups.isEmpty()) Modifier.findable(if (folders) tr("Folders") else tr("Rows")) else Modifier)
         else Text(if (folders) tr("That's the most folders Home shows.") else tr("That's the most rows Home shows."), color = MUTED_COLOR, fontSize = 13.sp)
     }
 

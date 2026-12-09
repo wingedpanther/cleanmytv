@@ -47,6 +47,8 @@ fun TvSlider(
     step: Int = 1,
     /** The value as words, like "Off" at 0, in place of the number and [unit]. */
     valueText: ((Int) -> String)? = null,
+    /** A search for this name lands here too, when the slider leads a group with its own name. */
+    alsoFind: String? = null,
     onChange: (Int) -> Unit
 ) {
     var isFocused by remember { mutableStateOf(false) }
@@ -79,6 +81,7 @@ fun TvSlider(
         shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(8.dp)),
         modifier = Modifier
             .findable(title)
+            .then(if (alsoFind != null) Modifier.findable(alsoFind) else Modifier)
             .fillMaxWidth()
             .onFocusChanged { isFocused = it.isFocused }
             .onPreviewKeyEvent { e ->
