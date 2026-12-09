@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { HomeConfig, QuickEntry, QuickId, TvApp } from '@shared/api'
-import { t } from '../lib/i18n'
+import { lang, t } from '../lib/i18n'
 import { cardColours } from '@shared/screentime'
 import { gridRect, type GridBlock } from '@shared/grid'
 
@@ -47,9 +47,9 @@ export function ScreenTimeCard({ cfg, labels }: { cfg: HomeConfig; labels: strin
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 20, width: 600, height: 124, padding: '14px 18px', margin: '6px 0', borderRadius: 14, background: c.bg, color: c.text, boxSizing: 'border-box' }}>
       <div style={{ width: 130 }}>
-        <div style={{ fontSize: 13, color: c.muted }}>Screen time today</div>
+        <div style={{ fontSize: 13, color: c.muted }}>{t('Screen time today')}</div>
         <div style={{ fontSize: 26, fontWeight: 500 }}>2 h 15 min</div>
-        <div style={{ fontSize: 13, color: c.muted }}>Yesterday: 3 h</div>
+        <div style={{ fontSize: 13, color: c.muted }}>{t('Yesterday {time}', { time: '3 h' })}</div>
       </div>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, width: 150, height: 70 }}>
         {[0.6, 0.9, 0.4, 0.75, 1, 0.5, 0.7].map((h, i) => (
@@ -222,8 +222,8 @@ function Sections({ apps, cfg, width, dockW, showFolders = true }: { apps: TvApp
             <div key={s} style={{ display: 'flex', alignItems: 'center', gap: 14, width: 520, padding: 12, margin: '8px 0', borderRadius: 14, background: 'rgba(45,58,46,0.88)' }}>
               <div style={{ width: 64, height: 64, borderRadius: 8, background: '#3A4A3B', flex: 'none' }} />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 17, fontWeight: 500 }}>What's playing</div>
-                <div style={{ fontSize: 13, color: '#D7CFC4', marginTop: 3 }}>Artist · App, while something plays</div>
+                <div style={{ fontSize: 17, fontWeight: 500 }}>{t("What's playing")}</div>
+                <div style={{ fontSize: 13, color: '#D7CFC4', marginTop: 3 }}>{t('Artist · App, while something plays')}</div>
               </div>
               {['❚❚', '▸▸'].map((g) => (
                 <div key={g} style={{ width: 44, height: 44, borderRadius: 22, background: 'rgba(255,255,255,0.08)', display: 'grid', placeItems: 'center', fontSize: 13 }}>{g}</div>
@@ -234,7 +234,7 @@ function Sections({ apps, cfg, width, dockW, showFolders = true }: { apps: TvApp
         if (s === 'recent')
           return (
             <div key={s}>
-              <Title>Recently used</Title>
+              <Title>{t('Recently used')}</Title>
               <div style={{ display: 'flex', gap: GAP, padding: '6px 0' }}>
                 {[...m.grid, ...m.dock].slice(0, 5).map((a) => <Tile key={a.pkg} app={a} w={rowW} names={cfg.show_names} focused={false} cfg={cfg} />)}
               </div>
@@ -251,7 +251,7 @@ function Sections({ apps, cfg, width, dockW, showFolders = true }: { apps: TvApp
         if (s === 'watchnext')
           return (
             <div key={s}>
-              <Title>Continue watching</Title>
+              <Title>{t('Continue watching')}</Title>
               <div style={{ display: 'flex', gap: GAP, padding: '6px 0' }}>
                 {[0.4, 0.75, 0.15, 0.6].map((done, i) => (
                   <div key={i} style={{ width: 196 * (cfg.tile_scale / 100), flex: 'none' }}>
@@ -260,7 +260,7 @@ function Sections({ apps, cfg, width, dockW, showFolders = true }: { apps: TvApp
                         <div style={{ width: `${done * 100}%`, height: '100%', borderRadius: 2, background: cfg.accent }} />
                       </div>
                     </div>
-                    <div style={{ marginTop: 7, fontSize: 14, color: '#F0EBE5' }}>Film or show</div>
+                    <div style={{ marginTop: 7, fontSize: 14, color: '#F0EBE5' }}>{t('Film or show')}</div>
                     <div style={{ marginTop: 2, fontSize: 12, color: '#D7CFC4' }}>S1 E{i + 2}</div>
                   </div>
                 ))}
@@ -285,7 +285,7 @@ function Sections({ apps, cfg, width, dockW, showFolders = true }: { apps: TvApp
         if (s === 'folders' && showFolders && m.folders.length)
           return (
             <div key={s}>
-              <Title>Folders</Title>
+              <Title>{t('Folders')}</Title>
               <div style={{ display: 'flex', gap: GAP, padding: '6px 0' }}>
                 {m.folders.map((f) => <Folder key={f.name} name={f.name} apps={f.apps} w={rowW} />)}
               </div>
@@ -311,7 +311,7 @@ function Clock({ cfg, size, dateSize, align, weather = true }: { cfg: HomeConfig
   return (
     <div style={{ textAlign: align }}>
       <div style={{ fontSize: size, fontWeight: 300, lineHeight: 1.1, fontFamily: 'var(--font)' }}>9:41</div>
-      {cfg.clock === 'time_date' && <div style={{ fontSize: dateSize, color: '#D7CFC4', fontFamily: 'var(--font)' }}>Wednesday, 28 October</div>}
+      {cfg.clock === 'time_date' && <div style={{ fontSize: dateSize, color: '#D7CFC4', fontFamily: 'var(--font)' }}>{SAMPLE_DATE}</div>}
       {weather && cfg.weather_place && (
         <div style={{ fontSize: dateSize, color: '#D7CFC4', fontFamily: 'var(--font)', marginTop: 4 }}>
           ☁ 14°  16° / 9°  {cfg.weather_place}
@@ -352,6 +352,9 @@ function gridApps(cfg: HomeConfig, w: number, h: number): { rows: number; cols: 
   const [cols, tw] = gridTiles(w, (room - GAP * (rows - 1)) / rows, wide ? 130 : 96, cfg.show_names ? 26 : 0, wide ? 1 : 0.72)
   return { rows, cols, tw, wide }
 }
+
+/** The preview clock's date, in the app's language: the TV shows the date in its own. */
+const SAMPLE_DATE = new Date(2026, 9, 28).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' })
 
 const GRID_PANEL: CSSProperties = { height: '100%', boxSizing: 'border-box', borderRadius: 14, background: 'rgba(45,58,46,0.9)', padding: '12px 14px', display: 'flex', flexDirection: 'column', overflow: 'hidden' }
 
@@ -398,7 +401,7 @@ export function GridFace({ b, w, h, cfg, apps }: { b: GridBlock; w: number; h: n
         <div style={GRID_PANEL}>
           <span style={{ fontSize: 12, color: muted }}>{t('Screen time today')}</span>
           <span style={{ fontSize: 22, fontWeight: 500, marginTop: 3 }}>2 h 15 min</span>
-          <span style={{ fontSize: 12, color: muted }}>Yesterday 3 h</span>
+          <span style={{ fontSize: 12, color: muted }}>{t('Yesterday {time}', { time: '3 h' })}</span>
           <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'flex-end', gap: 7, marginTop: 10, maxHeight: 100 }}>
             {[0.6, 0.9, 0.4, 0.75, 1, 0.5, 0.7].map((v, i) => <div key={i} style={{ flex: 1, height: `${v * 100}%`, maxHeight: 90, borderRadius: 4, background: cfg.accent, opacity: i === 6 ? 1 : 0.45 }} />)}
           </div>
@@ -651,7 +654,7 @@ export function HomePreview({ apps, cfg }: { apps: TvApp[]; cfg: HomeConfig }): 
         <div style={{ position: 'absolute', left: SAFE_X, right: SAFE_X, top: SAFE_Y, height: 28, display: 'flex', alignItems: 'center', gap: 8 }}>
           <Clock cfg={cfg} size={18} dateSize={13} align="left" />
           <div style={{ flex: 1 }} />
-          <span style={capsule}>All apps</span>
+          <span style={capsule}>{t('All apps')}</span>
           {quick.slice(0, 6).map((q) => <span key={q} style={{ ...capsule, width: 28, padding: 0, justifyContent: 'center' }}><QuickMark q={q} apps={apps} size={14} /></span>)}
         </div>
         {fan && dock[0] && (

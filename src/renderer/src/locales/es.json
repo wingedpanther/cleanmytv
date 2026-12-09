@@ -1552,5 +1552,9 @@
   "{pkg} is Home now. Give Home back to the stock launcher from this tab.": "{pkg} es ahora la pantalla de Inicio. Puedes devolverla al lanzador predeterminado desde esta pestaña.",
   "Forget the saved look?": "¿Descartar la apariencia guardada?",
   "Your look from before the first theme is deleted, and there is nothing left to put back.": "Se borra tu apariencia de antes del primer tema y ya no queda nada que restaurar.",
-  "{host} didn't answer at all: the TV looks off, or at another address. Turn it on and check again.": "{host} no respondió en absoluto: la TV parece apagada o tiene otra dirección. Enciéndela y vuelve a comprobarlo."
+  "{host} didn't answer at all: the TV looks off, or at another address. Turn it on and check again.": "{host} no respondió en absoluto: la TV parece apagada o tiene otra dirección. Enciéndela y vuelve a comprobarlo.",
+  "Yesterday {time}": "Ayer {time}",
+  "What's playing": "Lo que suena",
+  "Artist · App, while something plays": "Artista · App, mientras algo suena",
+  "Film or show": "Película o serie"
 }

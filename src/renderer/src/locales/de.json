@@ -1552,5 +1552,9 @@
   "{pkg} is Home now. Give Home back to the stock launcher from this tab.": "{pkg} ist jetzt Startbildschirm. Über diesen Tab gibst du ihn an den Standard-Launcher zurück.",
   "Forget the saved look?": "Gespeicherten Look verwerfen?",
   "Your look from before the first theme is deleted, and there is nothing left to put back.": "Dein Look von vor dem ersten Theme wird gelöscht, und danach gibt es nichts mehr zum Zurücksetzen.",
-  "{host} didn't answer at all: the TV looks off, or at another address. Turn it on and check again.": "{host} hat gar nicht geantwortet: Der TV scheint ausgeschaltet zu sein oder hat eine andere Adresse. Schalte ihn ein und prüfe noch einmal."
+  "{host} didn't answer at all: the TV looks off, or at another address. Turn it on and check again.": "{host} hat gar nicht geantwortet: Der TV scheint ausgeschaltet zu sein oder hat eine andere Adresse. Schalte ihn ein und prüfe noch einmal.",
+  "Yesterday {time}": "Gestern {time}",
+  "What's playing": "Was gerade läuft",
+  "Artist · App, while something plays": "Künstler · App, während etwas läuft",
+  "Film or show": "Film oder Serie"
 }

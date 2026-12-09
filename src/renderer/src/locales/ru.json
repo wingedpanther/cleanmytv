@@ -1552,5 +1552,9 @@
   "{pkg} is Home now. Give Home back to the stock launcher from this tab.": "Теперь главный экран — {pkg}. Вернуть его стандартному лаунчеру можно на этой вкладке.",
   "Forget the saved look?": "Забыть сохранённое оформление?",
   "Your look from before the first theme is deleted, and there is nothing left to put back.": "Оформление, которое было до первой темы, удаляется, и вернуть его уже не получится.",
-  "{host} didn't answer at all: the TV looks off, or at another address. Turn it on and check again.": "{host} совсем не ответил: телевизор, похоже, выключен или у него другой адрес. Включите его и проверьте снова."
+  "{host} didn't answer at all: the TV looks off, or at another address. Turn it on and check again.": "{host} совсем не ответил: телевизор, похоже, выключен или у него другой адрес. Включите его и проверьте снова.",
+  "Yesterday {time}": "Вчера {time}",
+  "What's playing": "Что сейчас играет",
+  "Artist · App, while something plays": "Исполнитель · Приложение, пока что-то играет",
+  "Film or show": "Фильм или сериал"
 }
