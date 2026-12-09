@@ -30,7 +30,8 @@ class Glyph(val art: ImageBitmap, val plate: Int?, val drawn: Boolean, val pictu
  * nothing usable came out, and the tile shows the app's first letter.
  */
 object IconArt {
-    private const val SIZE = 128
+    /** The size tiles use; Carousel and Fan's cards ask for more ([BigArt]). */
+    const val SIZE = 128
     private var drawn: Map<String, Pair<String, Int>>? = null
 
     private fun drawnSet(ctx: Context): Map<String, Pair<String, Int>> = drawn ?: runCatching {
@@ -41,33 +42,33 @@ object IconArt {
         }
     }.getOrDefault(emptyMap()).also { drawn = it }
 
-    fun glyph(ctx: Context, pkg: String, icon: Drawable): Glyph? = runCatching {
-        drawnSet(ctx)[pkg]?.let { (path, hex) -> fromPath(path, hex) }
-            ?: (icon as? AdaptiveIconDrawable)?.let { fromAdaptive(it) }
-            ?: fromFlat(icon.toBitmap(SIZE, SIZE))
+    fun glyph(ctx: Context, pkg: String, icon: Drawable, size: Int = SIZE): Glyph? = runCatching {
+        drawnSet(ctx)[pkg]?.let { (path, hex) -> fromPath(path, hex, size) }
+            ?: (icon as? AdaptiveIconDrawable)?.let { fromAdaptive(it, size) }
+            ?: fromFlat(icon.toBitmap(size, size))
     }.getOrNull()
 
-    private fun fromPath(data: String, hex: Int): Glyph? {
+    private fun fromPath(data: String, hex: Int, size: Int): Glyph? {
         val path = PathParser.createPathFromPathData(data)
-        val bmp = createBitmap(SIZE, SIZE)
+        val bmp = createBitmap(size, size)
         Canvas(bmp).apply {
-            concat(Matrix().apply { setScale(SIZE / 24f, SIZE / 24f) })
+            concat(Matrix().apply { setScale(size / 24f, size / 24f) })
             drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = hex })
         }
         return crop(bmp)?.let { Glyph(it.asImageBitmap(), hex, drawn = true) }
     }
 
     /** Android 8+ icons hand over the logo as its own layer; the background layer gives the plate. */
-    private fun fromAdaptive(a: AdaptiveIconDrawable): Glyph? {
+    private fun fromAdaptive(a: AdaptiveIconDrawable, size: Int): Glyph? {
         val fg = a.foreground ?: return null
         // The layers are 108 dp with the middle 72 dp visible: draw at 1.5x and keep the middle.
-        val big = createBitmap(SIZE * 3 / 2, SIZE * 3 / 2)
+        val big = createBitmap(size * 3 / 2, size * 3 / 2)
         fg.setBounds(0, 0, big.width, big.height)
         fg.draw(Canvas(big))
-        val inner = Bitmap.createBitmap(big, SIZE / 4, SIZE / 4, SIZE, SIZE)
-        val px = IntArray(SIZE * SIZE).also { inner.getPixels(it, 0, SIZE, 0, 0, SIZE, SIZE) }
+        val inner = Bitmap.createBitmap(big, size / 4, size / 4, size, size)
+        val px = IntArray(size * size).also { inner.getPixels(it, 0, size, 0, 0, size, size) }
         // A foreground that covers nearly everything is a picture, not a logo: treat the icon as flat.
-        if (px.count { alpha(it) > 200 } > SIZE * SIZE * 0.85) return fromFlat(a.toBitmap(SIZE, SIZE))
+        if (px.count { alpha(it) > 200 } > size * size * 0.85) return fromFlat(a.toBitmap(size, size))
         val plate = a.background?.let { bg -> average(bg.toBitmap(16, 16)) }?.takeIf { saturation(it) > 0.25f }
         return crop(inner)?.let { Glyph(it.asImageBitmap(), plate, drawn = false, mono = monoOf(it)) }
     }
@@ -77,8 +78,10 @@ object IconArt {
         val w = bmp.width; val h = bmp.height
         val px = IntArray(w * h).also { bmp.getPixels(it, 0, w, 0, 0, w, h) }
         val ring = ArrayList<Int>(); var ringAll = 0
+        // The edge is 5 px of a 128 px icon, and as much of a larger one.
+        val e = maxOf(5, w * 5 / 128)
         for (y in 0 until h) for (x in 0 until w) {
-            if (x in 5 until w - 5 && y in 5 until h - 5) continue
+            if (x in e until w - e && y in e until h - e) continue
             ringAll++
             if (alpha(px[y * w + x]) > 200) ring += px[y * w + x]
         }

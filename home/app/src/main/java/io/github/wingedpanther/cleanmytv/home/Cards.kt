@@ -236,16 +236,24 @@ private fun CardFace(app: TvApp, section: String, item: WatchItem?, ui: Ui, widt
 private val CARDS_PLATE = Color(0xFF1B1D22)
 private val CARD_FOOT = Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.78f))
 
-/** The app's own picture: its TV banner, its icon in the chosen icon style, or, with no banner, its icon on its own colour. */
+/**
+ * The app's own picture: its TV banner, its icon in the chosen icon style, or, with no banner, its icon on its
+ * own colour. The tile's art shows first, then the card's own, sharper art once [BigArt] has it.
+ */
 @Composable
 private fun CardArt(app: TvApp, ui: Ui) {
+    val ctx = LocalContext.current
+    val style = ui.cfg.iconStyle
+    val big by produceState(BigArt.cached(app, style), app.pkg, app.launch, style) {
+        if (value == null) value = withContext(Dispatchers.IO) { BigArt.load(ctx, app, style) }
+    }
     when {
-        ui.cfg.iconStyle != "banner" -> IconTile(app, ui)
-        app.banner -> Image(app.art, app.label, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        style != "banner" -> IconTile(big?.glyph?.let { app.copy(glyph = it) } ?: app, ui)
+        app.banner -> Image(big?.banner ?: app.art, app.label, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         else -> {
             val base = app.tint?.let { Color(it) } ?: cardColour(app)
             Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(lerp(base, Color.White, 0.12f), lerp(base, Color.Black, 0.35f)))), contentAlignment = Alignment.Center) {
-                Image(app.art, app.label, Modifier.fillMaxHeight(0.44f).aspectRatio(1f))
+                Image(big?.icon ?: app.art, app.label, Modifier.fillMaxHeight(0.44f).aspectRatio(1f))
             }
         }
     }
