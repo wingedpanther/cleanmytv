@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import io.github.wingedpanther.cleanmytv.home.ConfigStore
 import io.github.wingedpanther.cleanmytv.home.customization.components.EditorTheme
 import io.github.wingedpanther.cleanmytv.home.loadApps
@@ -14,7 +16,9 @@ class CustomizationActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         overridePendingTransition(0, 0)
         ConfigStore.load(this)
-        val apps = loadApps(this, glyphs = false)
+        // Read off the main thread: on a slow box the list of apps held the editor's first frame (S5).
+        val apps = androidx.compose.runtime.mutableStateOf<List<io.github.wingedpanther.cleanmytv.home.TvApp>>(emptyList())
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { apps.value = loadApps(this@CustomizationActivity, glyphs = false) }
         val initial = intent.getStringExtra(FIND)?.let { n -> SETTINGS_INDEX.firstOrNull { it.name == n } }
 
         setContent {
@@ -22,7 +26,7 @@ class CustomizationActivity : ComponentActivity() {
             EditorTheme.follow(config.accent, config.background)
             CustomizationDialog(
                 config = config,
-                apps = apps,
+                apps = apps.value,
                 onDismiss = { finish() },
                 initial = initial,
             )

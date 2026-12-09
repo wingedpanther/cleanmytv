@@ -238,7 +238,6 @@
   "Split": "Две колонки",
   "Rail": "Боковое меню",
   "Space above the apps": "Отступ над приложениями",
-  "Check items to enable · Select handle with OK to pick · ↑↓ Move · OK Confirm · Back Cancel": "Отметьте нужное · OK на ручке — взять · ↑↓ двигать · OK — готово · Назад — отмена",
   "Sections": "Разделы",
   "Now playing": "Сейчас играет",
   "Dock": "Док",
@@ -872,5 +871,6 @@
   "App order: {n} apps": "Порядок приложений: {n}",
   "The arrows move it. OK keeps it there, Back puts it back.": "Стрелки перемещают его. OK оставляет на месте, «Назад» возвращает обратно.",
   "Move changes an app's place. Hide takes it off Home.": "«Переместить» меняет место приложения. «Скрыть» убирает его с Home.",
-  "The fireplace isn't on this TV yet. In CleanMyTV on a computer, open CleanMyTV Home, then Look & wallpaper, and press Put the fireplace on the TV.": "Камина на этом телевизоре пока нет. В CleanMyTV на компьютере откройте CleanMyTV Home, затем «Оформление и обои», и нажмите «Отправить камин на телевизор»."
+  "The fireplace isn't on this TV yet. In CleanMyTV on a computer, open CleanMyTV Home, then Look & wallpaper, and press Put the fireplace on the TV.": "Камина на этом телевизоре пока нет. В CleanMyTV на компьютере откройте CleanMyTV Home, затем «Оформление и обои», и нажмите «Отправить камин на телевизор».",
+  "OK ticks an item. To move one, press OK on its handle, move it with the arrows, then OK. Back puts it back.": "OK отмечает пункт. Чтобы переместить, нажмите OK на ручке, двигайте стрелками и нажмите OK. «Назад» возвращает обратно."
 }

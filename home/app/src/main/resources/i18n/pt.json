@@ -238,7 +238,6 @@
   "Split": "Dividido",
   "Rail": "Trilho",
   "Space above the apps": "Espaço acima dos apps",
-  "Check items to enable · Select handle with OK to pick · ↑↓ Move · OK Confirm · Back Cancel": "Marque os itens para ativar · Selecione a alça com OK para mover · ↑↓ Mover · OK Confirmar · Voltar Cancelar",
   "Sections": "Seções",
   "Now playing": "Tocando agora",
   "Dock": "Dock",
@@ -872,5 +871,6 @@
   "App order: {n} apps": "Ordem dos apps: {n} apps",
   "The arrows move it. OK keeps it there, Back puts it back.": "As setas movem o app. OK deixa ele ali, Voltar coloca de volta.",
   "Move changes an app's place. Hide takes it off Home.": "Mover muda o lugar de um app. Ocultar tira ele do Home.",
-  "The fireplace isn't on this TV yet. In CleanMyTV on a computer, open CleanMyTV Home, then Look & wallpaper, and press Put the fireplace on the TV.": "A lareira ainda não está nesta TV. No CleanMyTV em um computador, abra CleanMyTV Home, depois Aparência e papel de parede, e aperte Colocar a lareira na TV."
+  "The fireplace isn't on this TV yet. In CleanMyTV on a computer, open CleanMyTV Home, then Look & wallpaper, and press Put the fireplace on the TV.": "A lareira ainda não está nesta TV. No CleanMyTV em um computador, abra CleanMyTV Home, depois Aparência e papel de parede, e aperte Colocar a lareira na TV.",
+  "OK ticks an item. To move one, press OK on its handle, move it with the arrows, then OK. Back puts it back.": "OK marca um item. Para mover, aperte OK na alça, mova com as setas e aperte OK. Voltar coloca de volta."
 }

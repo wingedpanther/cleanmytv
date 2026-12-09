@@ -51,6 +51,9 @@ fun LayoutCustomization(config: HomeConfig, ctx: Context) {
     var quickShortcutsExpanded by remember { mutableStateOf(true) }
     // The top bar the owner asked for, held while the editor asks whether Customize may go.
     var dropping by remember { mutableStateOf<List<String>?>(null) }
+    val showable by androidx.compose.runtime.produceState(emptySet<String>()) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { showable(ctx) }
+    }
     // Draws the list again from the saved top bar when the owner keeps Customize.
     var kept by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     // Looked at again when the editor comes back from Android's permission question.
@@ -119,7 +122,7 @@ fun LayoutCustomization(config: HomeConfig, ctx: Context) {
 
         // --- Unified Info Helper Bar ---
         Alert(
-            text = tr("Check items to enable · Select handle with OK to pick · ↑↓ Move · OK Confirm · Back Cancel"),
+            text = tr("OK ticks an item. To move one, press OK on its handle, move it with the arrows, then OK. Back puts it back."),
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -183,7 +186,7 @@ fun LayoutCustomization(config: HomeConfig, ctx: Context) {
                     title = "",
                     subtitle = "",
                     // App shortcuts the owner added from the desktop app stay in the list, so editing here keeps them.
-                    allItems = QUICK_ALL.filter { it in config.quick || canShow(ctx, it) } + config.quick.filter { HomeConfig.quickApp(it) != null },
+                    allItems = QUICK_ALL.filter { it in config.quick || it in showable } + config.quick.filter { HomeConfig.quickApp(it) != null },
                     activeItems = config.quick,
                     getLabel = { id -> quickLabel(ctx, config, id) },
                     resetKey = kept,
@@ -229,9 +232,11 @@ private fun quickLabel(ctx: Context, config: HomeConfig, id: String): String {
 }
 
 /** Leaves out icons this TV can't open, as the top bar does (Inputs without inputs, Clean memory on Android 14). */
-private fun canShow(ctx: Context, id: String): Boolean = when (id) {
-    "customize" -> true
-    else -> quickActions()[id]?.let { canOpen(ctx, it, tvInputs(ctx).isNotEmpty()) } ?: false
+/** The top bar icons this TV can open. It asks Android about each one, so it runs once and off the main thread (S5). */
+private fun showable(ctx: Context): Set<String> {
+    val actions = quickActions()
+    val hasInputs = tvInputs(ctx).isNotEmpty()
+    return QUICK_ALL.filter { it == "customize" || actions[it]?.let { a -> canOpen(ctx, a, hasInputs) } == true }.toSet()
 }
 
 @Composable

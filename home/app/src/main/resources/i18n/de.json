@@ -238,7 +238,6 @@
   "Split": "Geteilt",
   "Rail": "Rail",
   "Space above the apps": "Abstand über den Apps",
-  "Check items to enable · Select handle with OK to pick · ↑↓ Move · OK Confirm · Back Cancel": "Elemente zum Aktivieren auswählen · Ziehpunkt mit OK greifen · ↑↓ Bewegen · OK Bestätigen · Zurück Abbrechen",
   "Sections": "Abschnitte",
   "Now playing": "Aktuelle Wiedergabe",
   "Dock": "Dock",
@@ -872,5 +871,6 @@
   "App order: {n} apps": "App-Reihenfolge: {n} Apps",
   "The arrows move it. OK keeps it there, Back puts it back.": "Die Pfeile verschieben sie. OK lässt sie dort, Zurück stellt sie wieder hin.",
   "Move changes an app's place. Hide takes it off Home.": "Verschieben ändert den Platz einer App. Ausblenden nimmt sie von Home.",
-  "The fireplace isn't on this TV yet. In CleanMyTV on a computer, open CleanMyTV Home, then Look & wallpaper, and press Put the fireplace on the TV.": "Der Kamin ist noch nicht auf diesem Fernseher. Öffne in CleanMyTV auf einem Computer CleanMyTV Home, dann Aussehen & Hintergrundbild, und drücke Kaminfeuer auf den TV übertragen."
+  "The fireplace isn't on this TV yet. In CleanMyTV on a computer, open CleanMyTV Home, then Look & wallpaper, and press Put the fireplace on the TV.": "Der Kamin ist noch nicht auf diesem Fernseher. Öffne in CleanMyTV auf einem Computer CleanMyTV Home, dann Aussehen & Hintergrundbild, und drücke Kaminfeuer auf den TV übertragen.",
+  "OK ticks an item. To move one, press OK on its handle, move it with the arrows, then OK. Back puts it back.": "OK hakt einen Eintrag an. Zum Verschieben OK auf dem Griff drücken, mit den Pfeilen bewegen, dann OK. Zurück stellt ihn wieder hin."
 }
