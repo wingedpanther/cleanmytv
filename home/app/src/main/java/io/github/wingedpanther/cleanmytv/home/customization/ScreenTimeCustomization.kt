@@ -83,7 +83,9 @@ fun ScreenTimeCustomization(config: HomeConfig, ctx: Context) {
                 // In after Now playing and Recently used, where it's seen without scrolling.
                 val list = config.sections.filter { it != "screentime" }.toMutableList()
                 if (on) list.add(list.indexOfFirst { it != "nowplaying" && it != "recent" }.let { if (it < 0) list.size else it }, "screentime")
-                ConfigStore.update(ctx, JSONObject().put("sections", JSONArray(list)))
+                val save = { ConfigStore.update(ctx, JSONObject().put("sections", JSONArray(list))) }
+                // Hiding the card hides the hours, so with a PIN it asks first (S22).
+                if (on) save() else guarded { save() }
             }
         )
         if ("screentime" in config.sections) {
@@ -124,7 +126,11 @@ fun ScreenTimeCustomization(config: HomeConfig, ctx: Context) {
 
     if (pickingGoal) Choose(tr("Daily goal"), GOALS.map { "$it" to if (it == 0) tr("No goal") else Limits.words(it) }, onDismiss = { pickingGoal = false }) { m ->
         pickingGoal = false
-        set(JSONObject().put("screen_goal", m.toInt()))
+        val goal = m.toInt()
+        val save = { set(JSONObject().put("screen_goal", goal)) }
+        // A stricter goal needs nothing; no goal or a looser one asks for the PIN (S22).
+        val looser = goal == 0 || (config.screenGoal in 1 until goal)
+        if (looser && config.screenGoal > 0) guarded { save() } else save()
     }
     if (confirmClear) Choose(tr("Clear the screen time history?"), listOf("yes" to tr("Clear it"), "no" to tr("Keep it")), onDismiss = { confirmClear = false }) { pick ->
         confirmClear = false
