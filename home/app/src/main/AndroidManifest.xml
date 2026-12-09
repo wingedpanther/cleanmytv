@@ -125,6 +125,14 @@
 
         <receiver android:name=".SleepReceiver" android:exported="false" />
         <receiver android:name=".BedtimeReceiver" android:exported="false" />
+        <!-- The clock or time zone changed: bedtime follows the new time (H6). These two still reach receivers in
+             the manifest; exported for them, as the system sends them, and all it does is set the alarm again. -->
+        <receiver android:name=".ClockReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <!-- Android's installer reports on an update here. -->
         <receiver android:name=".UpdateReceiver" android:exported="false" />
 

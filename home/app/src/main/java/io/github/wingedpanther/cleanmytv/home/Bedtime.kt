@@ -31,6 +31,16 @@ object Bedtime {
             .firstOrNull { it.dayOfWeek.value in days && it.minusNanos(WARN_MS * 1_000_000).isAfter(now) }
     }
 
+    /**
+     * True when [now] is a bedtime's note time, give or take: a minute early to five late. A clock that jumps at
+     * boot, from an old time to the right one, sets off an alarm whose time has gone by; that's no bedtime (H6).
+     */
+    fun near(now: ZonedDateTime, at: Int, days: List<Int>): Boolean =
+        (-1L..0L).map { now.truncatedTo(ChronoUnit.DAYS).plusDays(it).plusMinutes(at.toLong()) }.any { bed ->
+            val warn = bed.minusNanos(WARN_MS * 1_000_000)
+            bed.dayOfWeek.value in days && !now.isBefore(warn.minusMinutes(1)) && !now.isAfter(warn.plusMinutes(5))
+        }
+
     private fun alarm(ctx: Context) = PendingIntent.getBroadcast(
         ctx, 1, Intent(ctx, BedtimeReceiver::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
     )
@@ -52,8 +62,10 @@ object Bedtime {
     internal fun due(ctx: Context) {
         val on = ctx.getSystemService(PowerManager::class.java)?.isInteractive ?: true
         val service = KeyService.running
+        val cfg = ConfigStore.config.value
         when {
-            !ConfigStore.config.value.bedtimeOn -> Unit
+            !cfg.bedtimeOn -> Unit
+            !near(ZonedDateTime.now(), cfg.bedtimeAt, cfg.bedtimeDays) -> Log.i(TAG, "bedtime: not near a bedtime now (the clock moved?), set again")
             !on -> Log.i(TAG, "bedtime: the TV is already asleep")
             service == null -> Log.w(TAG, "bedtime: the button service is off, so the TV stays on")
             else -> { service.bedtimeNote(); return }
@@ -66,5 +78,17 @@ class BedtimeReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         ConfigStore.load(c)
         Bedtime.due(c)
+    }
+}
+
+/**
+ * The clock or the time zone changed: bedtime's alarm is set again for the time as the new clock has it (H6).
+ * Its own receiver, since it has to take the system's broadcasts; all it can do is set the alarm again.
+ */
+class ClockReceiver : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) {
+        if (i.action != Intent.ACTION_TIME_CHANGED && i.action != Intent.ACTION_TIMEZONE_CHANGED) return
+        ConfigStore.load(c)
+        Bedtime.schedule(c)
     }
 }

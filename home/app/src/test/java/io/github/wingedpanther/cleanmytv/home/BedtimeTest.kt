@@ -29,4 +29,14 @@ class BedtimeTest {
     @Test fun `no days, no bedtime`() {
         assertNull(Bedtime.next(at(21, 20, 0), half11, emptyList()))
     }
+
+    @Test fun `an alarm right at the note is a bedtime, one set off by a clock jump hours later isn't`() {
+        val all = (1..7).toList()
+        assert(Bedtime.near(at(21, 23, 29), half11, all))
+        assert(Bedtime.near(at(21, 23, 33), half11, all))
+        assert(!Bedtime.near(at(22, 8, 0), half11, all))
+        assert(!Bedtime.near(at(21, 23, 29), half11, listOf(1)))
+        // Just past midnight, a bedtime at 23:59 the day before still counts.
+        assert(Bedtime.near(at(22, 0, 1), 23 * 60 + 59, all))
+    }
 }
