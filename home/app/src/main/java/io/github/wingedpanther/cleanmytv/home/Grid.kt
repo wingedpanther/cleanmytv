@@ -211,7 +211,9 @@ private fun GridApps(title: String, section: String, apps: List<TvApp>, ui: Ui, 
     GridTitled(title) {
         val fit = appsFit(w, h, ui)
         val lines = apps.chunked(fit.cols)
-        LazyColumn(Modifier.fillMaxWidth().height(h - GRID_TITLE), verticalArrangement = Arrangement.spacedBy(GAP)) {
+        val list = androidx.compose.foundation.lazy.rememberLazyListState()
+        BackToStart(list)
+        LazyColumn(Modifier.fillMaxWidth().height(h - GRID_TITLE), state = list, verticalArrangement = Arrangement.spacedBy(GAP)) {
             items(lines.size, key = { lines[it].first().pkg }) { i ->
                 Row(horizontalArrangement = Arrangement.spacedBy(GAP)) { lines[i].forEach { app -> Tile(section, app, ui, Modifier.width(fit.tile), big = false) } }
             }

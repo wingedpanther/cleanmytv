@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -217,6 +218,8 @@ private val SAFE_Y = 27.dp
 internal val LocalBarsRoom = compositionLocalOf { 0.dp }
 
 /** The music bars, for a layout that paints its own background and draws them just above it, behind its content. */
+/** Counts Home presses while Home is on screen: lists scroll back to their start when it changes (H12). */
+internal val LocalHomeAgain = compositionLocalOf { 0 }
 internal val LocalBarsLayer = compositionLocalOf<(@Composable (Modifier) -> Unit)?> { null }
 internal val GAP = 16.dp
 // Room on each side of a row so a focused tile's glow, shadow and zoom aren't clipped.
@@ -517,6 +520,8 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
         idle = true
     }
     val shown by animateFloatAsState(if (idle) 0f else 1f, tween(if (idle) 1200 else 250), label = "idle")
+    val first = remember { FocusRequester() }
+    var homeAgain by remember { mutableIntStateOf(0) }
     LaunchedEffect(open.value) {
         when (open.value) {
             "inputs" -> showInputs = true
@@ -530,6 +535,17 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
             "guest" -> showGuest = true
             "find" -> showFind = true
             "allapps" -> showAllApps = true
+            // Home pressed on Home (H12): close what's open, finish a move, and go back to the start of the screen.
+            MainActivity.AGAIN -> {
+                openFolder = null; menuFor = null; pageMenu = null; watchMenu = null
+                showInputs = false; showPanel = false; showThemes = false; showTimer = false; showUpdate = false; showDebugging = false
+                showGuest = false; showFind = false; showToday = false; showAllApps = false; pickForDock = false; panelPin = false; editPin = false
+                moving = null; keepFocus = false; idle = false
+                homeAgain++
+                // The layouts scroll back first, so the first tile is drawn when it's asked to take focus.
+                repeat(3) { withFrameNanos { } }
+                runCatching { first.requestFocus() }
+            }
             // Home pressed twice: the app it came from, or the last one opened before that.
             MainActivity.LAST -> withContext(Dispatchers.Default) { Recent.apps(ctx, byPkg.keys) }.firstOrNull()?.let { byPkg[it] }?.let { launch(ctx, it) }
         }
@@ -552,7 +568,6 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
         else if (a.id == "music") ConfigStore.update(ctx, org.json.JSONObject().put("visualiser", !cfg.visualiser))
         else resolve(ctx, a)?.let { i -> runCatching { ctx.startActivity(i) }.onFailure { Log.w(TAG, "${a.id}: $it") } }
     }
-    val first = remember { FocusRequester() }
     LaunchedEffect(home.first, cfg.layout) { if (home.first != null && !keepFocus) runCatching { first.requestFocus() } }
     // Back on Home: the focus goes to the usual app, unless a button was pressed while it was looked up. Only once
     // the window has focus again: Android hands focus back to the last tile when it does, which would undo this.
@@ -707,7 +722,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
             val barsBehind = cfg.layout in setOf("glass", "grid", "carousel", "fan")
             val barsLayer: (@Composable (Modifier) -> Unit)? = if (barsOn && barsBehind) { m -> Bars(visualiser, cfg, accent, m) } else null
             if (barsLayer != null && cfg.layout != "carousel" && cfg.layout != "fan") barsLayer(Modifier.align(Alignment.BottomCenter).fillMaxWidth())
-            CompositionLocalProvider(LocalBarsRoom provides barsRoom, LocalBarsLayer provides barsLayer) { when (cfg.layout) {
+            CompositionLocalProvider(LocalBarsRoom provides barsRoom, LocalBarsLayer provides barsLayer, LocalHomeAgain provides homeAgain) { when (cfg.layout) {
                 "split" -> SplitLayout(home, ui, quick, onQuick)
                 "rail" -> RailLayout(home, ui, quick, onQuick)
                 // Search is only in Quick settings (Control centre in Glass) in these two, so it always leads.
@@ -904,6 +919,13 @@ internal fun minuteClock(): Date {
     var now by remember { mutableStateOf(Date()) }
     WhileShown { while (true) { now = Date(); delay(60_000L - System.currentTimeMillis() % 60_000L) } }
     return now
+}
+
+/** Scrolls [list] back to its start when Home is pressed on Home (H12). */
+@Composable
+internal fun BackToStart(list: androidx.compose.foundation.lazy.LazyListState) {
+    val again = LocalHomeAgain.current
+    LaunchedEffect(again) { if (again > 0) list.scrollToItem(0) }
 }
 
 @Composable
@@ -1233,6 +1255,7 @@ private fun BauSections(home: Home, ui: Ui, modifier: Modifier) {
     val ctx = LocalContext.current
     // One item per row of cells, so a row cut by the top or bottom of the screen fades out whole (BA6, K3).
     val list = rememberLazyListState()
+    BackToStart(list)
     val whole by wholeItems(list)
     // A title shows only with the first row under it ([under]), so no heading stands alone at the foot.
     fun LazyListScope.part(key: String, under: String? = null, content: @Composable () -> Unit) =
@@ -1401,6 +1424,7 @@ private fun Sections(home: Home, ui: Ui, modifier: Modifier, padding: PaddingVal
         val dockW: Dp = minOf(dockWidth, (inner - GAP * (n - 1)) / n) * (cfg.dockScale / 100f)
         // An app moved with the arrows can land in a row that isn't drawn yet: scroll there so it can keep focus.
         val list = rememberLazyListState()
+        BackToStart(list)
         LaunchedEffect(ui.movingKey, home.grid.size) {
             val key = ui.movingKey ?: return@LaunchedEffect
             val (section, pkg) = key.split(':', limit = 2).let { it[0] to it.getOrElse(1) { "" } }
@@ -1540,8 +1564,10 @@ private fun SectionTitle(text: String, still: Modifier) {
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
 private fun TileRow(section: String, list: List<TvApp>, ui: Ui, w: Dp, big: Boolean, rowSpec: BringIntoViewSpec, pad: PaddingValues) {
+    val state = rememberLazyListState()
+    BackToStart(state)
     val row = @Composable {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(GAP), contentPadding = pad) {
+        LazyRow(state = state, horizontalArrangement = Arrangement.spacedBy(GAP), contentPadding = pad) {
             val tw = if (ui.shape == "wide") w else w * 0.72f
             items(list, key = { it.pkg }) { app -> Tile(section, app, ui, Modifier.width(tw), big) }
         }
@@ -2302,9 +2328,13 @@ private fun FolderOverlay(name: String, list: List<TvApp>, ui: Ui, onClose: () -
             Column(Modifier.background(PANEL, RoundedCornerShape(16.dp)).padding(horizontal = 20.dp, vertical = 18.dp)) {
                 Text(name, color = TEXT, fontSize = 24.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = BLEED, bottom = 6.dp))
                 val inner = Ui(ui.cfg, ui.accent, focus, list.firstOrNull()?.let { "folder:${it.pkg}" }, ui.onFolder, motion = ui.motion, onAppMenu = ui.onAppMenu)
-                list.chunked(5).forEach { row ->
-                    Row(Modifier.padding(horizontal = BLEED, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(GAP)) {
-                        for (app in row) Tile("folder", app, inner, Modifier.width(148.dp), big = false)
+                // Rows past the third scroll into view (H2): a plain column cut off a folder of more than 15 apps.
+                val rows = list.chunked(5)
+                LazyColumn(Modifier.heightIn(max = OVERLAY_MAX)) {
+                    items(rows.size, key = { rows[it].first().pkg }) { i ->
+                        Row(Modifier.padding(horizontal = BLEED, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(GAP)) {
+                            for (app in rows[i]) Tile("folder", app, inner, Modifier.width(148.dp), big = false)
+                        }
                     }
                 }
             }
@@ -2312,6 +2342,9 @@ private fun FolderOverlay(name: String, list: List<TvApp>, ui: Ui, onClose: () -
         LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     }
 }
+
+/** The tallest a folder's or Inputs' list gets: the screen, less the safe area, the panel's padding and its title. */
+private val OVERLAY_MAX = 540.dp - SAFE_Y * 2 - 80.dp
 
 /** An app being moved with the arrow keys: "main" for the dock and All apps, or "row<i>". */
 internal data class Moving(val kind: String, val pkg: String, val label: String)
@@ -2404,7 +2437,9 @@ private fun InputsOverlay(inputs: List<Pair<String, String>>, ui: Ui, onClose: (
         else Box(Modifier.fillMaxSize().background(scrim(ui.cfg, 0.9f)), contentAlignment = Alignment.Center) {
             Column(Modifier.width(400.dp).background(PANEL, RoundedCornerShape(16.dp)).padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(ui.cfg.names["inputs"] ?: tr("Inputs"), color = TEXT, fontSize = 24.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(bottom = 6.dp))
-                inputs.forEachIndexed { i, (id, label) ->
+                // A TV with more inputs than fit scrolls through them (H2).
+                LazyColumn(Modifier.heightIn(max = OVERLAY_MAX), verticalArrangement = Arrangement.spacedBy(8.dp)) { items(inputs.size) { i ->
+                    val (id, label) = inputs[i]
                     val shape = RoundedCornerShape(12.dp)
                     val (scale, glow, border) = focusStyle(ui, shape, zoom = 1.03f)
                     Surface(
@@ -2417,7 +2452,7 @@ private fun InputsOverlay(inputs: List<Pair<String, String>>, ui: Ui, onClose: (
                             Text(label, color = TEXT, fontSize = 17.sp)
                         }
                     }
-                }
+                } }
             }
         }
         LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }

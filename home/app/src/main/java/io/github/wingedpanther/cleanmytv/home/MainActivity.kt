@@ -86,6 +86,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        inFront = true
         appsVersion.intValue++
         Keyboard.check(this)
         visualiser.inFront = true
@@ -100,6 +101,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        inFront = false
         NowPlaying.stop()
         super.onStop()
     }
@@ -117,14 +119,19 @@ class MainActivity : ComponentActivity() {
         intent.getStringExtra(OPEN)?.let { open.value = it; return }
         if (!intent.hasCategory(Intent.CATEGORY_HOME)) return
         val now = SystemClock.uptimeMillis()
-        if (now - lastHome < TWICE_MS && ConfigStore.config.value.homeTwice) { open.value = LAST; lastHome = 0L } else lastHome = now
+        if (now - lastHome < TWICE_MS && ConfigStore.config.value.homeTwice) { open.value = LAST; lastHome = 0L }
+        else { lastHome = now; if (inFront) open.value = AGAIN }
     }
     private var lastHome = 0L
+    /** Resumed and not stopped since: a Home press then comes while Home is already on screen (H12). */
+    private var inFront = false
 
     companion object {
         const val OPEN = "open"
         /** What [open] says for Home pressed twice. */
         const val LAST = "last"
+        /** What [open] says for Home pressed while Home is on screen: back to the start, as on a phone. */
+        const val AGAIN = "again"
         private const val TWICE_MS = 600L
     }
 }

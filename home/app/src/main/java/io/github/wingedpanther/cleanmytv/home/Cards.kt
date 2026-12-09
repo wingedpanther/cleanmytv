@@ -170,6 +170,9 @@ internal fun CardsLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: 
     val pkgs = apps.map { it.pkg }
     val used by produceState(emptyMap<String, Long>(), seen, pkgs) { value = withContext(Dispatchers.IO) { Recent.lastUsed(ctx, pkgs) } }
     var at by remember { mutableIntStateOf(apps.indexOfFirst { "$section:${it.pkg}" == ui.focusKey }.coerceAtLeast(0)) }
+    // Home pressed on Home: back to the first card (H12).
+    val again = LocalHomeAgain.current
+    LaunchedEffect(again) { if (again > 0) at = apps.indexOfFirst { "$section:${it.pkg}" == ui.focusKey }.coerceAtLeast(0) }
     val index = at.coerceIn(0, (apps.size - 1).coerceAtLeast(0))
     val current = apps.getOrNull(index)
     val pos by animateFloatAsState(index.toFloat(), if (ui.motion) tween(260) else snap(), label = "cards")
