@@ -96,7 +96,7 @@ fun VisualizerCustomization(config: HomeConfig, ctx: Context) {
         TvSlider(
             title = tr("Sensitivity"),
             value = config.vizSensitivity,
-            min = 25, max = 300, unit = "%",
+            min = 25, max = 300, unit = "%", step = 5,
             onChange = { ConfigStore.update(ctx, JSONObject().put("viz_sensitivity", it)) }
         )
     }
@@ -152,7 +152,7 @@ fun FireplaceCustomization(config: HomeConfig, ctx: Context) {
         TvSlider(
             title = tr("Turn off after"),
             value = config.fireTimer,
-            min = 0, max = 240, unit = tr(" min (0=Off)"),
+            min = 0, max = 240, step = 5, valueText = { if (it == 0) tr("Off") else tr("{n} min", "n" to it) },
             onChange = { ConfigStore.update(ctx, JSONObject().put("fire_timer", it)) }
         )
         if (config.fireTimer > 0) SleepNote()

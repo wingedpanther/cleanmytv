@@ -43,10 +43,20 @@ fun TvSlider(
     min: Int,
     max: Int,
     unit: String = "",
+    /** One press moves this far; holding the button down goes faster. */
+    step: Int = 1,
+    /** The value as words, like "Off" at 0, in place of the number and [unit]. */
+    valueText: ((Int) -> String)? = null,
     onChange: (Int) -> Unit
 ) {
     var isFocused by remember { mutableStateOf(false) }
     var localValue by remember(value) { mutableStateOf(value) }
+    // A value changed just before the editor closed or the section changed is saved, not lost (S15).
+    val latest by androidx.compose.runtime.rememberUpdatedState(localValue to value)
+    val save by androidx.compose.runtime.rememberUpdatedState(onChange)
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose { val (now, saved) = latest; if (now != saved) save(now) }
+    }
 
     // Option A: Slider-level debounce.
     // Update local UI state instantly at 60fps without lag or disk I/O,
@@ -73,16 +83,19 @@ fun TvSlider(
             .onFocusChanged { isFocused = it.isFocused }
             .onPreviewKeyEvent { e ->
                 if (e.type == KeyEventType.KeyDown) {
+                    // Held down, it speeds up: twice as far after a few repeats, five times after a dozen.
+                    val repeats = e.nativeKeyEvent.repeatCount
+                    val by = step * when { repeats >= 12 -> 5; repeats >= 4 -> 2; else -> 1 }
                     when (e.key) {
                         Key.DirectionLeft -> {
                             if (localValue > min) {
-                                localValue = (localValue - 1).coerceAtLeast(min)
+                                localValue = (localValue - by).coerceAtLeast(min)
                             }
                             true // Always consume Left to prevent focus leaking
                         }
                         Key.DirectionRight -> {
                             if (localValue < max) {
-                                localValue = (localValue + 1).coerceAtMost(max)
+                                localValue = (localValue + by).coerceAtMost(max)
                             }
                             true // Always consume Right to prevent focus leaking
                         }
@@ -112,7 +125,7 @@ fun TvSlider(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "$localValue$unit",
+                    text = valueText?.invoke(localValue) ?: "$localValue$unit",
                     color = if (isFocused) CUSTOMIZATION_BG else PRIMARY_BUTTON_COLOR,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold

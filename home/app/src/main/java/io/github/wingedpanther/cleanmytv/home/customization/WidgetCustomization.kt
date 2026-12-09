@@ -120,7 +120,7 @@ fun WidgetCustomization(config: HomeConfig, ctx: Context) {
         TvSlider(
             title = tr("Idle screen after"),
             value = config.idleMinutes,
-            min = 0, max = 60, unit = tr(" min (0=Off)"),
+            min = 0, max = 60, valueText = { if (it == 0) tr("Off") else tr("{n} min", "n" to it) },
             onChange = { ConfigStore.update(ctx, JSONObject().put("idle_minutes", it)) }
         )
 
