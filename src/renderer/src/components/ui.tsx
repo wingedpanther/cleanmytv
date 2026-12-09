@@ -1,6 +1,6 @@
 import type React from 'react'
 import { useEffect, useRef, useState, type ClipboardEvent, type ReactNode } from 'react'
-import type { ApplyResult, CheckStatus, CheckupId, CheckupItem } from '@shared/api'
+import type { ApplyResult, CheckStatus, CheckupId, CheckupItem, ConnStatus } from '@shared/api'
 import { t } from '../lib/i18n'
 
 export function Toggle(props: {
@@ -191,15 +191,30 @@ export function errorText(e: unknown): string {
   return msg.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
 }
 
-export function NotConnected({ onGo }: { onGo: () => void }): ReactNode {
+/**
+ * A step that needs the TV, with none connected. When the TV was lost, it says why and offers Try again, instead
+ * of only pointing at Setup (D8).
+ */
+export function NotConnected({ onGo, status }: { onGo: () => void; status?: ConnStatus }): ReactNode {
+  const lost = status?.state === 'error' && !!status.host
+  const trying = status?.state === 'connecting' || status?.state === 'waiting-auth'
   return (
     <div className="empty">
       <div className="tv-glyph" />
-      <h2>{t('Connect to your TV first')}</h2>
-      <p className="muted">{t('This step reads and changes things on the TV, so it needs the connection from Setup.')}</p>
-      <button className="btn primary" onClick={onGo}>
-        {t('Go to Setup')}
-      </button>
+      <h2>{lost || trying ? t('Not connected') : t('Connect to your TV first')}</h2>
+      {lost ? <p className="muted" role="alert">{status.error}</p>
+        : trying && status.host ? <p className="muted">{t('Connecting to {host}', { host: status.host })}</p>
+          : <p className="muted">{t('This step reads and changes things on the TV, so it needs the connection from Setup.')}</p>}
+      <div className="row" style={{ gap: 8, justifyContent: 'center' }}>
+        {lost && (
+          <button className="btn primary" onClick={() => void window.cytv.connect(status.host as string)}>
+            {t('Try again')}
+          </button>
+        )}
+        <button className={`btn ${lost ? 'ghost' : 'primary'}`} onClick={onGo} disabled={trying}>
+          {t('Go to Setup')}
+        </button>
+      </div>
     </div>
   )
 }

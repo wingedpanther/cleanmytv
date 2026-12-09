@@ -189,6 +189,19 @@ export default function App(): ReactNode {
   }, [])
 
   const connected = status.state === 'connected'
+  // A TV that was connected and dropped off (Wi-Fi blip, standby) is tried again by itself, after 3, 6 and 12
+  // seconds, before the owner has to do anything (D8).
+  // Only the TV that was connected: not an address just typed in Setup.
+  const wasConnected = useRef<string | null>(null)
+  const retries = useRef(0)
+  useEffect(() => {
+    if (status.state === 'connected') { wasConnected.current = status.host ?? null; retries.current = 0 }
+    if (status.state === 'idle') wasConnected.current = null
+    if (status.state !== 'error' || !status.host || wasConnected.current !== status.host || retries.current >= 3) return
+    const host = status.host
+    const id = setTimeout(() => { retries.current++; void window.cytv.connect(host).catch(() => null) }, 3000 * 2 ** retries.current)
+    return () => clearTimeout(id)
+  }, [status])
   const markDone = (s: StepId): void => setDone((prev) => new Set(prev).add(s))
   const props: ScreenProps = { status, go: setStep, markDone, tvs, refreshTvs, homeSeen }
   const steps = STEPS
@@ -196,7 +209,7 @@ export default function App(): ReactNode {
   const currentTv = connected ? tvs.find((t) => t.host === status.host) : undefined
 
   let screen: ReactNode
-  if (current.needsTv && !connected) screen = <NotConnected onGo={() => setStep('setup')} />
+  if (current.needsTv && !connected) screen = <NotConnected status={status} onGo={() => setStep('setup')} />
   else if (current.id === 'guided') screen = <Guided {...props} />
   else if (current.id === 'setup') screen = <Setup {...props} />
   else if (current.id === 'debloat') screen = <Debloat {...props} />
