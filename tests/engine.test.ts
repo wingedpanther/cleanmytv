@@ -109,6 +109,13 @@ describe('talking to a TV', () => {
     expect(res.summary).toMatch(/Still off: com\.sony\.dtv\.promos/)
   })
 
+  it("quotes a Home that is an inner class, so the TV's shell keeps its name whole (D18)", () => {
+    const cmds = D.restoreCommands([], { packages: {}, home: 'com.acme.tv/.Launcher$Home', settings: {} } as unknown as Parameters<typeof D.restoreCommands>[1], 'com.acme.tv', [])
+    expect(cmds).toContain("cmd package set-home-activity --user 0 'com.acme.tv/.Launcher$Home'")
+    const plain = D.restoreCommands([], { packages: {}, home: 'com.acme.tv/.Home', settings: {} } as unknown as Parameters<typeof D.restoreCommands>[1], 'com.acme.tv', [])
+    expect(plain).toContain('cmd package set-home-activity --user 0 com.acme.tv/.Home')
+  })
+
   it('finds what pm list packages -d still lists', () => {
     expect(D.stillDisabled(['pm enable a.b', 'pm enable c.d', 'settings put global x 1', 'pm list packages -d'], 'package:c.d\npackage:e.f\n')).toEqual(['c.d'])
   })

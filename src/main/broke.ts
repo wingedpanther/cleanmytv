@@ -90,7 +90,7 @@ export async function fix(id: SymptomId, packages: string[]): Promise<ApplyResul
   // Android forgets the Home choice when the set of Home apps changes, and a launcher or the wizard just came on.
   if (o.homeBefore?.startsWith(HOME_PKG + '/')) {
     const now = await T.homeComponent().catch(() => null)
-    if (now !== o.homeBefore) await T.sh(TASK, `cmd package set-home-activity --user 0 ${o.homeBefore}`)
+    if (now !== o.homeBefore) await T.sh(TASK, `cmd package set-home-activity --user 0 ${o.homeBefore.includes('$') ? `'${o.homeBefore}'` : o.homeBefore}`)
   }
 
   const { installed, disabled } = await T.packageSets()

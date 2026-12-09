@@ -506,7 +506,9 @@ export function restoreCommands(listPackages: string[], record: RecoveryRecord |
   // The stock launcher comes back unless the owner had disabled it before cleanup.
   if (states[stock] !== 'disabled' && !reEnable.includes(stock)) cmds.push(`pm enable ${stock}`)
   const home = record.home
-  if (home && home.split('/')[0] !== CUSTOM_LAUNCHER) cmds.push(`cmd package set-home-activity --user 0 ${home}`)
+  // An inner class such as .Launcher$Home is quoted, or the shell would take "$Home" out of it (D18). Others stay
+  // as upstream's recovery.py writes them.
+  if (home && home.split('/')[0] !== CUSTOM_LAUNCHER && /^[A-Za-z_][\w.]*\/[\w.$]+$/.test(home)) cmds.push(`cmd package set-home-activity --user 0 ${home.includes('$') ? `'${home}'` : home}`)
   else cmds.push(resolveStock)
   for (const k of SETTINGS) {
     const v = String(record.settings?.[k] ?? '').trim()
