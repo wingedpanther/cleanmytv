@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
@@ -108,6 +109,12 @@ import androidx.compose.runtime.State
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import kotlin.math.roundToInt
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -1510,7 +1517,7 @@ private fun Sections(home: Home, ui: Ui, modifier: Modifier, padding: PaddingVal
         }
         val room = maxHeight - (if (ui.captioned) CAPTION_STRIP else 0.dp) - (SAFE_Y - 16.dp) - with(androidx.compose.ui.platform.LocalDensity.current) { lead.toDp() }
         val top = padding.calculateTopPadding().coerceAtMost(room.coerceAtLeast(0.dp))
-        CompositionLocalProvider(LocalBringIntoViewSpec provides column) { LazyColumn(Modifier.fillMaxSize().padding(bottom = if (ui.captioned) CAPTION_STRIP else 0.dp).fadeEdges(bottom = ui.captioned), state = list, contentPadding = PaddingValues(top = top, bottom = padding.calculateBottomPadding())) {
+        CompositionLocalProvider(LocalBringIntoViewSpec provides column) { LazyColumn(Modifier.fillMaxSize().padding(bottom = if (ui.captioned) CAPTION_STRIP else 0.dp).fadeEdges(list, bottom = ui.captioned), state = list, contentPadding = PaddingValues(top = top, bottom = padding.calculateBottomPadding())) {
             for (s in cfg.sections) when (s) {
                 "nowplaying" -> ui.track?.let { t -> item("nowplaying") { Box(still) { NowPlayingCard(t, ui) } } }
                 "recent" -> if (home.recent.isNotEmpty()) {
@@ -1580,11 +1587,41 @@ private val STAY = object : BringIntoViewSpec {
 /**
  * Rows scrolling up fade out over the top 28 dp instead of being sliced by a hard edge. With [bottom], rows
  * scrolling down fade out over the last 16 dp too, above the Bing caption.
+ *
+ * A fade needs a layer of its own, and on a weak GPU a layer painted on every frame is slow: one over the
+ * whole list made Shelf 42 ms a frame on the Mi Box 4. So only an edge with something under it gets one, the
+ * height of the edge, and the GPU keeps it until something in the edge changes. At the top of the list, where
+ * the dock is, nothing is under the edge, and Shelf runs at 13 ms.
  */
-private fun Modifier.fadeEdges(bottom: Boolean): Modifier = graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
-    drawContent()
-    drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black, endY = 28.dp.toPx()), blendMode = BlendMode.DstIn)
-    if (bottom) drawRect(Brush.verticalGradient(0f to Color.Black, 1f to Color.Transparent, startY = size.height - 16.dp.toPx(), endY = size.height), blendMode = BlendMode.DstIn)
+private fun Modifier.fadeEdges(list: LazyListState, bottom: Boolean): Modifier = drawWithCache {
+    val edge = 28.dp.toPx()
+    val footH = if (bottom) 16.dp.toPx() else 0f
+    val w = size.width
+    val h = size.height
+    val head = obtainGraphicsLayer().apply { compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen }
+    val foot = obtainGraphicsLayer().apply { compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen }
+    val headMask = Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black, startY = 0f, endY = edge)
+    val footMask = Brush.verticalGradient(0f to Color.Black, 1f to Color.Transparent, startY = 0f, endY = footH)
+    onDrawWithContent {
+        val first = list.layoutInfo.visibleItemsInfo.firstOrNull()
+        val top = if (first != null && first.offset - list.layoutInfo.viewportStartOffset < edge) edge else 0f
+        if (top == 0f && footH == 0f) { drawContent(); return@onDrawWithContent }
+        clipRect(top = top, bottom = h - footH) { this@onDrawWithContent.drawContent() }
+        if (top > 0f) {
+            head.record(IntSize(w.roundToInt(), top.roundToInt())) {
+                this@onDrawWithContent.drawContent()
+                drawRect(headMask, size = Size(w, top), blendMode = BlendMode.DstIn)
+            }
+            drawLayer(head)
+        }
+        if (footH > 0f) {
+            foot.record(IntSize(w.roundToInt(), footH.roundToInt())) {
+                translate(top = -(h - footH)) { this@onDrawWithContent.drawContent() }
+                drawRect(footMask, size = Size(w, footH), blendMode = BlendMode.DstIn)
+            }
+            translate(top = h - footH) { drawLayer(foot) }
+        }
+    }
 }
 
 private fun PaddingValues.calcHorizontal(): Dp = calculateLeftPadding(LayoutDirection.Ltr) + calculateRightPadding(LayoutDirection.Ltr)
@@ -1632,7 +1669,9 @@ internal fun focusStyle(ui: Ui, shape: Shape, zoom: Float = 1.08f, lifted: Boole
     ClickableSurfaceDefaults.glow(
         focusedGlow = when (ui.cfg.focus) {
             "glow" -> Glow(if (white) Color.White else ui.accent, 16.dp)
-            "lift" -> Glow(ui.accent.copy(alpha = 0.35f), 16.dp) // a faint halo; the shadow does the lifting
+            // No halo: the shadow does the lifting. The halo is a blurred shadow layer the GPU paints again
+            // on every frame of a move, about 8 ms a frame on the Mi Box 4.
+            "lift" -> Glow.None
             else -> Glow.None
         }
     ),
