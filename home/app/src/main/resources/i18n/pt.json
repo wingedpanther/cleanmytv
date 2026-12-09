@@ -859,5 +859,22 @@
   "The photo didn't arrive whole. Try again.": "A foto não chegou inteira. Tente de novo.",
   "There's already one called {name}. Pick another name.": "Já existe um com o nome {name}. Escolha outro nome.",
   "\"{name}\" is kept for the dock. Pick another name.": "\"{name}\" está reservado para a dock. Escolha outro nome.",
-  "{n} {n|app|apps}": "{n} {n|app|apps}"
+  "{n} {n|app|apps}": "{n} {n|app|apps}",
+  "Without the Customize icon, only CleanMyTV on a computer can open this editor again.": "Sem o ícone Personalizar, só o CleanMyTV em um computador consegue abrir este editor de novo.",
+  "Keep the icon": "Manter o ícone",
+  "Take it off": "Tirar",
+  "Undo": "Desfazer",
+  "{name} is on.": "{name} está ativo.",
+  "New wallpaper: {name}.": "Novo papel de parede: {name}.",
+  "New wallpaper: Bing's picture of the day.": "Novo papel de parede: a imagem do dia do Bing.",
+  "The wallpaper is off.": "O papel de parede foi removido.",
+  "New wallpaper: slideshow photo {n}.": "Novo papel de parede: foto {n} da apresentação.",
+  "The order is back to A to Z.": "A ordem voltou a ser de A a Z.",
+  "Every app shows again.": "Todos os apps aparecem de novo.",
+  "Every app is locked.": "Todos os apps estão bloqueados.",
+  "No app is locked.": "Nenhum app está bloqueado.",
+  "Forget the PIN? App lock turns off until you set a new one.": "Esquecer o PIN? O bloqueio de apps fica desligado até você definir um novo.",
+  "Keep the PIN": "Manter o PIN",
+  "Forget it": "Esquecer",
+  "Remove {name}?": "Remover {name}?"
 }

@@ -34,6 +34,8 @@ import io.github.wingedpanther.cleanmytv.home.customization.components.TextPromp
 import io.github.wingedpanther.cleanmytv.home.customization.components.TvPrimaryButton
 import io.github.wingedpanther.cleanmytv.home.customization.components.TvSecondaryButton
 import io.github.wingedpanther.cleanmytv.home.customization.components.TvSwitch
+import io.github.wingedpanther.cleanmytv.home.customization.components.stepAside
+import io.github.wingedpanther.cleanmytv.home.customization.components.CARD_GOES
 import io.github.wingedpanther.cleanmytv.home.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -62,10 +64,12 @@ fun ThemesCustomization(config: HomeConfig, ctx: Context, preview: MutableState<
     var phone by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val hasWallpaper = ConfigStore.wallpaper(ctx).exists()
+    val aside = stepAside()
 
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         // ---- Themes ----
         Text(tr("Themes"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        UndoRow(ctx, "themes")
         if (themes.isEmpty()) {
             Text(tr("No themes on the TV yet. The desktop app puts them here when you apply one from its Look tab."), color = MUTED_COLOR, fontSize = 13.sp)
         } else {
@@ -73,12 +77,12 @@ fun ThemesCustomization(config: HomeConfig, ctx: Context, preview: MutableState<
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(t.name + if (t.id in changed) tr(" (your changes)") else "", color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
                     val picture = { v: Int -> Previewed(ThemePack.picture(ctx, t.id, v), "${t.name} · ${tr("Picture {n}", "n" to v + 1)}") }
-                    TvPrimaryButton(text = tr("Use theme"), onClick = { ThemePack.apply(ctx, t, 0) }, modifier = Modifier.previews(picture(0), preview))
+                    TvPrimaryButton(text = tr("Use theme"), onClick = { Undo.around(ctx, "themes", tr("{name} is on.", "name" to t.name), wallpaper = true) { ThemePack.apply(ctx, t, 0) } }, modifier = Modifier.previews(picture(0), preview))
                     // Only the picture: the colours and icons stay as they are.
                     for (v in 0 until t.pictures) {
-                        TvSecondaryButton(text = tr("Picture {n}", "n" to v + 1), onClick = { ThemePack.apply(ctx, t, v, withLook = false) }, modifier = Modifier.previews(picture(v), preview))
+                        TvSecondaryButton(text = tr("Picture {n}", "n" to v + 1), onClick = { Undo.around(ctx, "themes", tr("New wallpaper: {name}.", "name" to "${t.name} · ${tr("Picture {n}", "n" to v + 1)}"), wallpaper = true) { ThemePack.apply(ctx, t, v, withLook = false) } }, modifier = Modifier.previews(picture(v), preview))
                     }
-                    if (t.id in changed) TvSecondaryButton(text = tr("Forget changes"), onClick = { ThemePack.forget(ctx, t.id) })
+                    if (t.id in changed) TvSecondaryButton(text = tr("Forget changes"), onClick = { aside(); ThemePack.forget(ctx, t.id) })
                 }
             }
         }
@@ -93,13 +97,19 @@ fun ThemesCustomization(config: HomeConfig, ctx: Context, preview: MutableState<
 
         // ---- Wallpaper ----
         Text(tr("Wallpaper"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        UndoRow(ctx, "wallpaper")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TvPrimaryButton(text = tr("From your phone"), onClick = { phone = true })
             TvSecondaryButton(text = tr("Bing picture of the day"), onClick = {
                 bing = tr("Getting today's picture…")
-                scope.launch { bing = Wallpapers.bing(ctx)?.let { tr("That didn't work: {why}.", "why" to it) } ?: "" }
+                val before = Undo.begin(ctx, wallpaper = true)
+                scope.launch {
+                    val failed = Wallpapers.bing(ctx)
+                    bing = failed?.let { tr("That didn't work: {why}.", "why" to it) } ?: ""
+                    if (failed == null) Undo.end("wallpaper", tr("New wallpaper: Bing's picture of the day."), before, wallpaper = true)
+                }
             })
-            if (hasWallpaper) TvSecondaryButton(text = tr("No wallpaper"), onClick = { Wallpapers.remove(ctx) })
+            if (hasWallpaper) TvSecondaryButton(text = tr("No wallpaper"), onClick = { aside(); Undo.around(ctx, "wallpaper", tr("The wallpaper is off."), wallpaper = true) { Wallpapers.remove(ctx) } })
         }
         if (bing.isNotEmpty()) Text(bing, color = MUTED_COLOR, fontSize = 13.sp)
         TvSwitch(
@@ -125,7 +135,7 @@ fun ThemesCustomization(config: HomeConfig, ctx: Context, preview: MutableState<
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (n in 0 until slides) {
                     val photo = Previewed(Slides.file(ctx, n), "${tr("The slideshow's photos")} · ${n + 1}")
-                    TvSecondaryButton(text = "${n + 1}", onClick = { Wallpapers.use(ctx, Slides.file(ctx, n)) }, modifier = Modifier.previews(photo, preview))
+                    TvSecondaryButton(text = "${n + 1}", onClick = { Undo.around(ctx, "wallpaper", tr("New wallpaper: slideshow photo {n}.", "n" to n + 1), wallpaper = true) { Wallpapers.use(ctx, Slides.file(ctx, n)) } }, modifier = Modifier.previews(photo, preview))
                 }
             }
         }

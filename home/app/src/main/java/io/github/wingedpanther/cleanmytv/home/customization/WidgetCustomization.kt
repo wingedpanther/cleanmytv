@@ -26,6 +26,8 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import io.github.wingedpanther.cleanmytv.home.ConfigStore
 import io.github.wingedpanther.cleanmytv.home.HomeConfig
+import io.github.wingedpanther.cleanmytv.home.customization.components.stepAside
+import io.github.wingedpanther.cleanmytv.home.customization.components.CARD_GOES
 import io.github.wingedpanther.cleanmytv.home.tr
 import org.json.JSONObject
 
@@ -53,9 +55,11 @@ fun WidgetCustomization(config: HomeConfig, ctx: Context) {
                 )
 
                 if (hasLocation) {
+                    val aside = stepAside()
                     TvDestructiveButton(
                         text = tr("Clear Location"),
                         onClick = {
+                            aside()
                             ConfigStore.update(
                                 ctx,
                                 JSONObject()

@@ -859,5 +859,22 @@
   "The photo didn't arrive whole. Try again.": "Фото пришло не полностью. Попробуйте ещё раз.",
   "There's already one called {name}. Pick another name.": "Уже есть элемент с именем {name}. Выберите другое имя.",
   "\"{name}\" is kept for the dock. Pick another name.": "«{name}» зарезервировано для дока. Выберите другое имя.",
-  "{n} {n|app|apps}": "{n} {n|приложение|приложения|приложений}"
+  "{n} {n|app|apps}": "{n} {n|приложение|приложения|приложений}",
+  "Without the Customize icon, only CleanMyTV on a computer can open this editor again.": "Без значка «Настроить Home» открыть этот редактор снова можно будет только через CleanMyTV на компьютере.",
+  "Keep the icon": "Оставить значок",
+  "Take it off": "Убрать",
+  "Undo": "Отменить",
+  "{name} is on.": "Включено: {name}.",
+  "New wallpaper: {name}.": "Новые обои: {name}.",
+  "New wallpaper: Bing's picture of the day.": "Новые обои: картинка дня Bing.",
+  "The wallpaper is off.": "Обои убраны.",
+  "New wallpaper: slideshow photo {n}.": "Новые обои: фото {n} из слайд-шоу.",
+  "The order is back to A to Z.": "Порядок снова по алфавиту.",
+  "Every app shows again.": "Все приложения снова видны.",
+  "Every app is locked.": "Все приложения заблокированы.",
+  "No app is locked.": "Ни одно приложение не заблокировано.",
+  "Forget the PIN? App lock turns off until you set a new one.": "Забыть PIN? Блокировка приложений выключится, пока вы не зададите новый.",
+  "Keep the PIN": "Оставить PIN",
+  "Forget it": "Забыть",
+  "Remove {name}?": "Удалить «{name}»?"
 }

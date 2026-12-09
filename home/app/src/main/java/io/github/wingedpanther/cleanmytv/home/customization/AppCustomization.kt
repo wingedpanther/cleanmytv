@@ -67,9 +67,8 @@ fun AppCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
                 seen.add(pkg)
             }
         }
-        apps.forEach { app ->
-            if (app.pkg !in seen) orderedList.add(app)
-        }
+        // The rest A to Z, as Home lists them.
+        apps.filter { it.pkg !in seen }.sortedBy { it.label.lowercase() }.forEach { orderedList.add(it) }
         orderedList
     }
 
@@ -158,15 +157,17 @@ fun AppCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TvSecondaryButton(
                     text = tr("Reset Order"),
-                    onClick = { withPin { ConfigStore.update(ctx, JSONObject().put("order", JSONArray())) } }
+                    onClick = { withPin { Undo.around(ctx, "apps", tr("The order is back to A to Z.")) { ConfigStore.update(ctx, JSONObject().put("order", JSONArray())) } } }
                 )
 
                 TvSecondaryButton(
                     text = tr("Show All"),
-                    onClick = { withPin { ConfigStore.update(ctx, JSONObject().put("hidden", JSONArray())) } }
+                    onClick = { withPin { Undo.around(ctx, "apps", tr("Every app shows again.")) { ConfigStore.update(ctx, JSONObject().put("hidden", JSONArray())) } } }
                 )
             }
         }
+
+        UndoRow(ctx, "apps")
 
         // --- 5-Column App Cards Grid with 2-Button Controls (Hide & Move) ---
         val appRows = remember(orderedApps) { orderedApps.chunked(5) }

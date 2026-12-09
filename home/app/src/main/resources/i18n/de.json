@@ -859,5 +859,22 @@
   "The photo didn't arrive whole. Try again.": "Das Foto ist nicht vollständig angekommen. Versuch es noch einmal.",
   "There's already one called {name}. Pick another name.": "Es gibt schon eine namens {name}. Wähle einen anderen Namen.",
   "\"{name}\" is kept for the dock. Pick another name.": "„{name}“ ist für das Dock reserviert. Wähle einen anderen Namen.",
-  "{n} {n|app|apps}": "{n} {n|App|Apps}"
+  "{n} {n|app|apps}": "{n} {n|App|Apps}",
+  "Without the Customize icon, only CleanMyTV on a computer can open this editor again.": "Ohne das Symbol „Anpassen“ kann nur CleanMyTV auf einem Computer diesen Editor wieder öffnen.",
+  "Keep the icon": "Symbol behalten",
+  "Take it off": "Entfernen",
+  "Undo": "Rückgängig",
+  "{name} is on.": "{name} ist an.",
+  "New wallpaper: {name}.": "Neues Hintergrundbild: {name}.",
+  "New wallpaper: Bing's picture of the day.": "Neues Hintergrundbild: Bings Bild des Tages.",
+  "The wallpaper is off.": "Das Hintergrundbild ist aus.",
+  "New wallpaper: slideshow photo {n}.": "Neues Hintergrundbild: Foto {n} der Diashow.",
+  "The order is back to A to Z.": "Die Reihenfolge ist wieder von A bis Z.",
+  "Every app shows again.": "Alle Apps sind wieder zu sehen.",
+  "Every app is locked.": "Alle Apps sind gesperrt.",
+  "No app is locked.": "Keine App ist gesperrt.",
+  "Forget the PIN? App lock turns off until you set a new one.": "PIN vergessen? Die App-Sperre ist aus, bis du eine neue PIN festlegst.",
+  "Keep the PIN": "PIN behalten",
+  "Forget it": "Vergessen",
+  "Remove {name}?": "{name} entfernen?"
 }

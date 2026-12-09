@@ -9,6 +9,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.key
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +39,8 @@ import io.github.wingedpanther.cleanmytv.home.customization.components.TvDestruc
 import io.github.wingedpanther.cleanmytv.home.customization.components.TvPrimaryButton
 import io.github.wingedpanther.cleanmytv.home.customization.components.TvSecondaryButton
 import io.github.wingedpanther.cleanmytv.home.customization.components.findable
+import io.github.wingedpanther.cleanmytv.home.customization.components.stepAside
+import io.github.wingedpanther.cleanmytv.home.customization.components.CARD_GOES
 import io.github.wingedpanther.cleanmytv.home.tr
 import org.json.JSONArray
 import org.json.JSONObject
@@ -82,15 +89,35 @@ private fun Groups(title: String, key: String, groups: List<Group>, max: Int, ct
     var picking by remember { mutableStateOf<Int?>(null) }
     var naming by remember { mutableStateOf<Int?>(null) }
     var nameNote by remember { mutableStateOf("") }
+    // Remove asks first: a row's apps go with it, and a second press would reach the next card's Remove (S9).
+    var removing by remember { mutableStateOf<Int?>(null) }
+    val aside = stepAside(CARD_GOES)
     val save = { next: List<Group> ->
         ConfigStore.update(ctx, JSONObject().put(key, JSONArray(next.map { JSONObject().put("name", it.name).put("apps", JSONArray(it.apps)) })))
     }
     val folders = key == "folders"
+    // Up and Down take the focus along with the card they moved (S9): its name, and the button to land on.
+    var follow by remember { mutableStateOf<Pair<String, String>?>(null) }
+    val upAt = remember { mutableMapOf<String, FocusRequester>() }
+    val downAt = remember { mutableMapOf<String, FocusRequester>() }
+    LaunchedEffect(groups) {
+        val (name, way) = follow ?: return@LaunchedEffect
+        follow = null
+        val at = groups.indexOfFirst { it.name == name }
+        // At the top there's no Up, at the bottom no Down: the other one then.
+        val req = when {
+            way == "up" && at > 0 -> upAt[name]
+            way == "down" && at < groups.size - 1 -> downAt[name]
+            else -> (if (at > 0) upAt[name] else downAt[name])
+        }
+        withFrameNanos { }
+        runCatching { req?.requestFocus() }
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         if (groups.isEmpty()) Text(if (folders) tr("No folders yet.") else tr("No rows yet."), color = MUTED_COLOR, fontSize = 13.sp)
-        groups.forEachIndexed { i, g ->
+        groups.forEachIndexed { i, g -> key(g.name) {
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0x11FFFFFF)).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -102,9 +129,11 @@ private fun Groups(title: String, key: String, groups: List<Group>, max: Int, ct
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TvPrimaryButton(text = if (picking == i) tr("Done") else tr("Apps"), onClick = { picking = if (picking == i) null else i })
                     TvSecondaryButton(text = tr("Rename"), onClick = { naming = i })
-                    if (i > 0) TvSecondaryButton(text = tr("Up"), onClick = { save(groups.toMutableList().apply { add(i - 1, removeAt(i)) }); picking = null })
-                    if (i < groups.size - 1) TvSecondaryButton(text = tr("Down"), onClick = { save(groups.toMutableList().apply { add(i + 1, removeAt(i)) }); picking = null })
-                    TvDestructiveButton(text = tr("Remove"), onClick = { save(groups.filterIndexed { j, _ -> j != i }); picking = null })
+                    if (i > 0) TvSecondaryButton(text = tr("Up"), modifier = Modifier.focusRequester(upAt.getOrPut(g.name) { FocusRequester() }),
+                        onClick = { follow = g.name to "up"; save(groups.toMutableList().apply { add(i - 1, removeAt(i)) }); picking = null })
+                    if (i < groups.size - 1) TvSecondaryButton(text = tr("Down"), modifier = Modifier.focusRequester(downAt.getOrPut(g.name) { FocusRequester() }),
+                        onClick = { follow = g.name to "down"; save(groups.toMutableList().apply { add(i + 1, removeAt(i)) }); picking = null })
+                    TvDestructiveButton(text = tr("Remove"), onClick = { removing = i })
                 }
                 if (picking == i) {
                     val byPkg = apps.associateBy { it.pkg }
@@ -119,11 +148,18 @@ private fun Groups(title: String, key: String, groups: List<Group>, max: Int, ct
                     )
                 }
             }
-        }
+        } }
         if (groups.size < max) TvSecondaryButton(text = if (folders) tr("New folder") else tr("New row"), onClick = { naming = -1 })
         else Text(if (folders) tr("That's the most folders Home shows.") else tr("That's the most rows Home shows."), color = MUTED_COLOR, fontSize = 13.sp)
     }
 
+    removing?.let { i ->
+        val g = groups.getOrNull(i) ?: run { removing = null; return@let }
+        Choose(tr("Remove {name}?", "name" to g.name), listOf("keep" to tr("Keep it"), "remove" to tr("Remove")), onDismiss = { removing = null }) { pick ->
+            removing = null
+            if (pick == "remove") { aside(); save(groups.filterIndexed { j, _ -> j != i }); picking = null }
+        }
+    }
     naming?.let { i ->
         TextPrompt(
             title = if (i < 0) (if (folders) tr("Name the new folder") else tr("Name the new row")) else tr("Rename {name}", "name" to groups[i].name),

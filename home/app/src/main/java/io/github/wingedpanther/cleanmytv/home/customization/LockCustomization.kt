@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,6 +54,8 @@ import io.github.wingedpanther.cleanmytv.home.customization.components.TvPrimary
 import io.github.wingedpanther.cleanmytv.home.customization.components.TvRadioGroup
 import io.github.wingedpanther.cleanmytv.home.customization.components.TvSecondaryButton
 import io.github.wingedpanther.cleanmytv.home.customization.components.TvSwitch
+import io.github.wingedpanther.cleanmytv.home.customization.components.stepAside
+import io.github.wingedpanther.cleanmytv.home.customization.components.CARD_GOES
 import io.github.wingedpanther.cleanmytv.home.tr
 import org.json.JSONArray
 import org.json.JSONObject
@@ -69,6 +72,17 @@ fun LockCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
     // Setting a PIN takes it twice: the first entry waits here for the second.
     var newPin by remember { mutableStateOf<String?>(null) }
     var settingPin by remember { mutableStateOf(false) }
+    var forgetting by remember { mutableStateOf(false) }
+    // The PIN buttons go once they've done their job: the focus then goes to what replaced them (S4).
+    val firstReq = remember { androidx.compose.ui.focus.FocusRequester() }
+    val gateReq = remember { androidx.compose.ui.focus.FocusRequester() }
+    var refocus by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(verified, hasPin) {
+        if (!refocus) return@LaunchedEffect
+        refocus = false
+        androidx.compose.runtime.withFrameNanos { }
+        runCatching { if (verified && hasPin) firstReq.requestFocus() else gateReq.requestFocus() }
+    }
     // Adding a daily limit: the app, then its minutes.
     var limitApp by remember { mutableStateOf<String?>(null) }
     var pickingLimit by remember { mutableStateOf(false) }
@@ -77,12 +91,12 @@ fun LockCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (!verified) {
             Alert(text = tr("Type your PIN to change App lock."), modifier = Modifier.fillMaxWidth())
-            TvPrimaryButton(text = tr("Enter the PIN"), onClick = { asking = true })
+            TvPrimaryButton(text = tr("Enter the PIN"), onClick = { asking = true }, modifier = Modifier.focusRequester(gateReq))
             return@Column
         }
         if (!hasPin) {
             Alert(text = tr("Set a PIN first. It's 4 to 6 digits, and it's stored scrambled on the TV, never readable."), modifier = Modifier.fillMaxWidth())
-            TvPrimaryButton(text = tr("Set a PIN"), onClick = { settingPin = true })
+            TvPrimaryButton(text = tr("Set a PIN"), onClick = { settingPin = true }, modifier = Modifier.focusRequester(gateReq))
             return@Column
         }
         TvSwitch(
@@ -90,7 +104,8 @@ fun LockCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
             subtitle = if (config.lockOn) (if (config.lockApps.size == 1) tr("{n} app is locked", "n" to 1) else tr("{n} apps are locked", "n" to config.lockApps.size)) + (if (config.lockSystem) tr(", plus Settings, the Play Store and Quick settings") else "")
             else tr("Your PIN and the list stay while it's off"),
             checked = config.lockOn,
-            onCheckedChange = { set(JSONObject().put("lock_on", it)) }
+            onCheckedChange = { set(JSONObject().put("lock_on", it)) },
+            modifier = Modifier.focusRequester(firstReq)
         )
         if (config.lockOn) ServiceNote(tr("locked apps still open without the PIN"))
         TvSwitch(
@@ -140,18 +155,20 @@ fun LockCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
                     text = tr("Lock All"),
                     onClick = {
                         val allPkgs = apps.map { it.pkg }
-                        set(JSONObject().put("lock_apps", JSONArray(allPkgs)))
+                        Undo.around(ctx, "lock", tr("Every app is locked.")) { set(JSONObject().put("lock_apps", JSONArray(allPkgs))) }
                     }
                 )
 
                 TvSecondaryButton(
                     text = tr("Unlock All"),
                     onClick = {
-                        set(JSONObject().put("lock_apps", JSONArray()))
+                        Undo.around(ctx, "lock", tr("No app is locked.")) { set(JSONObject().put("lock_apps", JSONArray())) }
                     }
                 )
             }
         }
+
+        UndoRow(ctx, "lock")
 
         // --- 5-Column App Cards for Lock Selection ---
         val lockedSet = remember(config.lockApps) { config.lockApps.toSet() }
@@ -249,24 +266,32 @@ fun LockCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val used = (Limits.used(ctx, pkg) / 60_000L).toInt()
                 Text(tr("{app}: {limit} a day, {used} used today", "app" to (apps.firstOrNull { it.pkg == pkg }?.label ?: pkg), "limit" to Limits.words(minutes), "used" to Limits.words(used)), color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                TvDestructiveButton(text = tr("Remove"), onClick = { set(JSONObject().put("limits", JSONObject((config.limits - pkg) as Map<*, *>))) })
+                val aside = stepAside(CARD_GOES)
+                TvDestructiveButton(text = tr("Remove"), onClick = { aside(); set(JSONObject().put("limits", JSONObject((config.limits - pkg) as Map<*, *>))) })
             }
         }
         TvSecondaryButton(text = tr("Add a daily limit"), onClick = { pickingLimit = true })
         if (config.limits.isNotEmpty()) ServiceNote(tr("the limits don't count"))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             TvSecondaryButton(text = tr("Change the PIN"), onClick = { settingPin = true })
-            TvDestructiveButton(text = tr("Forget the PIN"), onClick = {
-                Lock.clearPin(ctx)
-                ConfigStore.update(ctx, JSONObject().put("lock_on", false))
-                hasPin = false
-            })
+            // No undo for this one: the PIN is gone. So it asks (S11).
+            TvDestructiveButton(text = tr("Forget the PIN"), onClick = { forgetting = true })
         }
         Text(tr("Forgetting the PIN turns App lock off. The list of locked apps stays."), color = MUTED_COLOR, fontSize = 13.sp)
     }
 
+    if (forgetting) Choose(tr("Forget the PIN? App lock turns off until you set a new one."),
+        listOf("keep" to tr("Keep the PIN"), "forget" to tr("Forget it")), onDismiss = { forgetting = false }) { pick ->
+        forgetting = false
+        if (pick == "forget") {
+            Lock.clearPin(ctx)
+            ConfigStore.update(ctx, JSONObject().put("lock_on", false))
+            hasPin = false
+            refocus = true
+        }
+    }
     if (asking) Dialog(onDismissRequest = { asking = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        PinPad(tr("Enter the PIN for App lock"), Lock.PANEL, Color(config.accent)) { asking = false; verified = true }
+        PinPad(tr("Enter the PIN for App lock"), Lock.PANEL, Color(config.accent)) { asking = false; verified = true; refocus = true }
     }
     if (pickingLimit) Choose(tr("Which app gets a daily limit?"), apps.filter { it.pkg !in config.limits }.map { it.pkg to it.label }, onDismiss = { pickingLimit = false }) {
         pickingLimit = false; limitApp = it
@@ -289,7 +314,7 @@ fun LockCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
                     pin != newPin -> { newPin = null; tr("The two didn't match. Start again.") }
                     else -> {
                         Lock.setPin(ctx, pin)
-                        hasPin = true; verified = true; settingPin = false; newPin = null
+                        hasPin = true; verified = true; settingPin = false; newPin = null; refocus = true
                         null
                     }
                 }

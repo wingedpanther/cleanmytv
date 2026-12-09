@@ -49,6 +49,10 @@ private val QUICK_ALL = listOf("inputs", "wifi", "bluetooth", "display", "apps",
 fun LayoutCustomization(config: HomeConfig, ctx: Context) {
     var activeSectionsExpanded by remember { mutableStateOf(true) }
     var quickShortcutsExpanded by remember { mutableStateOf(true) }
+    // The top bar the owner asked for, held while the editor asks whether Customize may go.
+    var dropping by remember { mutableStateOf<List<String>?>(null) }
+    // Draws the list again from the saved top bar when the owner keeps Customize.
+    var kept by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     // Looked at again when the editor comes back from Android's permission question.
     var watchAllowed by remember { mutableStateOf(WatchNext.allowed(ctx)) }
     val owner = ctx as? androidx.activity.ComponentActivity
@@ -182,13 +186,33 @@ fun LayoutCustomization(config: HomeConfig, ctx: Context) {
                     allItems = QUICK_ALL.filter { it in config.quick || canShow(ctx, it) } + config.quick.filter { HomeConfig.quickApp(it) != null },
                     activeItems = config.quick,
                     getLabel = { id -> quickLabel(ctx, config, id) },
+                    resetKey = kept,
                     onUpdateActive = { newList ->
-                        ConfigStore.update(ctx, JSONObject().put("quick", JSONArray(newList)))
+                        // The last way back into this editor from Home: ask before it goes (S8).
+                        if ("customize" in config.quick && !editorReachable(config, newList)) dropping = newList
+                        else ConfigStore.update(ctx, JSONObject().put("quick", JSONArray(newList)))
                     }
                 )
             }
         }
     }
+    dropping?.let { next ->
+        Choose(tr("Without the Customize icon, only CleanMyTV on a computer can open this editor again."),
+            listOf("keep" to tr("Keep the icon"), "off" to tr("Take it off")), onDismiss = { dropping = null; kept++ }) { pick ->
+            dropping = null
+            if (pick == "off") ConfigStore.update(ctx, JSONObject().put("quick", JSONArray(next))) else kept++
+        }
+    }
+}
+
+/**
+ * Whether Home still has a way into this editor with [quick] as the top bar: Quick settings' panel, Teletext's
+ * settings page, or a remote button given the job.
+ */
+private fun editorReachable(cfg: HomeConfig, quick: List<String>): Boolean {
+    val jobs = setOf("customize", "panel")
+    return "customize" in quick || "panel" in quick || cfg.layout == "teletext" ||
+        (cfg.buttonsOn && cfg.buttons.any { it.action in jobs || it.hold in jobs })
 }
 
 /** Android's own question for Continue watching's permission, over the editor. */

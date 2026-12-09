@@ -49,6 +49,8 @@ import io.github.wingedpanther.cleanmytv.home.customization.components.TvDestruc
 import io.github.wingedpanther.cleanmytv.home.customization.components.TvPrimaryButton
 import io.github.wingedpanther.cleanmytv.home.customization.components.TvSecondaryButton
 import io.github.wingedpanther.cleanmytv.home.customization.components.TvSwitch
+import io.github.wingedpanther.cleanmytv.home.customization.components.stepAside
+import io.github.wingedpanther.cleanmytv.home.customization.components.CARD_GOES
 import io.github.wingedpanther.cleanmytv.home.tr
 import kotlinx.coroutines.delay
 import io.github.wingedpanther.cleanmytv.home.buttonsJson
@@ -138,7 +140,8 @@ fun ButtonsCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
                     }
                     TvSecondaryButton(text = tr("Change"), onClick = { forHold = false; found = b.code to b.scan })
                     TvSecondaryButton(text = tr("When held"), onClick = { forHold = true; found = b.code to b.scan })
-                    TvDestructiveButton(text = tr("Remove"), onClick = { save(config.buttons.filter { it != b }) })
+                    val aside = stepAside(CARD_GOES)
+                    TvDestructiveButton(text = tr("Remove"), onClick = { aside(); save(config.buttons.filter { it != b }) })
                 }
             }
             ServiceNote(tr("mapped buttons do nothing"))
@@ -243,6 +246,9 @@ internal fun SleepNote() {
 internal fun Choose(title: String, options: List<Pair<String, String>>, onDismiss: () -> Unit, onPick: (String) -> Unit) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(150); runCatching { first.requestFocus() } }
+    // A second press of the OK that opened this mustn't pick for the owner.
+    val opened = remember { android.os.SystemClock.uptimeMillis() }
+    val pick = { id: String -> if (android.os.SystemClock.uptimeMillis() - opened > 400) onPick(id) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(Color(0xBB000000)), contentAlignment = Alignment.Center) {
             Column(
@@ -253,7 +259,7 @@ internal fun Choose(title: String, options: List<Pair<String, String>>, onDismis
                 androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(options.size) { i ->
                         val (id, text) = options[i]
-                        TvSecondaryButton(text = text, onClick = { onPick(id) }, modifier = Modifier.fillMaxWidth().then(if (i == 0) Modifier.focusRequester(first) else Modifier))
+                        TvSecondaryButton(text = text, onClick = { pick(id) }, modifier = Modifier.fillMaxWidth().then(if (i == 0) Modifier.focusRequester(first) else Modifier))
                     }
                 }
             }

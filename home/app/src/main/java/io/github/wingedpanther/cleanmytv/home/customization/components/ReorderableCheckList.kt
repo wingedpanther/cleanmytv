@@ -57,13 +57,15 @@ fun <T : Any> ReorderableCheckList(
     getId: (T) -> String = { it.toString() },
     getLabel: (T) -> String,
     itemLead: (@Composable (T) -> Unit)? = null,
+    /** A new value draws the ticks again from [activeItems], when a change the list made was turned down. */
+    resetKey: Any? = null,
     onUpdateActive: (List<T>) -> Unit
 ) {
     // State machine as specified in docs/Order.md
     var mode by remember { mutableStateOf(ListInteractionMode.NORMAL) }
     var movingItemId by remember { mutableStateOf<String?>(null) }
     var originalOrder by remember { mutableStateOf<List<T>>(emptyList()) }
-    var tempActiveItems by remember(activeItems) { mutableStateOf(activeItems) }
+    var tempActiveItems by remember(activeItems, resetKey) { mutableStateOf(activeItems) }
 
     LaunchedEffect(activeItems) {
         if (mode == ListInteractionMode.NORMAL) {
