@@ -129,16 +129,26 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** TV apps (with their banners), then phone apps that only have an icon. [glyphs]: also each app's logo, for the icon styles. */
+/**
+ * TV apps (with their banners), then phone apps that only have an icon. [glyphs]: also each app's logo, for the icon styles.
+ * An app already read, and not updated since, comes from [AppCache]: Home reads this list each time it comes back,
+ * and decoding every banner and logo again made that slow on a cheap box (H4).
+ */
 fun loadApps(ctx: Context, glyphs: Boolean): List<TvApp> {
+    val started = SystemClock.uptimeMillis()
     val pm = ctx.packageManager
     val self = ctx.packageName
     val seen = HashSet<String>()
     val out = ArrayList<TvApp>()
+    val locale = java.util.Locale.getDefault().toLanguageTag()
+    var read = 0
     for ((category, isTv) in listOf(Intent.CATEGORY_LEANBACK_LAUNCHER to true, Intent.CATEGORY_LAUNCHER to false)) {
         for (ri in pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(category), 0)) {
             val ai = ri.activityInfo
             if (ai.packageName == self || !seen.add(ai.packageName)) continue
+            val updated = runCatching { pm.getPackageInfo(ai.packageName, 0) }.getOrNull()
+            val key = AppCache.Key("${ai.name}|$isTv", updated?.lastUpdateTime ?: 0L, glyphs, locale)
+            AppCache.get(ai.packageName, key)?.let { out += it; continue }
             val banner: Drawable? = if (isTv) ai.loadBanner(pm) ?: ai.applicationInfo.loadBanner(pm) else null
             val art = runCatching {
                 (banner ?: ai.loadIcon(pm)).toBitmap(if (banner != null) 320 else 128, if (banner != null) 180 else 128)
@@ -148,10 +158,15 @@ fun loadApps(ctx: Context, glyphs: Boolean): List<TvApp> {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
             val colour = tileTint(art)
             val glyph = if (glyphs) IconArt.glyph(ctx, ai.packageName, ai.loadIcon(pm)) else null
-            val installed = runCatching { pm.getPackageInfo(ai.packageName, 0).firstInstallTime }.getOrDefault(0L)
-            out += TvApp(ai.packageName, ri.loadLabel(pm).toString(), art.asImageBitmap(), banner != null, launch, if (banner == null) colour else null, colour, glyph, installed)
+            val installed = updated?.firstInstallTime ?: 0L
+            val app = TvApp(ai.packageName, ri.loadLabel(pm).toString(), art.asImageBitmap(), banner != null, launch, if (banner == null) colour else null, colour, glyph, installed)
+            AppCache.put(ai.packageName, key, app)
+            out += app
+            read++
         }
     }
+    AppCache.keep(seen)
+    Log.i(TAG, "apps: ${out.size}, $read read, ${SystemClock.uptimeMillis() - started} ms")
     if (ConfigStore.config.value.inputTiles) out += InputTiles.apps(ctx)
     return out
 }
@@ -199,4 +214,16 @@ fun arrange(apps: List<TvApp>, cfg: HomeConfig): List<TvApp> {
     val first = cfg.order.mapNotNull { byPkg[it] }
     val rest = apps.filter { it.pkg !in cfg.order }.sortedBy { it.label.lowercase() }
     return (first + rest).filter { it.pkg !in cfg.hidden }
+}
+
+/** The apps [loadApps] has read, by package, with what they were read for: an update, a new language or the icon styles read them again. */
+internal object AppCache {
+    data class Key(val activity: String, val updated: Long, val glyphs: Boolean, val locale: String)
+    private val apps = HashMap<String, Pair<Key, TvApp>>()
+
+    /** One read with logos also does for a caller that doesn't want them, such as the editor. */
+    @Synchronized fun get(pkg: String, key: Key): TvApp? = apps[pkg]?.takeIf { (k, _) -> k == key || (k.glyphs && k == key.copy(glyphs = true)) }?.second
+    @Synchronized fun put(pkg: String, key: Key, app: TvApp) { apps[pkg] = key to app }
+    /** Drops the apps that are gone. */
+    @Synchronized fun keep(pkgs: Set<String>) { apps.keys.retainAll(pkgs) }
 }
