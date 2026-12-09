@@ -183,6 +183,18 @@ private fun onAccent(c: Color): Color = if (c.luminance() > 0.36f) GROUND else T
  * 1.7.5 it was always the default green-black, which tinted a black background green (#102). A light
  * background is darkened first, so text over the shade still reads.
  */
+/**
+ * The focused app's colour washing in from the top; the wallpaper still shows through. Drawn in the draw phase,
+ * so the fading colour doesn't redraw the whole screen each frame.
+ */
+@Composable
+private fun Wash(colour: androidx.compose.runtime.State<Color?>, cfg: HomeConfig) {
+    val tint by animateColorAsState(colour.value ?: Color.Transparent, tween(600), label = "tint")
+    Box(Modifier.fillMaxSize().drawBehind {
+        drawRect(Brush.verticalGradient(0f to tint.copy(alpha = tint.alpha * cfg.wash / 100f), cfg.washReach / 100f to Color.Transparent))
+    })
+}
+
 /** The shade up from the bottom, and in Shelf the one down from the top, at [alpha] of their set strength. */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.shades(cfg: HomeConfig, alpha: Float) {
     if (alpha <= 0f) return
@@ -430,7 +442,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
             }.toMap()
         }
     }
-    val byPkg = (if (guest) apps.filter { it.pkg in cfg.guestApps } else apps).associateBy { it.pkg }
+    val byPkg = remember(apps, guest, cfg.guestApps) { (if (guest) apps.filter { it.pkg in cfg.guestApps } else apps).associateBy { it.pkg } }
     // A newer Home on the release page: its icon goes first in the bar until it's installed, skipped or put off.
     val update by Updates.available.collectAsState()
     // Switched-off apps a system update turned back on: all of them, and the ones the owner hasn't heard about.
@@ -450,7 +462,8 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
     // Debugging left on: a quiet icon after the update one, until it's off or the owner keeps it on.
     var debugging by remember { mutableStateOf(false) }
     LaunchedEffect(appsVersion) { debugging = withContext(Dispatchers.IO) { Debugging.shown(ctx) } }
-    val quick = listOfNotNull(all["update"]?.takeIf { update != null }, all["debugging"]?.takeIf { debugging }) + cfg.quick.mapNotNull { id ->
+    // Worked out again only when something it shows changes: canOpen asks PackageManager for each icon.
+    val quick = remember(update, debugging, cfg.quick, cfg.names, byPkg, quickIcons, net, inputs.isNotEmpty(), guest, appsVersion, fireVersion) { listOfNotNull(all["update"]?.takeIf { update != null }, all["debugging"]?.takeIf { debugging }) + cfg.quick.mapNotNull { id ->
         HomeConfig.quickApp(id)?.let { p -> byPkg[p]?.let { appAction(it, quickIcons[p]) } } ?: all[id]?.let { a ->
             val b = when {
                 id != "wifi" -> a
@@ -460,7 +473,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
             }
             cfg.names[id]?.let { b.copy(label = it) } ?: b
         }
-    }.filter { canOpen(ctx, it, inputs.isNotEmpty()) && (!guest || it.id in Guest.QUICK) }
+    }.filter { canOpen(ctx, it, inputs.isNotEmpty()) && (!guest || it.id in Guest.QUICK) } }
     var openFolder by remember { mutableStateOf<Pair<String, List<TvApp>>?>(null) }
     // Long press on a tile: its menu, and Move, which hands the arrow keys to the tile until OK or Back.
     var menuFor by remember { mutableStateOf<Pair<String, TvApp>?>(null) }
@@ -588,12 +601,13 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
         takeOut = { takeOut() }, done = { moving = null; keepFocus = true }, add = { moving = null; keepFocus = true; pickForDock = true; showAllApps = true },
         cancel = { cancelMove() }, customize = { openEditor() }, today = { showToday = true },
     )
-    var focusColour by remember { mutableStateOf<Color?>(null) }
-    val tint by animateColorAsState(focusColour ?: Color.Transparent, tween(600), label = "tint")
+    // The focused app's colour, for the wash. Only Wash reads it: read here, every move of the remote rebuilt all
+    // of Home (H3).
+    val focusColour = remember { mutableStateOf<Color?>(null) }
     // The Bing caption, while the picture it belongs to is the one on screen.
     val shownCaption = caption?.takeIf { cfg.bingCaption && !fireWall && wallpaper != null }
     val ui = Ui(cfg, accent, first, movingKey ?: home.first, onFolder = { openFolder = it }, track = track, weather = weather, memory = memory,
-        onFocusApp = { a -> focusColour = a.colour?.let { Color(it) } },
+        onFocusApp = { a -> focusColour.value = a.colour?.let { Color(it) } },
         motion = motion, onAppMenu = { s, a -> if (!guest) { menuFor = s to a; if (tip) tip = false; Hints.done(ctx) } },
         onWatchMenu = { if (!guest) watchMenu = it }, movingKey = movingKey,
         captioned = shownCaption != null, screenTime = screenTime, screenTimeSeen = screenSeen && wantScreen)
@@ -668,11 +682,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
         } ?: run { if (glass) GlassBackdrop() }
         if (glassOnPhoto) GlassScrim()
         IntroLayer(intro)
-        // The focused app's colour washes in from the top; the wallpaper still shows through.
-        // Drawn in the draw phase, so the fading colour doesn't redraw the whole screen each frame.
-        if (!text && !glass && !roomed && cfg.followColour && cfg.wash > 0) Box(Modifier.fillMaxSize().drawBehind {
-            drawRect(Brush.verticalGradient(0f to tint.copy(alpha = tint.alpha * cfg.wash / 100f), cfg.washReach / 100f to Color.Transparent))
-        })
+        if (!text && !glass && !roomed && cfg.followColour && cfg.wash > 0) Wash(focusColour, cfg)
         if (!text && !glass && !roomed && cfg.snow) {
             // Still while anything is open over Home, and with the TV's animations off.
             val menus = openFolder != null || menuFor != null || showInputs || showPanel || showThemes || showTimer || showUpdate || showDebugging || showGuest || watchMenu != null || showFind || showAllApps || panelPin || editPin
