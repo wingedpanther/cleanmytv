@@ -95,6 +95,12 @@ object NowPlaying {
     private const val PAUSED_MS = 10 * 60_000L
     private val expire = Runnable { publish() }
 
+    private var artFrom: Bitmap? = null
+    private var artGen = 0
+    private var artMade: androidx.compose.ui.graphics.ImageBitmap? = null
+    private var labelFor: String? = null
+    private var label = ""
+
     private fun publish() {
         main.removeCallbacks(expire)
         val c = controller
@@ -109,10 +115,13 @@ object NowPlaying {
         }
         val artist = md.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: md.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE) ?: ""
         val pm = appContext?.packageManager
-        val app = runCatching { pm!!.getApplicationLabel(pm.getApplicationInfo(c.packageName, 0)).toString() }.getOrDefault(c.packageName)
+        val app = if (c.packageName == labelFor) label else runCatching { pm!!.getApplicationLabel(pm.getApplicationInfo(c.packageName, 0)).toString() }.getOrDefault(c.packageName).also { labelFor = c.packageName; label = it }
         val bmp: Bitmap? = md.getBitmap(MediaMetadata.METADATA_KEY_ART) ?: md.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: md.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
-        // Cover art can arrive at full size; Home only needs a thumbnail.
-        val art = bmp?.let { b -> runCatching { (if (b.width > 256) b.scale(256, 256 * b.height / b.width) else b).asImageBitmap() }.getOrNull() }
+        // Cover art can arrive at full size; Home only needs a thumbnail. Players send the same picture with every
+        // position update, so it is scaled once: the track then comes out equal and nothing redraws (H15).
+        val same = bmp != null && bmp === artFrom && bmp.generationId == artGen
+        val art = if (same) artMade else bmp?.let { b -> runCatching { (if (b.width > 256) b.scale(256, 256 * b.height / b.width) else b).asImageBitmap() }.getOrNull() }
+        artFrom = bmp; artGen = bmp?.generationId ?: 0; artMade = art
         _track.value = Track(title, artist, app, art, c.playbackState?.state == PlaybackState.STATE_PLAYING)
     }
 

@@ -21,11 +21,13 @@ object Recent {
 
     /** Packages, most recent first, that Home can show: launchable here, not a home screen, not Home itself. */
     fun apps(ctx: Context, shown: Set<String>): List<String> {
-        val opened = if (allowed(ctx)) fromUsage(ctx) else emptyList()
         // The TV's own launcher shows up whenever Home is pressed with it kept on; it isn't an app people open.
         val homes = ctx.packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
             .map { it.activityInfo.packageName }.toSet()
-        return order(opened.ifEmpty { noted(ctx) }, shown - homes, ctx.packageName)
+        val can = shown - homes
+        // The last day usually fills the row; the whole two weeks of events are read only when it doesn't (H10).
+        val opened = if (!allowed(ctx)) emptyList() else fromUsage(ctx, 1).takeIf { order(it, can, ctx.packageName).size >= SHOWN } ?: fromUsage(ctx, DAYS)
+        return order(opened.ifEmpty { noted(ctx) }, can, ctx.packageName)
     }
 
     /** First appearance wins, so the list is newest first without repeats. */
@@ -62,13 +64,13 @@ object Recent {
             .filterKeys { it in pkgs }.mapValues { it.value.lastTimeUsed }.filterValues { it > 0 }
     }.getOrDefault(emptyMap())
 
-    private fun fromUsage(ctx: Context): List<String> = runCatching {
+    private fun fromUsage(ctx: Context, days: Long): List<String> = runCatching {
         val usm = ctx.getSystemService(UsageStatsManager::class.java) ?: return emptyList()
         val now = System.currentTimeMillis()
         val seen = ArrayList<String>()
         @Suppress("DEPRECATION")
         val opened = if (Build.VERSION.SDK_INT >= 29) UsageEvents.Event.ACTIVITY_RESUMED else UsageEvents.Event.MOVE_TO_FOREGROUND
-        for (e in ScreenTime.usageEvents(usm, now - DAYS * 24 * 3600 * 1000, now + 1)) {
+        for (e in ScreenTime.usageEvents(usm, now - days * 24 * 3600 * 1000, now + 1)) {
             if (e.eventType == opened) seen.add(e.packageName)
         }
         seen.asReversed()
