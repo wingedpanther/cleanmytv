@@ -279,6 +279,28 @@ describe('upstream lists', () => {
     expect(guidedList(D.lists(z11))?.id).toBe('formuler-z-series')
   })
 
+  it("finds the lists made from owners' shared lists for their own TVs (#163, #166, #169, #173, #193)", () => {
+    const tv = (manufacturer: string, model: string, device: string, product = device) => ({ host: '', model, device, product, manufacturer, release: '14', sdk: 34, build: '', adbSecure: '1' })
+    const cases: Array<[ReturnType<typeof tv>, string, number]> = [
+      [tv('Sony', 'BRAVIA CT1', 'BRAVIA_CT1', 'BRAVIA_CT1_BR23_M_A'), 'sony-bravia-ct1', 18],
+      [tv('VS', 'KT1', 'KT1'), 'mecool-kt1', 31],
+      [tv('Xiaomi', 'MiTV-MZTU1', 'stepup'), 'xiaomi-mitv-mztu1', 20],
+      [tv('askey', 'LP-502', 'adt3'), 'askey-lp-502', 37],
+      [tv('SHARP', 'AQUOS-TVW24C', 'egaleo', 'tcegauw_b'), 'sharp-aquos-tvw24c', 8]
+    ]
+    for (const [probe, id, suggested] of cases) {
+      expect(D.lists(probe)[1].id).toBe(id)
+      const list = D.parseList(readFileSync(resolve(`resources/lists/${id}/debloat.txt`), 'utf8'))
+      expect(list.entries.filter((e) => e.suggested)).toHaveLength(suggested)
+    }
+    // The LP-502 reports device adt3 like the HY320 Mini, so its list matches on the model only and leaves the HY320 Mini its own.
+    expect(D.lists(tv('askey', 'HY320Mini', 'adt3'))[1].id).toBe('alwtniet-hy320-mini')
+    expect(D.lists(tv('askey', 'ADT-3', 'adt3'))[1].id).toBe('alwtniet-hy320-mini')
+    // MHEG stays out of the Sharp list until #194 says whether it took Live TV down.
+    expect(D.parseList(readFileSync(resolve('resources/lists/sharp-aquos-tvw24c/debloat.txt'), 'utf8')).entries.find((e) => e.pkg === 'org.obs.mhegservice')?.suggested).toBe(false)
+    expect(D.stockLaunchers()).toContain('com.chiptrip.tv.launcher')
+  })
+
   it("matches a model that only the list's tv.json names", () => {
     const all = D.lists({ host: '', model: '55PUS7906/12', device: '55PUS7906', product: 'PH_55PUS7906', manufacturer: 'Philips', release: '11', sdk: 30, build: '', adbSecure: '1' })
     expect(all[1].id).toBe('philips-50pud7406')

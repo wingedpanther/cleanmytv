@@ -1,0 +1,43 @@
+# MECOOL KT1 (device KT1, sold as VS KT1), Android 10, Amlogic
+# Made from an owner's shared list (#169). They say nothing broke.
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher: com.google.android.tvlauncher.
+
+com.google.android.feedback                            # Google feedback bug reporter
+com.google.android.tvrecommendations                   # sponsored and recommendation rows on the stock Home
+com.google.android.leanbacklauncher.partnercustomizer  # partner rows and channels in the stock launcher
+com.google.android.partnersetup                        # Google partner setup / RLZ pings
+com.google.android.onetimeinitializer                  # first-setup leftover
+com.google.android.tv.bugreportsender                  # bug report uploader
+com.google.android.sss.authbridge                      # Second Screen Setup auth bridge
+com.google.android.syncadapters.calendar               # calendar sync, no calendar app on a TV
+com.google.android.syncadapters.contacts               # Google Contacts sync
+com.android.providers.calendar                         # calendar provider
+com.android.providers.contacts                         # contacts provider
+com.android.providers.userdictionary                   # user dictionary
+com.android.printspooler                               # no printer attached to a TV
+com.google.android.marvin.talkback                     # TalkBack screen reader: keep it if anyone uses it
+com.google.android.tts                                 # speech for accessibility: keep it if TalkBack is on
+com.android.camera2                                    # Camera, no camera on this box
+com.android.se                                         # Secure Element, for eSIM and NFC payments
+com.android.bluetoothmidiservice                       # Bluetooth MIDI
+com.android.companiondevicemanager                     # WearOS pairing
+com.android.settings.intelligence                      # the search box inside Settings; the menus still work
+com.android.wallpaperbackup                            # wallpaper backup
+com.android.backupconfirm                              # backup confirmation dialogs
+com.android.sharedstoragebackup                        # shared-storage backup transport
+com.android.localtransport                             # local backup transport
+com.android.htmlviewer                                 # internal HTML viewer
+com.android.dynsystem                                  # Dynamic System Updates
+com.android.cts.ctsshim                                # Android test shim
+com.android.cts.priv.ctsshim                           # Android test shim
+com.android.pacprocessor                               # proxy auto-config: keep it if your network uses a proxy
+com.android.proxyhandler                               # proxy settings: keep it if your network uses a proxy
+com.softwinner.agingdragonbox                          # factory burn-in agent
+
+# Kept on by the owner:
+# com.google.android.katniss                           # microphone and Assistant
+# com.google.android.apps.mediashell                   # Chromecast built-in
+# com.google.android.backdrop                          # Ambient Mode screensaver
+# com.google.android.inputmethod.latin                 # Gboard: check another keyboard is on before switching it off

@@ -1,0 +1,34 @@
+# SHARP AQUOS-TVW24C (device egaleo, tcegauw_b), Android 14, MediaTek
+# Made from an owner's shared list (#193).
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher: com.google.android.apps.tv.launcherx, Google TV's own.
+
+com.google.android.feedback                   # Google feedback bug reporter
+com.google.android.play.games                 # Google Play Games app and sync
+com.google.android.youtube.tvmusic            # YouTube Music stub app
+com.android.adservices.api                    # Privacy Sandbox ad services
+com.android.ondevicepersonalization.services  # on-device ad personalisation
+com.android.federatedcompute.services         # federated learning
+tv.anoki.acr.anokiacroptin                    # recognises what's on screen and reports it
+com.mediatek.tv.retaildemo                    # retail demo mode
+
+# Left out until #194 is settled: Live TV said no signal after the owner switched it off.
+# org.obs.mhegservice                         # MHEG-5, UK and Irish interactive TV
+
+# Preloaded apps the owner switched off, your call:
+# com.google.android.youtube.tv               # YouTube
+# com.disney.disneyplus                       # Disney+
+# com.amazon.amazonvideo.livingroom           # Prime Video
+# com.tencent.qqlivei18n                      # WeTV
+# id.visionplus.android.atv                   # Vision+
+# azan.android.av.sharp.co.jp                 # Azan prayer times
+# com.mxtech.videoplayer.ad                   # MX Player
+
+# Kept on by the owner:
+# com.google.android.katniss                  # microphone and Assistant
+# com.google.android.apps.mediashell          # Chromecast built-in
+# com.mediatek.miracast                       # Miracast screen mirroring
+# com.mediatek.dialservice                    # DIAL, how the Netflix and YouTube phone apps find the TV
+# com.mediatek.tv.systemupdater               # firmware updates
+# com.google.android.inputmethod.latin        # Gboard: check another keyboard is on before switching it off

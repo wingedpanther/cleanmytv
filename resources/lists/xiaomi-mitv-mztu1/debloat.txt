@@ -1,0 +1,38 @@
+# Xiaomi MiTV-MZTU1 (device stepup, Xiaomi TV A Pro 50), Android 14, MediaTek
+# Made from an owner's shared list (#166). They say nothing broke.
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher: com.google.android.tvlauncher.
+
+# Xiaomi extras:
+com.mitv.tvhome.atv                           # PatchWall
+com.mitv.tvhome.michannel                     # PatchWall channels on the Google TV home
+com.mitv.tvhome.mitvplus                      # Xiaomi TV+
+com.xm.webcontent                             # promo web pages, also fetches screensaver ads
+com.xiaomi.mitv.tvmanager                     # "TV Manager" cleaner
+com.xiaomi.mimusic2                           # Mi Music
+com.miui.tv.analytics                         # TV usage statistics
+com.xiaomi.statistic                          # statistics upload
+com.xiaomi.mitv.updateservice                 # firmware updates: turn it back on to check for one
+
+# Google and Android extras:
+com.google.android.tvrecommendations          # sponsored and recommendation rows on the stock Home
+com.google.android.partnersetup               # Google partner setup / RLZ pings
+com.google.android.tungsten.setupwraith       # its recovery screen otherwise takes over Home
+com.google.android.feedback                   # Google feedback bug reporter
+com.android.tv.feedbackconsent                # TV feedback consent dialog
+com.google.android.syncadapters.calendar      # calendar sync, no calendar app on a TV
+com.android.printspooler                      # no printer attached to a TV
+com.google.android.marvin.talkback            # TalkBack screen reader: keep it if anyone uses it
+com.android.adservices.api                    # Privacy Sandbox ad services
+com.android.ondevicepersonalization.services  # on-device ad personalisation
+com.android.federatedcompute.services         # federated learning
+
+# Kept on by the owner:
+# com.xiaomi.mitv.smartshare                  # Miracast and MiPlay receiver
+# com.xiaomi.mitv.mediaexplorer               # USB media player
+# com.mitv.videoplayer                        # Mi video player, used by MiLink
+# com.mitv.dream                              # screensaver: set another one first, or the screen stays on
+# com.google.android.katniss                  # microphone and Assistant
+# com.google.android.apps.mediashell          # Chromecast built-in
+# com.google.android.inputmethod.latin        # Gboard: check another keyboard is on before switching it off

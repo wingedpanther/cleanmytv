@@ -1,0 +1,57 @@
+# askey LP-502 projector (Allwinner firmware Projector_aw), Android 14
+# Made from an owner's shared list (#163). They say nothing broke.
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher: com.chiptrip.tv.launcher.
+
+# Allwinner and projector extras:
+com.android.toofifi                           # FeituHtc cast receiver hub, starts itself with a welcome screen
+com.softwinner.awlivetv                       # Live TV tuner screen; this model has no tuner
+com.softwinner.screenshot                     # Quick Settings screenshot tile
+com.softwinner.theme.color                    # Allwinner theme overlay
+com.softwinner.dragonatt                      # Allwinner factory test tool
+com.softwinner.settingsassist                 # settings helper for firmware updates
+com.softwinner.update                         # firmware updates: turn it back on to check for one
+com.softwinner.provision                      # first setup: turn it back on before a factory reset
+com.softwinner.settingssetup                  # first setup: turn it back on before a factory reset
+
+# Google and Android extras:
+com.android.adservices.api                    # Privacy Sandbox ad services
+com.android.ondevicepersonalization.services  # on-device ad personalisation
+com.android.federatedcompute.services         # federated learning
+com.google.android.onetimeinitializer         # first-setup leftover
+com.google.android.apps.searchlite.overlay    # Google Go search overlay
+com.android.health.connect.backuprestore      # Health Connect backup
+com.android.healthconnect.controller          # Health Connect
+com.android.providers.calendar                # calendar provider
+com.android.providers.blockednumber           # blocked numbers, for phone calls
+com.android.bips                              # default print service
+com.android.managedprovisioning               # work-profile setup
+com.android.nearby.halfsheet                  # Nearby pairing pop-up
+com.android.companiondevicemanager            # WearOS pairing
+com.android.wallpaperbackup                   # wallpaper backup
+com.android.wallpapercropper                  # wallpaper cropper
+com.android.backupconfirm                     # backup confirmation dialogs
+com.android.sharedstoragebackup               # shared-storage backup transport
+com.android.localtransport                    # local backup transport
+com.android.htmlviewer                        # internal HTML viewer
+com.android.dynsystem                         # Dynamic System Updates
+com.android.cts.ctsshim                       # Android test shim
+com.android.cts.priv.ctsshim                  # Android test shim
+com.android.soundpicker                       # ringtone and sound picker
+com.android.musicfx                           # audio effects panel
+com.android.calculator2                       # Calculator
+com.android.gallery3d                         # Gallery
+com.android.dreams.basic                      # basic "Colors" screensaver
+com.netflix.mediaclient                       # the phone Netflix app, which doesn't work here
+
+# Switched off by the owner, your call:
+# com.google.android.katniss                  # microphone and Assistant
+# com.google.android.backdrop                 # Ambient Mode screensaver
+# com.google.android.youtube.tv               # YouTube
+
+# Kept on by the owner:
+# com.softwinner.TvdVideo                     # USB video player
+# com.softwinner.TvdFileManager               # file manager
+# com.android.mtp                             # USB file transfer
+# com.softwinner.tv.factorymenu               # factory menu, holds the projector's picture settings on some units

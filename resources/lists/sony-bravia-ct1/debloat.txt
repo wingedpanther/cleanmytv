@@ -1,0 +1,39 @@
+# Sony BRAVIA CT1 (device BRAVIA_CT1, K-85XR30M2), Android 14, MediaTek
+# Made from an owner's shared list (#173). They say nothing broke.
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher: com.google.android.apps.tv.launcherx, Google TV's own.
+
+# Google and Android extras:
+com.google.android.feedback                   # Google feedback bug reporter
+com.google.android.play.games                 # Google Play Games app and sync
+com.google.android.syncadapters.calendar      # calendar sync, no calendar app on a TV
+com.android.printspooler                      # no printer attached to a TV
+com.android.tv.feedbackconsent                # TV feedback consent dialog
+com.google.android.marvin.talkback            # TalkBack screen reader: keep it if anyone uses it
+com.android.adservices.api                    # Privacy Sandbox ad services
+com.google.android.onetimeinitializer         # first-setup leftover
+com.android.ondevicepersonalization.services  # on-device ad personalisation
+
+# Sony and retail extras:
+com.sony.dtv.sonyselect                       # Sony Select app store and promo tile
+com.sony.dtv.promos                           # My BRAVIA promos
+com.sony.dtv.smarthelp                        # Sony help tile
+tv.samba.ssm                                  # Samba TV: recognises what's on screen and reports it
+tv.samba.ssm.ui                               # Samba TV opt-in and privacy screens
+com.sony.dtv.multiscreendemo                  # shop-mode demo
+com.sony.dtv.demosupport                      # retail demo support
+com.sony.dtv.demosystemsupport                # retail demo system support
+com.mediatek.tv.retaildemo                    # retail demo mode
+
+# Switched off by the owner, your call:
+# com.sonypicturescore                        # Sony Pictures Core
+
+# Kept on by the owner:
+# com.google.android.katniss                  # microphone and Assistant
+# com.sony.dtv.voicesearch                    # the remote's mic button stops working without it
+# com.google.android.apps.mediashell          # Chromecast built-in
+# com.mediatek.dialservice                    # DIAL, how the Netflix and YouTube phone apps find the TV
+# com.sony.dtv.airplayapp                     # AirPlay
+# com.mediatek.tv.systemupdater               # firmware updates
+# com.google.android.inputmethod.latin        # Gboard: check another keyboard is on before switching it off
