@@ -590,6 +590,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
         else if (a.id == "screentime") ScreenTimeApps.open(ctx)
         else if (a.id == "memory") scope.launch { Memory.cleanAndSay(ctx); memoryTick++ }
         else if (a.id == "music") ConfigStore.update(ctx, org.json.JSONObject().put("visualiser", !cfg.visualiser))
+        else if (a.id == "sleep" && resolve(ctx, a)?.component == SCREENSAVER) Screensaver.start(ctx)
         else resolve(ctx, a)?.let { i -> runCatching { ctx.startActivity(i) }.onFailure { Log.w(TAG, "${a.id}: $it") } }
     }
     LaunchedEffect(home.first, cfg.layout) { if (home.first != null && !keepFocus) runCatching { first.requestFocus() } }

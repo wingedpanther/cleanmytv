@@ -130,6 +130,7 @@ val SETTINGS_INDEX: List<Findable> = run {
         Findable("Open at power on", "hdmi input power on startup boot monitor last input", Tv),
         Findable("Wait after waking", "power on delay seconds hdmi input", Tv),
         Findable("Keep my keyboard", "keyboard ime phone typing standby input method", Tv),
+        Findable("Back starts the screensaver", "back button screensaver ambient mode photos dream", Tv),
         Findable("Phone apps in their own folder", "other apps phone apps folder", M),
         Findable("Sunrise when the wallpaper changes", "intro animation sunrise", M),
         Findable("Names", "rename label top bar all apps title", M),

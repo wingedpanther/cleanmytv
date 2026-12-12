@@ -240,7 +240,7 @@ private fun GlassHome(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (Qu
         val top = remember { FocusRequester() }
         val shelf = remember { FocusRequester() }
         val dockBack = remember { FocusRequester() }
-        GlassTopBar(ui, quick, onQuick, top) { if (hasShelf) shelf else dockBack }
+        GlassTopBar(ui, quick, onQuick, top, seen) { if (hasShelf) shelf else dockBack }
         if (movingApp != null) GlassMoving(movingApp, dock)
         else {
             shownApp?.let { GlassHeadline(it, head, home, ui, used[it.pkg]) }
@@ -280,10 +280,11 @@ internal fun GlassTip(text: String, onPhoto: Boolean, modifier: Modifier) {
 internal const val GLASS_DOCK = 6
 
 @Composable
-private fun GlassTopBar(ui: Ui, quick: List<QuickAction>, onQuick: (QuickAction) -> Unit, top: FocusRequester, down: () -> FocusRequester) {
+private fun GlassTopBar(ui: Ui, quick: List<QuickAction>, onQuick: (QuickAction) -> Unit, top: FocusRequester, seen: Int, down: () -> FocusRequester) {
     val ctx = LocalContext.current
     val now = minuteClock()
-    val debugging by produceState(false) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { TvSettings.debuggingOn(ctx) } }
+    // Looked at again each time Home comes back, and each minute: debugging is turned off in Settings, away from Home (#197).
+    val debugging by produceState(false, seen, now) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { TvSettings.debuggingOn(ctx) } }
     val network = remember(now) { TvSettings.network(ctx).substringBefore(" · ") }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         // The clock, then the greeting and the weather on a second line (W1). With the clock off, that line

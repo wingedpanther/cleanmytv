@@ -191,6 +191,12 @@ fun TvCustomization(config: HomeConfig, ctx: Context) {
             checked = config.keyboardGuard,
             onCheckedChange = { set("keyboard_guard", it) }
         )
+        TvSwitch(
+            title = tr("Back starts the screensaver"),
+            subtitle = tr("Back on Home starts the TV's screensaver, as on Google TV's own home"),
+            checked = config.backScreensaver,
+            onCheckedChange = { set("back_screensaver", it) }
+        )
         if (config.powerOnInput) ServiceNote(tr("the TV starts on Home instead"))
         TvSwitch(
             title = tr("Bedtime"),

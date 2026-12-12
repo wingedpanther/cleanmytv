@@ -64,7 +64,10 @@ class MainActivity : ComponentActivity() {
         }
         // Home is the bottom of the stack: Back here stays here instead of closing Home (#69). Folders,
         // Inputs and the panels are dialogs, so Back still closes those first.
-        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) { override fun handleOnBackPressed() {} })
+        // With "Back starts the screensaver" on, Back here starts it, as on Google TV's own home.
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() { if (ConfigStore.config.value.backScreensaver) Screensaver.start(this@MainActivity) }
+        })
         window.decorView.post { Log.i(TAG, "first frame ${SystemClock.uptimeMillis() - created} ms after onCreate") }
         registerReceiver(packages, IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_ADDED)
@@ -88,6 +91,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         inFront = true
+        pressed.clear()
         appsVersion.intValue++
         Keyboard.check(this)
         visualiser.inFront = true
@@ -107,9 +111,21 @@ class MainActivity : ComponentActivity() {
         super.onStop()
     }
 
-    // Buttons Home sees go to the button finder too, for TVs where the key service is off. Nothing is swallowed.
+    /** Buttons whose first press came to Home, so their repeats and release belong here. */
+    private val pressed = mutableSetOf<Int>()
+
+    // Buttons Home sees go to the button finder too, for TVs where the key service is off.
+    // A button pressed in another app and still held when Home comes back (OK on YouTube's exit prompt) sends
+    // Home only its repeats and release. Those are dropped, or a held OK would open the app menu here (#197).
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) KeyLog.add(event.keyCode, event.scanCode)
+        val code = event.keyCode
+        when (event.action) {
+            KeyEvent.ACTION_DOWN -> {
+                if (event.repeatCount == 0) { KeyLog.add(code, event.scanCode); pressed.add(code) }
+                else if (code !in pressed) return true
+            }
+            KeyEvent.ACTION_UP -> if (!pressed.remove(code)) return true
+        }
         return super.dispatchKeyEvent(event)
     }
 
