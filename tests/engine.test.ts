@@ -284,7 +284,7 @@ describe('upstream lists', () => {
     const cases: Array<[ReturnType<typeof tv>, string, number]> = [
       [tv('Sony', 'BRAVIA CT1', 'BRAVIA_CT1', 'BRAVIA_CT1_BR23_M_A'), 'sony-bravia-ct1', 18],
       [tv('VS', 'KT1', 'KT1'), 'mecool-kt1', 31],
-      [tv('Xiaomi', 'MiTV-MZTU1', 'stepup'), 'xiaomi-mitv-mztu1', 20],
+      [tv('Xiaomi', 'MiTV-MZTU1', 'stepup'), 'xiaomi-mitv-mztu1', 21],
       [tv('askey', 'LP-502', 'adt3'), 'askey-lp-502', 37],
       [tv('SHARP', 'AQUOS-TVW24C', 'egaleo', 'tcegauw_b'), 'sharp-aquos-tvw24c', 8]
     ]

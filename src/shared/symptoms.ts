@@ -132,6 +132,10 @@ export const SYMPTOMS: Symptom[] = [
       { pkg: LAUNCHERX, step: 2, why: () => `${t("Voice results for films and songs open in Google TV's launcher. Without it the Assistant says it can't help.")} ${keepsLauncher()}` },
       { pkg: 'com.mitv.tvhome.atv', step: 2, issue: 38, why: patchwall, warn: patchwallWarn, brands: ['xiaomi'] },
       { pkg: 'com.netflix.partner.ncm', step: 2, why: () => t("The remote's Netflix button.") },
+      {
+        pkg: 'com.xiaomi.android.tvsetup.partnercustomizer', step: 1, issue: 201, why: () => t("Xiaomi's handler for the remote's Input, Netflix and Prime Video buttons."),
+        warn: () => t('On a Xiaomi TV, the Input button and HDMI stopped working with this off.'), brands: ['xiaomi']
+      },
       ...many(['com.mitv.overseaservice', 'mitv.service'], { step: 2, why: () => t("Xiaomi's services for the remote keys, the Netflix button and the Bluetooth remote.") }),
       { pkg: 'com.mediatek.hotkey.dispatcher', step: 2, why: () => t("MediaTek's service for the remote's app buttons.") },
       ...many(['com.tcl.tcl_bt_rcu_service', 'com.tcl.autopair'], { step: 2, why: () => t("TCL's Bluetooth remote and its pairing.") }),

@@ -554,6 +554,8 @@ const FEATURES: Record<string, () => string> = {
   'com.tcl.magiconnectfree': () => t("TCL's phone app (T-Cast) and phone mirroring"),
   // Fire TV lists call it Alexa extras, but it's how Echo speakers play the TV's sound (#152).
   'com.amazon.audiohome': () => t('Alexa Home Theater: Echo speakers playing the TV\'s sound'),
+  // A Xiaomi list switches it off, and the Input button and HDMI went with it (#201).
+  'com.xiaomi.android.tvsetup.partnercustomizer': () => t("the remote's Input, Netflix and Prime Video buttons"),
   // Streaming apps: people pick their TV's list for the bloat, not to lose what they watch. Many lists
   // switch these off, so they were ticked and had to be turned back on by hand.
   'com.netflix.ninja': () => 'Netflix',
@@ -567,7 +569,8 @@ const FEATURES: Record<string, () => string> = {
   'com.spotify.tv.android': () => 'Spotify',
   'com.apple.atve.androidtv.appletv': () => 'Apple TV',
   'com.hbo.hbonow': () => 'Max',
-  'tv.twitch.android.app': () => 'Twitch'
+  'tv.twitch.android.app': () => 'Twitch',
+  'au.com.stan.and': () => 'Stan'
 }
 
 /** Why a package is the owner's decision rather than a default, or undefined when it is plain bloat. */

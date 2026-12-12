@@ -793,8 +793,12 @@ describe('stock launchers other than Google\'s (#39)', () => {
     expect(r.ok).toBe(true)
     expect(tv.home).toBe(OURS)
     expect(tv.packages.get('com.tcl.cyberui')).toBe('enabled')
-    expect((await L.useStock()).ok).toBe(true)
+    // The launcher left on can still open itself at start (#200): its home screen is sent back to CleanMyTV Home.
+    expect(tv.homeConfig.stock_redirect).toBe('com.tcl.cyberui')
+    expect(r.summary).toMatch(/own launcher stays on/)
+    expect((await H.leftHome(await L.useStock())).ok).toBe(true)
     expect(tv.home).toBe('com.tcl.cyberui/.Launcher')
+    expect(tv.homeConfig.stock_redirect).toBe('')
   })
 
   it('takes a launcher no list names as the stock one, and remembers it for Undo', async () => {

@@ -228,6 +228,7 @@
   "CleanMyTV Home is Home now. Google TV's launcher stays on, as you chose, so after a Home press CleanMyTV Home comes back in front a moment later.": "CleanMyTV Home ist jetzt der Startbildschirm. Der Google TV Launcher bleibt aktiv, wie gewählt, sodass CleanMyTV Home nach Drücken von Home einen Moment später wieder in den Vordergrund kommt.",
   "CleanMyTV Home is Home now. This TV restarts when Google TV's launcher is switched off, so it stays on, and after a Home press CleanMyTV Home comes back in front a moment later.": "CleanMyTV Home ist jetzt der Startbildschirm. Dieser TV startet neu, wenn der Google TV Launcher deaktiviert wird. Er bleibt also aktiv, und CleanMyTV Home kommt nach Drücken von Home einen Moment später wieder in den Vordergrund.",
   "CleanMyTV Home is Home now. Press Home on the remote to see it.": "CleanMyTV Home ist jetzt der Startbildschirm. Drücke Home auf der Fernbedienung, um ihn anzuzeigen.",
+  "CleanMyTV Home is Home now. The TV's own launcher stays on, so if the TV opens it at start, CleanMyTV Home comes back in front a moment later.": "CleanMyTV Home ist jetzt Home. Der eigene Launcher des Fernsehers bleibt an. Öffnet der Fernseher ihn beim Start, kommt CleanMyTV Home einen Moment später wieder nach vorn.",
   "CleanMyTV Home is installed. Fire TV always opens Amazon's home screen first, so CleanMyTV Home comes back in front a moment after you press Home, up to 5 seconds on some models.": "CleanMyTV Home ist installiert. Fire TV öffnet immer zuerst Amazons Startbildschirm, sodass CleanMyTV Home einen Moment nach Drücken von Home wieder in den Vordergrund tritt, bei manchen Modellen nach bis zu 5 Sekunden.",
   "CleanMyTV Home is not installed yet.": "CleanMyTV Home ist noch nicht installiert.",
   "CleanMyTV Home is the TV's new home screen: no ads, your apps, your layout. Install it once, then change anything here; the TV shows it straight away and keeps it after a reboot. The stock launcher is one click away on the Overview tab.": "CleanMyTV Home ist der neue Startbildschirm des TV: keine Werbung, deine Apps, dein Layout. Einmal installieren, dann hier alles anpassen; der TV zeigt es sofort an und behält es nach einem Neustart bei. Der Standard-Launcher ist im Tab „Übersicht“ nur einen Klick entfernt.",
@@ -1594,5 +1595,8 @@
   "Last channel": "Letzter Kanal",
   "Subtitles": "Untertitel",
   "TV": "TV",
-  "Mute": "Stumm"
+  "Mute": "Stumm",
+  "the remote's Input, Netflix and Prime Video buttons": "die Tasten Eingang, Netflix und Prime Video auf der Fernbedienung",
+  "Xiaomi's handler for the remote's Input, Netflix and Prime Video buttons.": "Xiaomis Dienst für die Tasten Eingang, Netflix und Prime Video auf der Fernbedienung.",
+  "On a Xiaomi TV, the Input button and HDMI stopped working with this off.": "Auf einem Xiaomi-Fernseher funktionierten die Eingangstaste und HDMI damit nicht mehr."
 }

@@ -228,6 +228,7 @@
   "CleanMyTV Home is Home now. Google TV's launcher stays on, as you chose, so after a Home press CleanMyTV Home comes back in front a moment later.": "Теперь CleanMyTV Home — главный экран. Лаунчер Google TV остаётся включённым, как вы и выбрали, поэтому после нажатия «Домой» CleanMyTV Home появляется поверх него через мгновение.",
   "CleanMyTV Home is Home now. This TV restarts when Google TV's launcher is switched off, so it stays on, and after a Home press CleanMyTV Home comes back in front a moment later.": "Теперь CleanMyTV Home — главный экран. Этот телевизор перезагружается, если отключить лаунчер Google TV, поэтому он остаётся включённым, а после нажатия «Домой» CleanMyTV Home появляется поверх него через мгновение.",
   "CleanMyTV Home is Home now. Press Home on the remote to see it.": "Теперь CleanMyTV Home — главный экран. Нажмите «Домой» на пульте, чтобы увидеть его.",
+  "CleanMyTV Home is Home now. The TV's own launcher stays on, so if the TV opens it at start, CleanMyTV Home comes back in front a moment later.": "CleanMyTV Home теперь главный экран. Собственный лаунчер телевизора остаётся включённым, поэтому если телевизор откроет его при запуске, CleanMyTV Home через мгновение снова окажется впереди.",
   "CleanMyTV Home is installed. Fire TV always opens Amazon's home screen first, so CleanMyTV Home comes back in front a moment after you press Home, up to 5 seconds on some models.": "CleanMyTV Home установлен. Fire TV всегда сначала открывает главный экран Amazon, поэтому CleanMyTV Home появляется поверх него через мгновение после нажатия «Домой» (на некоторых моделях — до 5 секунд).",
   "CleanMyTV Home is not installed yet.": "CleanMyTV Home ещё не установлен.",
   "CleanMyTV Home is the TV's new home screen: no ads, your apps, your layout. Install it once, then change anything here; the TV shows it straight away and keeps it after a reboot. The stock launcher is one click away on the Overview tab.": "CleanMyTV Home — новый главный экран телевизора: без рекламы, с вашими приложениями и вашим макетом. Установите его один раз, а потом меняйте что угодно здесь: телевизор сразу показывает изменения и сохраняет их после перезагрузки. Стандартный лаунчер возвращается одним нажатием на вкладке «Обзор».",
@@ -1594,5 +1595,8 @@
   "Last channel": "Предыдущий канал",
   "Subtitles": "Субтитры",
   "TV": "ТВ",
-  "Mute": "Без звука"
+  "Mute": "Без звука",
+  "the remote's Input, Netflix and Prime Video buttons": "кнопки пульта «Вход», Netflix и Prime Video",
+  "Xiaomi's handler for the remote's Input, Netflix and Prime Video buttons.": "Служба Xiaomi для кнопок пульта «Вход», Netflix и Prime Video.",
+  "On a Xiaomi TV, the Input button and HDMI stopped working with this off.": "На телевизоре Xiaomi кнопка «Вход» и HDMI перестали работать, когда это было выключено."
 }

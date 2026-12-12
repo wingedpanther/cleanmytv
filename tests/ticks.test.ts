@@ -19,6 +19,9 @@ describe('the defaults Clean up and the guided run switch off', () => {
     }
     // Fire TV lists switch off Alexa Home Theater with the Alexa extras (#152).
     expect(defaultTick(entry('com.amazon.audiohome', 'enabled'))).toBe(false)
+    // A Xiaomi list switches off the Input button's handler (#201), and TCL lists switch off Stan (#199).
+    expect(defaultTick(entry('com.xiaomi.android.tvsetup.partnercustomizer', 'enabled'))).toBe(false)
+    expect(defaultTick(entry('au.com.stan.and', 'enabled'))).toBe(false)
     const section = choiceFor({ pkg: 'com.vendor.assistant', note: '', suggested: true, section: 'Personal choice: voice assistant' })
     expect(defaultTick({ ...entry('com.vendor.assistant', 'enabled'), choice: section })).toBe(false)
   })

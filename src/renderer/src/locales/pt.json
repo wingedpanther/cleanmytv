@@ -228,6 +228,7 @@
   "CleanMyTV Home is Home now. Google TV's launcher stays on, as you chose, so after a Home press CleanMyTV Home comes back in front a moment later.": "O CleanMyTV Home é a Tela inicial agora. O launcher da Google TV permanece ativado, conforme você escolheu, então após pressionar Início, o CleanMyTV Home volta para a frente instantes depois.",
   "CleanMyTV Home is Home now. This TV restarts when Google TV's launcher is switched off, so it stays on, and after a Home press CleanMyTV Home comes back in front a moment later.": "O CleanMyTV Home agora é a Tela inicial. Esta TV reinicia quando o launcher da Google TV é desativado, então ele fica ativado, e após pressionar Início o CleanMyTV Home volta à frente um instante depois.",
   "CleanMyTV Home is Home now. Press Home on the remote to see it.": "O CleanMyTV Home é a Tela inicial agora. Pressione Início no controle remoto para vê-lo.",
+  "CleanMyTV Home is Home now. The TV's own launcher stays on, so if the TV opens it at start, CleanMyTV Home comes back in front a moment later.": "O CleanMyTV Home agora é a Home. O launcher da própria TV continua ligado, então se a TV abri-lo ao iniciar, o CleanMyTV Home volta para a frente um momento depois.",
   "CleanMyTV Home is installed. Fire TV always opens Amazon's home screen first, so CleanMyTV Home comes back in front a moment after you press Home, up to 5 seconds on some models.": "O CleanMyTV Home está instalado. O Fire TV sempre abre a tela inicial da Amazon primeiro, então o CleanMyTV Home volta para a frente instantes após você pressionar Início, levando até 5 segundos em alguns modelos.",
   "CleanMyTV Home is not installed yet.": "O CleanMyTV Home ainda não está instalado.",
   "CleanMyTV Home is the TV's new home screen: no ads, your apps, your layout. Install it once, then change anything here; the TV shows it straight away and keeps it after a reboot. The stock launcher is one click away on the Overview tab.": "O CleanMyTV Home é a nova tela inicial da TV: sem anúncios, seus apps, seu layout. Instale uma vez e altere qualquer coisa aqui; a TV exibe imediatamente e mantém após reiniciar. O launcher original está a um clique na aba Visão geral.",
@@ -1594,5 +1595,8 @@
   "Last channel": "Último canal",
   "Subtitles": "Legendas",
   "TV": "TV",
-  "Mute": "Mudo"
+  "Mute": "Mudo",
+  "the remote's Input, Netflix and Prime Video buttons": "os botões de entrada, Netflix e Prime Video do controle",
+  "Xiaomi's handler for the remote's Input, Netflix and Prime Video buttons.": "O serviço da Xiaomi para os botões de entrada, Netflix e Prime Video do controle.",
+  "On a Xiaomi TV, the Input button and HDMI stopped working with this off.": "Em uma TV Xiaomi, o botão de entrada e o HDMI pararam de funcionar com isto desligado."
 }

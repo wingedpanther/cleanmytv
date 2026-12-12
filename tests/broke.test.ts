@@ -55,6 +55,7 @@ describe('what broke for other people', () => {
     expect(warningFor('com.vendor.ads', 'Sony')).toBeUndefined()
     expect(warningFor('com.amazon.audiohome', 'Amazon')).toMatchObject({ issue: 152 })
     expect(warningFor('com.amazon.audiohome', 'Sony')).toBeUndefined()
+    expect(warningFor('com.xiaomi.android.tvsetup.partnercustomizer', 'Xiaomi')).toMatchObject({ issue: 201 })
     expect(stepsFor('sound', ['com.amazon.alexamediaplayer.runtime.ftv', 'com.amazon.audiohome']).map((s) => s.map((l) => l.pkg))).toEqual([['com.amazon.audiohome'], ['com.amazon.alexamediaplayer.runtime.ftv']])
   })
 })

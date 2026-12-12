@@ -229,6 +229,10 @@ export async function install(chosen?: string): Promise<InstallResult> {
     return { ok: false, summary: t('CleanMyTV Home did not start, so Home was left as it was.'), warnings: [start.trim()] }
   }
   let notes: string[] = []
+  // A launcher the handover leaves on (a vendor's own, or Google's on a TV that falls over without it) can still
+  // open itself at start, before Android lets CleanMyTV Home run: Yandex TV does (#200). Its home screen is sent
+  // back to CleanMyTV Home, as Fire TV's is. Its other screens, and other apps, are left alone.
+  let vendor: string | null = null
   if (redirect) {
     // Fire OS answers Success and ignores it; with Google's launcher on it holds until that launcher claims Home.
     await T.sh(TASK, `cmd package set-home-activity --user 0 ${MAIN}`)
@@ -237,11 +241,13 @@ export async function install(chosen?: string): Promise<InstallResult> {
     if (handed.failed) return handed.failed
     notes = handed.notes
     rememberStock(stock)
+    if (stock !== 'none' && T.PACKAGE_RE.test(stock) && toSwitchOff(stock) === 'none') vendor = stock
   }
   let cfg = await readConfig().catch(() => null)
   const restored = cfg?.configured === false ? await restoreBackup() : false
   if (restored) cfg = await readConfig().catch(() => cfg)
-  if (cfg && cfg.stock_redirect !== (redirect ?? '')) cfg = await setConfig({ stock_redirect: redirect ?? '' }).catch(() => cfg)
+  const sendBack = redirect ?? vendor ?? ''
+  if (cfg && cfg.stock_redirect !== sendBack) cfg = await setConfig({ stock_redirect: sendBack }).catch(() => cfg)
   // Android switches accessibility services off when their app is reinstalled: turn the service back on.
   if (cfg && needsService(cfg)) await addService(KEY_SERVICE)
   if (cfg) await nowPlayingAccess(shows(cfg, 'nowplaying'))
@@ -256,6 +262,8 @@ export async function install(chosen?: string): Promise<InstallResult> {
         ? t("CleanMyTV Home is Home now. This TV restarts when Google TV's launcher is switched off, so it stays on, and after a Home press CleanMyTV Home comes back in front a moment later.")
         : redirect
         ? t("CleanMyTV Home is Home now. Google TV's launcher stays on, as you chose, so after a Home press CleanMyTV Home comes back in front a moment later.")
+        : vendor
+        ? t("CleanMyTV Home is Home now. The TV's own launcher stays on, so if the TV opens it at start, CleanMyTV Home comes back in front a moment later.")
         : t('CleanMyTV Home is Home now. Press Home on the remote to see it.')) + again,
     warnings: notes
   }

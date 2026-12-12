@@ -1,5 +1,5 @@
 # Xiaomi MiTV-MZTU1 (device stepup, Xiaomi TV A Pro 50), Android 14, MediaTek
-# Made from an owner's shared list (#166). They say nothing broke.
+# Made from two owners' shared lists (#166, #196). Both say nothing broke.
 # Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
 #
 # Stock launcher: com.google.android.tvlauncher.
@@ -20,6 +20,7 @@ com.google.android.tvrecommendations          # sponsored and recommendation row
 com.google.android.partnersetup               # Google partner setup / RLZ pings
 com.google.android.tungsten.setupwraith       # its recovery screen otherwise takes over Home
 com.google.android.feedback                   # Google feedback bug reporter
+com.google.android.play.games                 # Google Play Games app and sync
 com.android.tv.feedbackconsent                # TV feedback consent dialog
 com.google.android.syncadapters.calendar      # calendar sync, no calendar app on a TV
 com.android.printspooler                      # no printer attached to a TV
@@ -28,7 +29,12 @@ com.android.adservices.api                    # Privacy Sandbox ad services
 com.android.ondevicepersonalization.services  # on-device ad personalisation
 com.android.federatedcompute.services         # federated learning
 
-# Kept on by the owner:
+# Switched off by one owner, your call:
+# com.mitv.gallery                            # Mi Gallery; Media Player still opens USB photos
+# com.google.android.backdrop                 # Ambient Mode screensaver
+# com.google.android.youtube.tvmusic          # YouTube Music
+
+# Kept on by the owners:
 # com.xiaomi.mitv.smartshare                  # Miracast and MiPlay receiver
 # com.xiaomi.mitv.mediaexplorer               # USB media player
 # com.mitv.videoplayer                        # Mi video player, used by MiLink
