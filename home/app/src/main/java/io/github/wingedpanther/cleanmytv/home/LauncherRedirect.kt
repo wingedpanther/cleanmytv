@@ -12,6 +12,30 @@ internal object LauncherRedirect {
         }
     }
 
+    /** Google TV's launcher, which also shows voice search results in its home screen. */
+    const val GOOGLE_TV = "com.google.android.apps.tv.launcherx"
+    /** Google's Assistant: it hands voice search results to Google TV's launcher, or opens the app asked for. */
+    const val ASSISTANT = "com.google.android.katniss"
+
+    /**
+     * A stock home screen someone asked for: voice search results, which open in Google TV's home screen after
+     * the Assistant or launcherx's own deep link. Sending those back to Home lost the results. A home window
+     * within 5 s of either counts, and so do its repeats in the next 1.5 s while the results page settles. A
+     * later one, Home pressed on the results page, goes back as usual.
+     */
+    class OnPurpose(private val windowMs: Long = 5_000, private val burstMs: Long = 1_500) {
+        private var until = 0L
+        fun opened(now: Long) { until = now + windowMs }
+        fun isOn(now: Long): Boolean = (now < until).also { if (it) until = minOf(until, now + burstMs) }
+    }
+
+    /**
+     * Whether a window ends the wait to bring Home back: another app's screen. Panels, toasts and the volume bar
+     * don't, and neither does Home's own screen: Google TV's launcher can restart its home screen just after
+     * Home came up, with no window event, and the later retries catch that (Sony XR-55X90K).
+     */
+    fun cancels(activity: Boolean, ownHome: Boolean): Boolean = activity && !ownHome
+
     // A missing or different active window is not evidence that Amazon Home is still in front.
     fun mayReturn(target: String, activePackage: String?, settingsVisible: Boolean): Boolean =
         activePackage == target && !(target == AMAZON && settingsVisible)

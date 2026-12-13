@@ -39,4 +39,24 @@ class LauncherRedirectTest {
     @Test fun `hidden settings controls do not block Amazon home`() {
         assertTrue(LauncherRedirect.mayReturn(LauncherRedirect.AMAZON, LauncherRedirect.AMAZON, false))
     }
+    @Test fun `voice search results stay, and a later Home press goes back`() {
+        val p = LauncherRedirect.OnPurpose()
+        assertFalse(p.isOn(1_000))            // a plain Home press: back to Home
+        p.opened(10_000)                      // the Assistant's window
+        assertTrue(p.isOn(12_000))            // its results in Google TV's home screen
+        assertTrue(p.isOn(13_000))            // the same page settling
+        assertFalse(p.isOn(14_000))           // Home pressed on the results page
+    }
+
+    @Test fun `the Assistant's window only counts for 5 seconds`() {
+        val p = LauncherRedirect.OnPurpose()
+        p.opened(10_000)
+        assertFalse(p.isOn(15_000))
+    }
+
+    @Test fun `only another app's screen stops Home coming back`() {
+        assertTrue(LauncherRedirect.cancels(activity = true, ownHome = false))
+        assertFalse(LauncherRedirect.cancels(activity = false, ownHome = false))  // a panel, toast or the volume bar
+        assertFalse(LauncherRedirect.cancels(activity = true, ownHome = true))    // Home itself: the retries still look
+    }
 }

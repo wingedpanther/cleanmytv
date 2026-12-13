@@ -306,14 +306,22 @@ class KeyService : AccessibilityService() {
         // be left on for apps that need it (#99), so it opens at boot and on every Home press. Bring CleanMyTV
         // Home back in front of its home screen, but not of its other screens: Fire TV's Settings live in
         // Amazon's launcher. Android blocks app starts for about 5 s after a Home press, hence the retry.
-        if (pkg == ConfigStore.config.value.stockRedirect) {
+        val stock = ConfigStore.config.value.stockRedirect
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (pkg == stock) {
             if (sendsBack(cls, homeActivities(pkg), activity)) {
                 cancelRedirect()
-                LauncherRedirect.scheduleRetries(redirect::postDelayed, { mayRedirect(pkg) }, ::bringHome)
+                if (!onPurpose.isOn(now)) LauncherRedirect.scheduleRetries(redirect::postDelayed, { mayRedirect(pkg) }, ::bringHome)
                 return
             }
-            if (activity) cancelRedirect()
-        } else cancelRedirect()
+            if (activity) {
+                cancelRedirect()
+                if (pkg == LauncherRedirect.GOOGLE_TV) onPurpose.opened(now)
+            }
+        } else if (pkg == LauncherRedirect.ASSISTANT) {
+            cancelRedirect()
+            if (stock.isNotEmpty()) onPurpose.opened(now)
+        } else if (LauncherRedirect.cancels(activity, ownHome = pkg == packageName && cls == MainActivity::class.java.name)) cancelRedirect()
         Lock.seen(pkg, lockScreen = event.className?.toString()?.endsWith("LockActivity") == true)
         if (pkg == packageName || pkg == LockActivity.showing || Lock.justBackedOut(pkg)) return
         if (Lock.needsPin(this, pkg)) runCatching { startActivity(LockActivity.intent(this, pkg)) }.onFailure { Log.w(TAG, "lock $pkg: $it") }
@@ -330,6 +338,7 @@ class KeyService : AccessibilityService() {
     private var limitCheck = Runnable {}
 
     private var amazonHomeWindow = false
+    private val onPurpose = LauncherRedirect.OnPurpose()
     private var amazonCheckPending = false
 
     private fun cancelRedirect() {
