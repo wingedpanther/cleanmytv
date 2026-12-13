@@ -75,6 +75,12 @@ class MainActivity : ComponentActivity() {
             addAction(Intent.ACTION_PACKAGE_CHANGED)
             addDataScheme("package")
         })
+        // Apps on adopted USB storage come and go with it, and Android says so with these, not PACKAGE_ADDED.
+        // Storage that mounts after Home started left those apps off until something else changed.
+        registerReceiver(packages, IntentFilter().apply {
+            addAction(Intent.ACTION_EXTERNAL_APPLICATIONS_AVAILABLE)
+            addAction(Intent.ACTION_EXTERNAL_APPLICATIONS_UNAVAILABLE)
+        })
     }
 
     override fun onDestroy() {
