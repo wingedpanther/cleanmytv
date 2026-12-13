@@ -391,7 +391,7 @@ export interface HomeConfig {
   /** Grid: where each block sits, as arranged in the editor. */
   grid_blocks: GridBlock[]
   /** Glass over the owner's wallpaper, or over its own slate (launcher 1.13.23). */
-  glass_backdrop: 'wallpaper' | 'slate'
+  glass_backdrop: 'wallpaper' | 'slate' | 'sky'
   /** Glass shows the focused app's name big above the dock; off, only a continue-watching headline (launcher 1.13.36). */
   glass_headline: boolean
   /** banner: each app's own TV banner. The rest redraw every app's logo the same way (launcher 1.5.0). */

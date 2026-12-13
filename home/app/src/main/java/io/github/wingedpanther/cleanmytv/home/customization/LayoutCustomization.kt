@@ -92,7 +92,7 @@ fun LayoutCustomization(config: HomeConfig, ctx: Context) {
         if (config.layout == "glass") {
             TvRadioGroup(
                 title = tr("Backdrop"),
-                options = listOf("slate" to tr("Glass slate"), "wallpaper" to tr("My wallpaper")),
+                options = listOf("slate" to tr("Glass slate"), "wallpaper" to tr("My wallpaper"), "sky" to tr("Real sky")),
                 current = config.glassBackdrop,
                 onSelect = { ConfigStore.update(ctx, JSONObject().put("glass_backdrop", it)) }
             )

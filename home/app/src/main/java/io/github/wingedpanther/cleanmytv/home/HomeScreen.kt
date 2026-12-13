@@ -631,6 +631,8 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
     val text = cfg.layout == "teletext"
     // Glass over the owner's photo: darker glass and a scrim, since white glass vanishes over a bright picture.
     val glassOnPhoto = cfg.layout == "glass" && cfg.glassBackdrop == "wallpaper" && (fireWall || wallpaper != null)
+    // Real sky: dark glass too, without the scrim; the sky is dark where the text sits and keeps its own colours.
+    val glassOnSky = cfg.layout == "glass" && cfg.glassBackdrop == "sky"
     val textActions = TextActions(
         apps = { showAllApps = true }, find = { showFind = true }, settings = { openPanel() }, inputs = { showInputs = true }.takeIf { inputs.isNotEmpty() },
         takeOut = { takeOut() }, done = { endMove(keep = true) }, add = { endMove(keep = true); pickForDock = true; showAllApps = true },
@@ -715,6 +717,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
         val baked = shaded && wallpaper != null && !fireWall && !(cfg.followColour && cfg.wash > 0) && intro.value >= 1f
         if (text || roomed) Unit
         else if (glass && cfg.glassBackdrop == "slate") GlassBackdrop()
+        else if (glassOnSky) SkyBackdrop(cfg, weather?.code, motion)
         else if (fireWall) {
             FireWallpaper(cfg, motion)
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = cfg.wallpaperDim / 100f)))
@@ -758,7 +761,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
                 // Glass also keeps Search second, after Control centre, whatever the owner picked (H11). Guests get
                 // neither, as they get no Control centre.
                 "glass" -> GlassLayout(home, ui, listOfNotNull(all["panel"]?.copy(label = tr("Control centre")), all["find"]?.copy(label = tr("Search"), icon = Icons.Outlined.Search))
-                    .filter { !guest } + quick.filter { it.id != "panel" && it.id != "find" }, onQuick, onAllApps = { showAllApps = true }, moving, appsVersion, glassOnPhoto)
+                    .filter { !guest } + quick.filter { it.id != "panel" && it.id != "find" }, onQuick, onAllApps = { showAllApps = true }, moving, appsVersion, glassOnPhoto || glassOnSky, glassOnSky)
                 "teletext" -> TeletextLayout(home, ui, appsVersion, moving, textPick, textActions)
                 "grid" -> GridLayout(home, ui, quick, onQuick, onAllApps = { showAllApps = true })
                 "carousel", "fan" -> CardsLayout(home, ui, quick, onQuick, onAllApps = { showAllApps = true }, appsVersion, fan = cfg.layout == "fan")
@@ -777,7 +780,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
         }
         // Glass puts it in a capsule above the tray, so it never covers the dock; Bauhaus in its cream.
         if (tipShown > 0f) when (cfg.layout) {
-            "glass" -> GlassTip(tipText, glassOnPhoto, Modifier.align(Alignment.BottomCenter).graphicsLayer { alpha = tipShown })
+            "glass" -> GlassTip(tipText, glassOnPhoto || glassOnSky, Modifier.align(Alignment.BottomCenter).graphicsLayer { alpha = tipShown })
             "bau" -> Text(
                 tipText.lowercase(), color = BAU_INK, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = SAFE_Y).graphicsLayer { alpha = tipShown }

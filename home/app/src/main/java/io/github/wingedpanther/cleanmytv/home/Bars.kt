@@ -66,7 +66,7 @@ fun Bars(visualiser: Visualiser, cfg: HomeConfig, accent: Color, modifier: Modif
 }
 
 /** Under 3 GB of memory: a cheap box, whose GPU struggles to repaint every frame. */
-private fun smallBox(ctx: android.content.Context): Boolean = runCatching {
+internal fun smallBox(ctx: android.content.Context): Boolean = runCatching {
     val am = ctx.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
     am.isLowRamDevice || android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }.totalMem < 3_000_000_000L
 }.getOrDefault(false)
