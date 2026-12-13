@@ -24,7 +24,7 @@ export const NOT_LAUNCHERS = [SETUPWRAITH, 'com.android.tv.settings', 'com.andro
 const OUR_HOME = 'io.github.wingedpanther.cleanmytv.home'
 /** Google's launchers take Home back while they are on (#27), so the handover switches them off. */
 export const GOOGLE_LAUNCHERS = ['com.google.android.tvlauncher', 'com.google.android.apps.tv.launcherx', 'com.google.android.leanbacklauncher']
-export const KNOWN_STOCK_LAUNCHERS = [...GOOGLE_LAUNCHERS, 'com.mitv.tvhome']
+export const KNOWN_STOCK_LAUNCHERS = [...GOOGLE_LAUNCHERS, 'com.mitv.tvhome', 'com.droidlogic.mboxlauncher']
 const CUSTOM_LAUNCHER = 'com.gathin.tvhome'
 // Core Android and TV middleware: with one of these off, the TV may not boot again (upstream #884, #1578).
 // Same patterns as upstream's tools/recovery.py, and no option overrides them.
