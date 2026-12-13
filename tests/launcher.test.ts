@@ -124,6 +124,31 @@ describe('CleanMyTV Home', () => {
     expect((await H.install()).ok).toBe(true)
   })
 
+  it("keeps the handover when another launcher ties and Android answers with its chooser (Haier MatrixTV EE)", async () => {
+    expect((await L.useStock()).ok).toBe(true)
+    tv.homeChooser = true
+    const r = await L.switchTo('io.github.wingedpanther.cleanmytv.home/.MainActivity')
+    tv.homeChooser = false
+    expect(r.ok).toBe(true)
+    expect(r.warnings).toContain('Another launcher also claims Home, so the TV may ask which one to use when you press Home. Pick CleanMyTV Home, then Always.')
+    expect(tv.packages.get('com.google.android.apps.tv.launcherx')).toBe('disabled')
+    // The Home step again, with the chooser still up: the stock launcher is already off, so nothing else goes.
+    const again = await H.install()
+    expect(again.ok).toBe(true)
+    expect(tv.commands.filter((c) => c.startsWith('pm disable-user')).slice(-1)[0]).toBe('pm disable-user --user 0 com.google.android.apps.tv.launcherx')
+  })
+
+  it("only keeps Android's chooser when the switch said Success and Home is one of the choices", () => {
+    const pkg = 'io.github.wingedpanther.cleanmytv.home'
+    const both = [pkg, 'com.spocky.projengmenu']
+    expect(L.keepsChooser('android', 'Success', both, pkg)).toBe(true)
+    expect(L.keepsChooser('android/com.android.internal.app.ResolverActivity', 'Success\n', both, pkg)).toBe(true)
+    expect(L.keepsChooser('android', 'Failure', both, pkg)).toBe(false)
+    expect(L.keepsChooser('android', '', both, pkg)).toBe(false)
+    expect(L.keepsChooser('android', 'Success', ['com.spocky.projengmenu'], pkg)).toBe(false)
+    expect(L.keepsChooser('com.google.android.apps.tv.launcherx/.home.HomeActivity', 'Success', both, pkg)).toBe(false)
+  })
+
   it('says what to run, instead of failing outright, when the TV drops off with the stock launcher off (D6)', async () => {
     expect((await L.useStock()).ok).toBe(true)
     tv.dropOn = /^cmd package set-home-activity --user 0 io\.github/

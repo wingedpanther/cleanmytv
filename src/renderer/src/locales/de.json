@@ -1598,5 +1598,6 @@
   "Mute": "Stumm",
   "the remote's Input, Netflix and Prime Video buttons": "die Tasten Eingang, Netflix und Prime Video auf der Fernbedienung",
   "Xiaomi's handler for the remote's Input, Netflix and Prime Video buttons.": "Xiaomis Dienst für die Tasten Eingang, Netflix und Prime Video auf der Fernbedienung.",
-  "On a Xiaomi TV, the Input button and HDMI stopped working with this off.": "Auf einem Xiaomi-Fernseher funktionierten die Eingangstaste und HDMI damit nicht mehr."
+  "On a Xiaomi TV, the Input button and HDMI stopped working with this off.": "Auf einem Xiaomi-Fernseher funktionierten die Eingangstaste und HDMI damit nicht mehr.",
+  "Another launcher also claims Home, so the TV may ask which one to use when you press Home. Pick CleanMyTV Home, then Always.": "Ein anderer Launcher beansprucht Home ebenfalls, daher fragt der Fernseher beim Drücken von Home eventuell, welcher verwendet werden soll. Wähle CleanMyTV Home und dann Immer."
 }

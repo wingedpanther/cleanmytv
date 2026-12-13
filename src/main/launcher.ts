@@ -64,6 +64,13 @@ export async function detectStock(chosen?: string): Promise<string> {
   if (homePkg === 'android') {
     // Android's chooser: two launchers tie and no default is set. Take the one stock launcher among them.
     const found = known.filter((k) => candidates.includes(k))
+    // Our own handover can leave the chooser: the stock launcher went off, and another launcher (Projectivy, say)
+    // still ties with CleanMyTV Home. Nothing is left to switch off then, and the other launcher isn't the stock one.
+    const mine = readStockFile()[tvKey()]
+    if (!found.length && mine && !candidates.includes(mine) && (await T.homeClaimants()).some((c) => OUR_LAUNCHERS.includes(c))) {
+      log(TASK, 'info', `Home is Android's chooser and ${mine} is already off; nothing will be disabled.`)
+      return 'none'
+    }
     const pick = found.length === 1 ? found[0] : found.length === 0 && candidates.length === 1 ? candidates[0] : null
     if (pick) {
       log(TASK, 'info', `Home is Android's chooser; the stock launcher among the candidates is ${pick}.`)
@@ -171,6 +178,17 @@ export async function rollback(stock: string): Promise<boolean> {
  * candidate can be the setup wizard, which crash-loops; so anything but `main` puts the old Home back.
  * Returns null on success, or the result to show.
  */
+/**
+ * A second launcher (Projectivy, say) can keep claiming Home, and then Android answers with its chooser even
+ * though the Home preference took: a Home press asks which one to use. Rolling back there undid a working
+ * handover. The chooser alone proves nothing, since CleanMyTV Home claims Home whenever it's installed, so
+ * set-home-activity must also have said Success, and the new launcher must be one of the choices.
+ */
+export function keepsChooser(answer: string, setOut: string, claimants: string[], pkg: string): boolean {
+  const chooser = answer === 'android' || answer.startsWith('android/')
+  return chooser && /\bSuccess\b/.test(setOut) && claimants.includes(pkg)
+}
+
 /** `failed` when Home didn't move; `notes` for the owner when it did. */
 export async function handOver(stock: string, main: string): Promise<{ failed: InstallResult | null; notes: string[] }> {
   const previous = await T.homeComponent().catch(() => null)
@@ -200,7 +218,7 @@ export async function handOver(stock: string, main: string): Promise<{ failed: I
 
 async function handOverSteps(stock: string, main: string, previous: string | null, wraithState: { off: boolean }): Promise<{ failed: InstallResult | null; notes: string[] }> {
   const pkg = main.split('/')[0]
-  await T.batch(TASK, [
+  let [, , setOut] = await T.batch(TASK, [
     `cmd package compile -m speed -f ${pkg}`,
     stock === 'none' ? 'echo stock launcher left alone' : `pm disable-user --user 0 ${stock}`,
     `cmd package set-home-activity --user 0 ${main}`
@@ -218,17 +236,19 @@ async function handOverSteps(stock: string, main: string, previous: string | nul
       lostWifi = lost
       log(TASK, 'info', `${SETUPWRAITH} took Home; switching it off too`)
       wraithState.off = true
-      await T.batch(TASK, [`pm disable-user --user 0 ${SETUPWRAITH}`, `cmd package set-home-activity --user 0 ${main}`])
+      ;[, setOut] = await T.batch(TASK, [`pm disable-user --user 0 ${SETUPWRAITH}`, `cmd package set-home-activity --user 0 ${main}`])
       wraith = 'off'
       try { now = await T.homeComponent() } catch { now = null }
     } else {
       wraith = owner
     }
   }
-  if (now?.startsWith(pkg + '/')) {
-    log(TASK, 'ok', `Home now resolves to ${now}`)
+  const chooser = !now?.startsWith(pkg + '/') && keepsChooser(now ?? (await T.homeAnswer().catch(() => '')), setOut ?? '', await T.homeClaimants().catch(() => []), pkg)
+  if (now?.startsWith(pkg + '/') || chooser) {
+    log(TASK, 'ok', chooser ? `Home is Android's chooser; set-home-activity said Success and ${pkg} is among the launchers, so the handover stays` : `Home now resolves to ${now}`)
     if (wraith === 'off') rememberWraith(true)
-    return { failed: null, notes: wraith === 'off' ? lostNetworks(lostWifi) : [] }
+    const ask = chooser ? [t('Another launcher also claims Home, so the TV may ask which one to use when you press Home. Pick CleanMyTV Home, then Always.')] : []
+    return { failed: null, notes: [...ask, ...(wraith === 'off' ? lostNetworks(lostWifi) : [])] }
   }
   if (wraith === 'off') await T.sh(TASK, `pm enable --user 0 ${SETUPWRAITH}`).catch(() => '')
   let back = false

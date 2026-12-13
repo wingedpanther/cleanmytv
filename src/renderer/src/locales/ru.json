@@ -1598,5 +1598,6 @@
   "Mute": "Без звука",
   "the remote's Input, Netflix and Prime Video buttons": "кнопки пульта «Вход», Netflix и Prime Video",
   "Xiaomi's handler for the remote's Input, Netflix and Prime Video buttons.": "Служба Xiaomi для кнопок пульта «Вход», Netflix и Prime Video.",
-  "On a Xiaomi TV, the Input button and HDMI stopped working with this off.": "На телевизоре Xiaomi кнопка «Вход» и HDMI перестали работать, когда это было выключено."
+  "On a Xiaomi TV, the Input button and HDMI stopped working with this off.": "На телевизоре Xiaomi кнопка «Вход» и HDMI перестали работать, когда это было выключено.",
+  "Another launcher also claims Home, so the TV may ask which one to use when you press Home. Pick CleanMyTV Home, then Always.": "Домашний экран заявляет ещё один лаунчер, поэтому при нажатии «Домой» телевизор может спросить, какой использовать. Выберите CleanMyTV Home, затем «Всегда»."
 }
