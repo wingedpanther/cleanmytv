@@ -62,7 +62,7 @@ fun quickActions(): Map<String, QuickAction> = listOf(
     )),
     QuickAction("display", tr("Picture & sound"), Icons.Outlined.Tv, listOf(settings(Settings.ACTION_DISPLAY_SETTINGS), settings(Settings.ACTION_SOUND_SETTINGS))),
     QuickAction("apps", tr("Apps"), Icons.Outlined.Apps, listOf(settings(Settings.ACTION_APPLICATION_SETTINGS), settings(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS))),
-    QuickAction("sleep", tr("Screensaver"), Icons.Outlined.Bedtime, listOf(Intent().setComponent(SCREENSAVER), settings(Settings.ACTION_DREAM_SETTINGS))),
+    QuickAction("sleep", tr("Screensaver"), Icons.Outlined.Bedtime, listOf(Intent().setComponent(SCREENSAVER), Intent(SLEEP_ACTION), settings(Settings.ACTION_DREAM_SETTINGS))),
     // Needs a search app such as Google's (Katniss); a cleaned TV may have switched it off.
     QuickAction("search", tr("Search"), Icons.Outlined.Search, listOf(Intent(Intent.ACTION_ASSIST), Intent("android.search.action.GLOBAL_SEARCH"), Intent(Intent.ACTION_SEARCH_LONG_PRESS))),
     // Handled by Home itself: turns the music bars on and off.
@@ -105,7 +105,7 @@ fun newTask(i: Intent): Intent = Intent(i).addFlags(Intent.FLAG_ACTIVITY_NEW_TAS
     if (settings) addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
 }
 
-private fun canStart(ctx: Context, i: Intent): Boolean {
+internal fun canStart(ctx: Context, i: Intent): Boolean {
     val info = i.resolveActivityInfo(ctx.packageManager, 0) ?: return false
     val needs = info.permission ?: return true
     return ctx.checkSelfPermission(needs) == PackageManager.PERMISSION_GRANTED

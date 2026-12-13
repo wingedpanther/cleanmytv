@@ -467,9 +467,8 @@ class KeyService : AccessibilityService() {
             else -> SleepBy.NONE
         }
 
-        /** The system's "start screensaver now" screen, when this TV has it. */
-        private fun screensaver(ctx: Context): Intent? =
-            Intent().setComponent(SCREENSAVER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).takeIf { it.resolveActivity(ctx.packageManager) != null }
+        /** The system's "start screensaver now" screen, or TV Settings' sleep action, when this TV has one. */
+        private fun screensaver(ctx: Context): Intent? = Screensaver.ways(ctx).firstOrNull()
 
         /**
          * Some TVs take this service out of the accessibility list when they restart, so mapped buttons, the
