@@ -28,11 +28,54 @@ const MUST_KEEP: { device: string; manufacturer: string; pkg: string }[] = [
   { device: 'CXR', manufacturer: 'SkyworthDigital', pkg: 'com.google.android.apps.tv.launcherx' }
 ]
 
+// TVs found to need Google TV's launcher for a reason only the TV can tell, per TV: see checkUsers().
+const needsFile = (): string => join(paths.data, 'needs-launcher.json')
+
+function allNeeds(): Record<string, string> {
+  try {
+    return existsSync(needsFile()) ? (JSON.parse(readFileSync(needsFile(), 'utf8')) as Record<string, string>) : {}
+  } catch {
+    return {}
+  }
+}
+
 /** The launcher the connected TV can't do without, if it's one of those. */
 export function mustKeep(): string | undefined {
   const p = T.getStatus().probe
-  return p ? MUST_KEEP.find((m) => m.device === p.device && m.manufacturer === p.manufacturer)?.pkg : undefined
+  const listed = p ? MUST_KEEP.find((m) => m.device === p.device && m.manufacturer === p.manufacturer)?.pkg : undefined
+  const k = tvKey()
+  const found = k ? allNeeds()[k] : undefined
+  return listed ?? (found && T.PACKAGE_RE.test(found) ? found : undefined)
 }
+
+/** Why the connected TV keeps its launcher: it restarts without it, or its remote's app buttons need it. */
+export function mustKeepWhy(): 'restarts' | 'users' | undefined {
+  if (!mustKeep()) return undefined
+  const k = tvKey()
+  return k && allNeeds()[k] ? 'users' : 'restarts'
+}
+
+/** Skyworth and Coocaa's key service on their Google TV boards. */
+export const SKYWORTH_KEYS = 'com.smartdevice.global.service'
+const LAUNCHERX = 'com.google.android.apps.tv.launcherx'
+
+/**
+ * Skyworth and Coocaa Google TV boards: once the TV has a second Android user, their key service asks Google
+ * TV's launcher something on every app button, and with the launcher off it crashes until the TV resets its
+ * settings. Such a TV keeps the launcher on from then on, like the ones in MUST_KEEP. Run it before anything
+ * decides whether to switch the launcher off; a TV with one user changes nothing.
+ */
+export async function checkUsers(installed: Set<string>): Promise<void> {
+  const k = tvKey()
+  if (!k || mustKeep() || !installed.has(LAUNCHERX) || !installed.has(SKYWORTH_KEYS)) return
+  const out = await T.tv().shell('pm list users').catch(() => '')
+  if (!needsForUsers(out)) return
+  mkdirSync(paths.data, { recursive: true })
+  writeFileSync(needsFile(), JSON.stringify({ ...allNeeds(), [k]: LAUNCHERX }, null, 2))
+}
+
+/** `pm list users` names more than one user. */
+export const needsForUsers = (listUsers: string): boolean => (listUsers.match(/UserInfo\{/g) ?? []).length > 1
 
 /** The launcher kept on for the connected TV, if any: by the owner's choice, or because the TV needs it. */
 export function keptLauncher(): string | undefined {

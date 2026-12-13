@@ -10,7 +10,7 @@ import { log } from './log'
 import * as T from './tv'
 import { FIRE_LAUNCHER, HOME_PKG, OLD_PKG, StockUnknown, addService, detectStock, dropServices, handOver, rememberStock, toSwitchOff, wraithBack } from './launcher'
 import { GOOGLE_LAUNCHERS, NOT_LAUNCHERS, SETUPWRAITH, stockLaunchers } from './debloat'
-import { keepLauncher, keptLauncher, mustKeep } from './kept'
+import { checkUsers, keepLauncher, keptLauncher, mustKeep, mustKeepWhy } from './kept'
 import { themeName } from '@shared/themes'
 import { noteKeyboard } from './keyboard'
 import { englishOf, t, UiError } from './i18n'
@@ -169,7 +169,16 @@ export async function install(chosen?: string): Promise<InstallResult> {
   }
   const tooOld = unsupported()
   if (tooOld) return { ok: false, summary: tooOld, warnings: [] }
-  const { installed: onTv, disabled: offOnTv } = await T.packageSets()
+  let { installed: onTv, disabled: offOnTv } = await T.packageSets()
+  await checkUsers(onTv)
+  // A TV found to need its launcher after an earlier handover switched it off gets it back first.
+  const needed = mustKeep()
+  if (needed && onTv.has(needed) && offOnTv.has(needed)) {
+    log(TASK, 'info', `${needed} is needed on this TV; switching it back on`)
+    await T.sh(TASK, `pm enable --user 0 ${needed}`)
+    await wraithBack()
+    ;({ installed: onTv, disabled: offOnTv } = await T.packageSets())
+  }
   // Fire OS never hands Home over, and a kept Google launcher stays on: both get the redirect instead.
   const fire = onTv.has(FIRE_LAUNCHER)
   const kept = keptLauncher()
@@ -258,6 +267,8 @@ export async function install(chosen?: string): Promise<InstallResult> {
     ok: true,
     summary: (fire
       ? t("CleanMyTV Home is installed. Fire TV always opens Amazon's home screen first, so CleanMyTV Home comes back in front a moment after you press Home, up to 5 seconds on some models.")
+      : redirect && redirect === mustKeep() && mustKeepWhy() === 'users'
+        ? t("CleanMyTV Home is Home now. This TV has more than one user profile, and its remote's app buttons stop working with Google TV's launcher off, so it stays on. After a Home press CleanMyTV Home comes back in front a moment later.")
       : redirect && redirect === mustKeep()
         ? t("CleanMyTV Home is Home now. This TV restarts when Google TV's launcher is switched off, so it stays on, and after a Home press CleanMyTV Home comes back in front a moment later.")
         : redirect
@@ -292,7 +303,12 @@ export async function keepGoogleLauncher(on: boolean): Promise<ApplyResult> {
     await addService(KEY_SERVICE)
     return { ok: true, summary: t('{pkg} is on again, and Clean up leaves it on. After a Home press, CleanMyTV Home comes back in front a moment later.', { pkg: google }), warnings: [] }
   }
-  if (google === mustKeep()) return { ok: false, summary: t("This TV restarts when Google TV's launcher is switched off, so it stays on."), warnings: [] }
+  await checkUsers(installed)
+  if (google === mustKeep()) {
+    return { ok: false, summary: mustKeepWhy() === 'users'
+      ? t("This TV has more than one user profile, and its remote's app buttons stop working with Google TV's launcher off, so it stays on.")
+      : t("This TV restarts when Google TV's launcher is switched off, so it stays on."), warnings: [] }
+  }
   const { failed, notes } = await handOver(google, MAIN)
   if (failed) return failed
   keepLauncher(null)

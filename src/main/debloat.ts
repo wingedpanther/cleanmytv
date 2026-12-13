@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path'
 import { paths } from './paths'
 import { log } from './log'
 import * as T from './tv'
-import { keptLauncher, rememberTurnedOn, turnedOn } from './kept'
+import { checkUsers, keptLauncher, mustKeep, rememberTurnedOn, turnedOn } from './kept'
 import { keyboardPackages, noteKeyboard } from './keyboard'
 import { t, UiError } from './i18n'
 import { inEnglish } from './english'
@@ -915,11 +915,16 @@ export async function apply(req: DebloatApplyRequest): Promise<ApplyResult> {
     }
   }
 
-  // Google TV's launcher, kept on by the owner for apps that need it, stays on with setupwraith (#99, #88).
+  // Google TV's launcher, kept on by the owner for apps that need it, stays on with setupwraith (#99, #88), and so
+  // does it on a TV that can't do without it.
+  if (pkgs.some((p) => GOOGLE_LAUNCHERS.includes(p))) await checkUsers((await T.packageSets()).installed)
   const kept = keptLauncher()
   const keptHeld = kept ? pkgs.filter((p) => p === kept || p === SETUPWRAITH) : []
   if (keptHeld.length) {
-    warnings.push(keptHeld.length === 1
+    const needed = kept === mustKeep()
+    warnings.push(needed
+      ? t("Kept on: {pkgs}. This TV needs Google TV's launcher, so it stays on.", { pkgs: keptHeld.join(', ') })
+      : keptHeld.length === 1
       ? t("Kept on: {pkgs}. You chose to keep Google TV's launcher on (Home screen → Overview), and it needs to stay on for that.", { pkgs: keptHeld[0] })
       : t("Kept on: {pkgs}. You chose to keep Google TV's launcher on (Home screen → Overview), and they need to stay on for that.", { pkgs: keptHeld.join(', ') }))
     pkgs = pkgs.filter((p) => !keptHeld.includes(p))

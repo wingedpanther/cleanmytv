@@ -11,6 +11,7 @@ import * as L from '../src/main/launcher'
 import { GRID_DEFAULT } from '../src/shared/grid'
 import * as H from '../src/main/home'
 import * as D from '../src/main/debloat'
+import { needsForUsers } from '../src/main/kept'
 import { bugReport } from '../src/main/report'
 import { keyboardPackages } from '../src/main/keyboard'
 import * as S from '../src/main/system'
@@ -1144,6 +1145,103 @@ describe("a stick that restarts when Google TV's launcher goes off (#132)", () =
     expect((await L.switchTo('io.github.wingedpanther.cleanmytv.home/.MainActivity')).ok).toBe(true)
     expect(tv.commands.some((c) => c.includes(`disable-user --user 0 ${LX}`))).toBe(false)
     expect(tv.packages.get(LX)).toBe('enabled')
+  })
+})
+
+describe("Skyworth's key service with a second user on the TV", () => {
+  let tv: FakeTv
+  let server: Server
+  const LX = 'com.google.android.apps.tv.launcherx'
+  beforeAll(async () => {
+    tv = newTv()
+    tv.maxData = 256 * 1024
+    tv.manufacturer = 'Skyworth'
+    tv.device = 'SKW_8R40'
+    tv.packages.set(LX, 'enabled')
+    tv.packages.set('com.smartdevice.global.service', 'enabled')
+    tv.home = `${LX}/.home.HomeActivity`
+    tv.homeClaims = [`${LX}/.home.HomeActivity`]
+    tv.users = 2
+    let port: number
+    ;({ server, port } = await startFakeAdbd(tv))
+    expect((await T.connect(`127.0.0.1:${port}`)).state).toBe('connected')
+  })
+  afterAll(() => { T.disconnect(); server.close() })
+
+  it('counts the users pm lists', () => {
+    expect(needsForUsers('Users:\n\tUserInfo{0:Owner:c13} running\n')).toBe(false)
+    expect(needsForUsers('Users:\n\tUserInfo{0:Owner:c13} running\n\tUserInfo{10:Kids:410}\n')).toBe(true)
+    expect(needsForUsers('')).toBe(false)
+  })
+
+  it("keeps Google TV's launcher on, and nothing switches it off later", async () => {
+    const r = await H.install()
+    expect(r.ok).toBe(true)
+    expect(r.summary).toContain('more than one user profile')
+    expect(tv.homeConfig.stock_redirect).toBe(LX)
+    expect(tv.packages.get(LX)).toBe('enabled')
+    expect((await H.keepGoogleLauncher(false)).summary).toContain('more than one user profile')
+    const applied = await D.apply({ listId: 'custom', disable: [LX], enable: [] })
+    expect(applied.warnings.join(' ')).toContain("This TV needs Google TV's launcher")
+    expect((await L.switchTo('io.github.wingedpanther.cleanmytv.home/.MainActivity')).ok).toBe(true)
+    expect(tv.commands.some((c) => c.includes(`disable-user --user 0 ${LX}`))).toBe(false)
+    expect(tv.packages.get(LX)).toBe('enabled')
+  })
+})
+
+describe("Skyworth's key service, switched off before the second user was found", () => {
+  let tv: FakeTv
+  let server: Server
+  const LX = 'com.google.android.apps.tv.launcherx'
+  beforeAll(async () => {
+    tv = newTv()
+    tv.maxData = 256 * 1024
+    tv.manufacturer = 'Skyworth'
+    tv.device = 'SKW_9R52'
+    tv.packages.set(LX, 'disabled')
+    tv.packages.set('com.smartdevice.global.service', 'enabled')
+    tv.packages.set('io.github.wingedpanther.cleanmytv.home', 'enabled')
+    tv.home = 'io.github.wingedpanther.cleanmytv.home/.MainActivity'
+    tv.homeClaims = [`${LX}/.home.HomeActivity`, 'io.github.wingedpanther.cleanmytv.home/.MainActivity']
+    tv.users = 2
+    let port: number
+    ;({ server, port } = await startFakeAdbd(tv))
+    expect((await T.connect(`127.0.0.1:${port}`)).state).toBe('connected')
+  })
+  afterAll(() => { T.disconnect(); server.close() })
+
+  it('turns the launcher back on and sends its home screen back', async () => {
+    const r = await H.install()
+    expect(r.ok).toBe(true)
+    expect(tv.packages.get(LX)).toBe('enabled')
+    expect(tv.homeConfig.stock_redirect).toBe(LX)
+  })
+})
+
+describe('Skyworth with one user', () => {
+  let tv: FakeTv
+  let server: Server
+  const LX = 'com.google.android.apps.tv.launcherx'
+  beforeAll(async () => {
+    tv = newTv()
+    tv.maxData = 256 * 1024
+    tv.manufacturer = 'Skyworth'
+    tv.device = 'SKW_7T861'
+    tv.packages.set(LX, 'enabled')
+    tv.packages.set('com.smartdevice.global.service', 'enabled')
+    tv.home = `${LX}/.home.HomeActivity`
+    tv.homeClaims = [`${LX}/.home.HomeActivity`]
+    let port: number
+    ;({ server, port } = await startFakeAdbd(tv))
+    expect((await T.connect(`127.0.0.1:${port}`)).state).toBe('connected')
+  })
+  afterAll(() => { T.disconnect(); server.close() })
+
+  it('hands Home over as usual', async () => {
+    const r = await H.install()
+    expect(r.ok).toBe(true)
+    expect(tv.packages.get(LX)).toBe('disabled')
+    expect(tv.homeConfig.stock_redirect ?? '').toBe('')
   })
 })
 

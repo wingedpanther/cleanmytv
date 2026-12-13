@@ -9,7 +9,7 @@ import { paths } from './paths'
 import { GOOGLE_LAUNCHERS, NOT_LAUNCHERS, SETUPWRAITH, lostNetworks, stockLaunchers, wifiOwner } from './debloat'
 import type { ApplyResult, InstallResult } from '@shared/api'
 import { t, UiError } from './i18n'
-import { mustKeep } from './kept'
+import { checkUsers, mustKeep } from './kept'
 
 const TASK = 'install'
 /** CleanMyTV Home, built from home/. */
@@ -283,6 +283,7 @@ async function handOverSteps(stock: string, main: string, previous: string | nul
  * gets switched off too: on Google TV it otherwise keeps Home (#27).
  */
 export async function switchTo(main: string, chosen?: string): Promise<ApplyResult> {
+  await checkUsers((await T.packageSets()).installed)
   let stock: string
   try {
     stock = await detectStock(chosen)

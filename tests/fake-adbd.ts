@@ -48,6 +48,8 @@ export interface FakeTv {
   homeConfig: Record<string, unknown>
   /** Home preference changes are ignored, as on TVs where another app grabs Home back. */
   homeStuck?: boolean
+  /** Android users on the TV, for `pm list users`; 1 when unset. */
+  users?: number
   /** set-home-activity says Success, but another launcher ties and Android answers with its chooser. */
   homeChooser?: boolean
   /**
@@ -159,6 +161,7 @@ function sh(tv: FakeTv, cmd: string): string {
     const props: Record<string, string> = { 'ro.product.model': 'BRAVIA 4K VH2', 'ro.product.device': tv.device ?? 'BRAVIA_VH2', 'ro.product.name': 'BRAVIA_VH2_EU', 'ro.product.manufacturer': tv.manufacturer ?? 'Sony', 'ro.build.version.release': tv.release ?? (tv.sdk === '24' ? '7.0' : '12'), 'ro.build.version.sdk': tv.sdk ?? '31', 'sys.boot_completed': '1', 'ro.build.display.id': 'TEST', 'ro.adb.secure': tv.adbSecure, 'ro.serialno': tv.serial ?? '', 'ro.build.fingerprint': 'Sony/BRAVIA_VH2/BRAVIA_VH2:12/TEST/1:user/release-keys' }
     return cmd.split(';').map((c) => props[c.trim().split(' ')[1]] ?? '').join('\n') + '\n'
   }
+  if (cmd === 'pm list users') return 'Users:\n' + Array.from({ length: tv.users ?? 1 }, (_, i) => `\tUserInfo{${i ? 10 + i : 0}:${i ? 'Guest' : 'Owner'}:c13} running\n`).join('')
   if (cmd === 'pm list packages') return [...tv.packages.keys()].map((p) => `package:${p}`).join('\n') + '\n'
   if (cmd === 'pm list packages -u') return [...tv.packages.keys(), ...(tv.uninstalledForUser ?? [])].map((p) => `package:${p}`).join('\n') + '\n'
   if (cmd === 'pm list packages -f -s') {
