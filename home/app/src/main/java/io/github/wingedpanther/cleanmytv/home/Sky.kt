@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Canvas as UiCanvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -349,7 +350,34 @@ internal object Sky {
     fun paint(scene: SkyScene, w: Int, h: Int, stillRain: Boolean): ImageBitmap {
         val img = ImageBitmap(w, h)
         CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, UiCanvas(img), Size(w.toFloat(), h.toFloat())) { drawSky(scene, stillRain) }
+        dither(img)
         return img
+    }
+
+    /**
+     * Eight bits a channel can't hold a long dusk gradient: it shows as stripes, and the soft clouds as rings (Z3).
+     * One step of noise, up or down, on each pixel breaks the steps up. Once per picture, off the main thread.
+     */
+    private fun dither(img: ImageBitmap) {
+        val b = img.asAndroidBitmap()
+        val w = b.width
+        val row = IntArray(w)
+        var seed = 0x2545F491
+        for (y in 0 until b.height) {
+            b.getPixels(row, 0, w, 0, y, w, 1)
+            for (x in 0 until w) {
+                seed = seed xor (seed shl 13); seed = seed xor (seed ushr 17); seed = seed xor (seed shl 5)
+                // -1, 0, 0 or +1: two coin flips, so most pixels stay and none moves more than a step.
+                val n = (seed and 1) - ((seed ushr 1) and 1)
+                if (n == 0) continue
+                val p = row[x]
+                val r = ((p shr 16 and 0xFF) + n).coerceIn(0, 255)
+                val g = ((p shr 8 and 0xFF) + n).coerceIn(0, 255)
+                val bl = ((p and 0xFF) + n).coerceIn(0, 255)
+                row[x] = (p and -0x1000000) or (r shl 16) or (g shl 8) or bl
+            }
+            b.setPixels(row, 0, w, 0, y, w, 1)
+        }
     }
 
     private fun DrawScope.drawSky(sc: SkyScene, stillRain: Boolean) {
@@ -369,7 +397,11 @@ internal object Sky {
         }
 
         val sun = Offset(sc.sunX * w, sc.sunY * h)
-        if (sc.sunAlpha > 0f) {
+        val greyed = sc.weather == SkyWeather.OVERCAST || sc.weather == SkyWeather.RAIN || sc.weather == SkyWeather.SNOW
+        if (greyed) {
+            // Behind cloud the sun is only a brighter patch, with no edge (Z1).
+            if (sc.sunAlpha > 0f) drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.9f * sc.sunAlpha), Color.White.copy(alpha = 0f)), sun, 170 * s), 170 * s, sun)
+        } else if (sc.sunAlpha > 0f) {
             val glow = sc.sunLow * 0.8f * sc.sunAlpha
             if (glow > 0.01f) drawCircle(Brush.radialGradient(0f to Color(255, 176, 104, (0.75f * 255 * glow).toInt()), 0.62f to Color(255, 170, 100, 0),
                 center = sun, radius = 0.29f * w), 0.29f * w, sun)
@@ -379,7 +411,9 @@ internal object Sky {
             drawCircle(disc.copy(alpha = sc.sunAlpha), 46 * s, sun)
         }
 
-        if (sc.moonAlpha > 0f) drawMoon(Offset(sc.moonX * w, sc.moonY * h), 42 * s, sc)
+        val moon = Offset(sc.moonX * w, sc.moonY * h)
+        if (sc.moonAlpha > 0f && greyed) drawCircle(Brush.radialGradient(listOf(Color(0xFFE8EDF7).copy(alpha = 0.9f * sc.moonAlpha * sc.moonLit), Color.Transparent), moon, 120 * s), 120 * s, moon)
+        else if (sc.moonAlpha > 0f) drawMoon(moon, 42 * s, sc)
 
         drawClouds(sc, w, h)
         if (stillRain && (sc.weather == SkyWeather.RAIN || sc.weather == SkyWeather.SNOW)) drawRain(sc.weather, w, h, 0f)
@@ -389,8 +423,7 @@ internal object Sky {
     private fun DrawScope.drawMoon(c: Offset, r: Float, sc: SkyScene) {
         val a = sc.moonAlpha
         drawCircle(Brush.radialGradient(listOf(Color(196, 212, 255, (0.32f * 255 * a * sc.moonLit).toInt()), Color(196, 212, 255, 0)), c, r * 2.6f), r * 2.6f, c)
-        // The dark part still shows a little against the sky.
-        drawCircle(Color(0xFF9AA6BC).copy(alpha = 0.16f * a), r, c)
+        // Only the lit part is drawn: the dark side is the sky itself (Z2).
         val lit = Path().apply {
             val k = sc.moonLit
             val rx = r * abs(1 - 2 * k)
