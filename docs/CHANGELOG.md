@@ -4,6 +4,28 @@ What changed in each CleanMyTV release, newest first. The latest one is at the t
 [README](../README.md), and every release with its downloads is on the
 [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 
+## 0.15.1
+
+Home is much faster on slow boxes, more of Customize works from the TV, and there are fixes for reports from
+GitHub and Discord. CleanMyTV Home is now 1.13.68.
+
+- **Faster:** on a Mi Box 4, moving along Shelf went from about 65 ms a frame to 13. Carousel went from 36 to
+  14 and Fan from 36 to 12. Music bars redraw only themselves, at 30 frames a second on boxes with less than
+  3 GB of memory.
+- **Grid (#191):** fills the screen with music bars on, Favourites scrolls, and All apps looks like one more
+  tile. Your named rows can be blocks too.
+- **Carousel and Fan:** sharp app art on 4K TVs.
+- **Fire TV:** Inputs and input tiles leave out HDMI ports, which Fire OS opens as channel setup instead.
+- **Back from Wi-Fi** and other Settings screens now goes to Home.
+- **Customize on the TV:** Undo after a one-press change, a question before removing a row, a folder or the
+  PIN, Show Home to see a change, search that lands on the setting, and a TV and power section. New there:
+  the slideshow's source, timing and Remove, background colour, glass behind Mono logos, Reset the look,
+  and the fireplace crackle behind Home.
+- **Screen time:** hiding the card or loosening the goal asks for the PIN. Two rows can't share a name.
+- **Desktop app:** the Allow prompt, a sideload, putting themes on the TV and the restart check can be
+  stopped. Private DNS checks the server answers first, with Set it anyway. Losing the TV says why and tries
+  again by itself. A Formuler list for the Z11 Pro MAX and Z12 Ultra (#187, #189).
+
 ## 0.15.0
 
 Three new home screen layouts, and Grid is one you arrange yourself. CleanMyTV Home is now 1.13.56. The new
