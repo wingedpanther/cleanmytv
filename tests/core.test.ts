@@ -18,7 +18,7 @@ const UPSTREAM = process.env.UPSTREAM_DIR
 describe('which packages are core', () => {
   it.each(['android', 'android.ext.services', 'com.android.systemui', 'com.android.tv.settings', 'com.android.settings',
     'com.google.android.packageinstaller', 'com.android.permissioncontroller', 'com.google.android.overlay.modules.ext.services',
-    'com.android.providers.settings', 'com.android.providers.tv', 'com.cltv.mal', 'com.mediatek.tis'])('%s is', (pkg) => {
+    'com.android.providers.settings', 'com.android.providers.tv', 'com.cltv.mal', 'com.mediatek.tis', 'com.google.android.sdksandbox'])('%s is', (pkg) => {
     expect(D.isCore(pkg)).toBe(true)
   })
 
