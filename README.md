@@ -15,24 +15,23 @@ Questions, help and home-screen setups: join the **[CleanMyTV Discord](https://d
 Bugs and feature requests go to [GitHub issues](https://github.com/wingedpanther/cleanmytv/issues).
 If CleanMyTV made your TV nicer to use, you can [buy me a coffee](https://buymeacoffee.com/wingedpanther).
 
-### New in 0.15.2
+### New in 0.15.3
 
-Fixes for this week's reports from GitHub and Discord, and lists for five more TVs. CleanMyTV Home is now
-1.13.69.
+More lists, a second way to start the screensaver, and fixes for TVs that keep Google TV's launcher on.
+CleanMyTV Home is now 1.13.75.
 
-- **New lists:** Sony BRAVIA CT1, MECOOL KT1, Xiaomi MiTV-MZTU1, askey LP-502 and SHARP AQUOS-TVW24C, made
-  from owners' shared lists (#163, #166, #169, #173, #193).
-- **A TV that opens its own launcher at start (#200):** if setup leaves the TV's own launcher on, CleanMyTV
-  Home now comes back in front of it a moment later, as it does on Fire TV. Yandex TV does this at every
-  restart.
-- **Xiaomi (#201):** Clean up no longer ticks the package behind the remote's Input button by default, since
-  HDMI stopped working without it. Something broke > Remote names it.
-- **Stan (#199):** Clean up leaves it to you, like the other streaming apps.
-- **Glass (#197):** the debugging icon goes away once debugging is off. Holding OK to leave an app like YouTube
-  no longer opens the app menu on Home.
-- **Screensaver:** the Screensaver button starts it a moment after you let go, so letting go doesn't wake it,
-  and Home says when the TV won't start it. New in Customize > TV and power: Back starts the screensaver, as
-  on Google TV's own home.
+- **Lists for 76 more TVs:** Clean up now has lists for 548 TVs from 149 brands.
+- **Screensaver:** when the TV ignores Home's usual way to start it, Home tries TV Settings' own sleep action
+  before saying it couldn't.
+- **Grid (#203):** the first row in an app block shows its whole focus outline.
+- **Google TV's launcher kept on:** Assistant results and Google TV screens you open stay up, and Home comes
+  back in front if that launcher restarts its home screen.
+- **Android's chooser:** when another launcher also claims Home, the Home screen step keeps the handover and
+  tells you to pick CleanMyTV Home, then Always.
+- **Skyworth and Coocaa TVs with a second user profile:** Google TV's launcher stays on, since the remote's
+  app buttons crash without it. If an earlier run switched it off, the Home screen step turns it back on.
+- **Apps on USB storage** show up on Home as soon as the drive mounts. Amlogic's `mboxlauncher` is known as a
+  stock launcher.
 
 Older releases: the [changelog](docs/CHANGELOG.md) or the [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 

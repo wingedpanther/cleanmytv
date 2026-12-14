@@ -4,6 +4,25 @@ What changed in each CleanMyTV release, newest first. The latest one is at the t
 [README](../README.md), and every release with its downloads is on the
 [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 
+## 0.15.2
+
+Fixes for this week's reports from GitHub and Discord, and lists for five more TVs. CleanMyTV Home is now
+1.13.69.
+
+- **New lists:** Sony BRAVIA CT1, MECOOL KT1, Xiaomi MiTV-MZTU1, askey LP-502 and SHARP AQUOS-TVW24C, made
+  from owners' shared lists (#163, #166, #169, #173, #193).
+- **A TV that opens its own launcher at start (#200):** if setup leaves the TV's own launcher on, CleanMyTV
+  Home now comes back in front of it a moment later, as it does on Fire TV. Yandex TV does this at every
+  restart.
+- **Xiaomi (#201):** Clean up no longer ticks the package behind the remote's Input button by default, since
+  HDMI stopped working without it. Something broke > Remote names it.
+- **Stan (#199):** Clean up leaves it to you, like the other streaming apps.
+- **Glass (#197):** the debugging icon goes away once debugging is off. Holding OK to leave an app like YouTube
+  no longer opens the app menu on Home.
+- **Screensaver:** the Screensaver button starts it a moment after you let go, so letting go doesn't wake it,
+  and Home says when the TV won't start it. New in Customize > TV and power: Back starts the screensaver, as
+  on Google TV's own home.
+
 ## 0.15.1
 
 Home is much faster on slow boxes, more of Customize works from the TV, and there are fixes for reports from
