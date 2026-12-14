@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.SkipNext
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -236,8 +238,12 @@ private fun GridApps(title: String, section: String, apps: List<TvApp>, ui: Ui, 
             // A few dp over, less than the gap, so a focused row's names aren't clipped and the next row stays out.
             (one * n + GAP * (n - 1) + GAP / 2).coerceAtMost(room)
         }
-        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides remember(line) { wholeRows(line) }) {
-            LazyColumn(Modifier.fillMaxWidth().height(tall), state = list, verticalArrangement = Arrangement.spacedBy(GAP)) {
+        val pad = with(androidx.compose.ui.platform.LocalDensity.current) { RING.roundToPx() }
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides remember(line, pad) { wholeRows(line, pad) }) {
+            // The list cuts off what's drawn past its top, so it reaches RING up into the title's room and pads its
+            // first row back down by as much: the focused tile's zoom and outline show whole (#203).
+            LazyColumn(Modifier.fillMaxWidth().reachUp(RING).height(tall + RING), state = list,
+                contentPadding = PaddingValues(top = RING), verticalArrangement = Arrangement.spacedBy(GAP)) {
                 items(lines.size, key = { lines[it].first().pkg }) { i ->
                     Row(if (i == 0) Modifier.onSizeChanged { line = it.height } else Modifier, horizontalArrangement = Arrangement.spacedBy(GAP)) {
                         lines[i].forEach { app -> Tile(section, app, ui, Modifier.width(fit.tile), big = false) }
@@ -248,18 +254,29 @@ private fun GridApps(title: String, section: String, apps: List<TvApp>, ui: Ui, 
     }
 }
 
+/** Room above a Grid block's first row of apps for the focused tile's zoom and outline. */
+private val RING = 8.dp
+
+/** Lays this out [by] higher than its spot, and that much taller, so it takes no more room than before. */
+private fun Modifier.reachUp(by: Dp) = layout { m, c ->
+    val px = by.roundToPx()
+    val p = m.measure(if (c.hasBoundedHeight) c.copy(maxHeight = c.maxHeight + px) else c)
+    layout(p.width, (p.height - px).coerceAtLeast(0)) { p.place(0, -px) }
+}
+
 /**
  * Scrolls only as far as it takes to show the focused tile's whole row, [line] px with the name under the tile,
- * so the rows stay in line with the block. The focused tile alone is shorter than its row.
+ * so the rows stay in line with the block. The focused tile alone is shorter than its row. A row brought in
+ * sits [pad] px down, below the room kept for the focus outline.
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-private fun wholeRows(line: Int) = object : androidx.compose.foundation.gestures.BringIntoViewSpec {
+private fun wholeRows(line: Int, pad: Int) = object : androidx.compose.foundation.gestures.BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
         val row = maxOf(size, line.toFloat())
         return when {
-            offset < 0f -> offset
+            offset < pad -> offset - pad
             // Past the bottom: the row goes to the top of the block, the tile's top being the row's.
-            offset + row > containerSize -> offset
+            offset + row > containerSize -> offset - pad
             else -> 0f
         }
     }
