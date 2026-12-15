@@ -591,9 +591,12 @@ const FEATURES: Record<string, () => string> = {
   'com.disney.disneyplus': () => 'Disney+',
   'com.spotify.tv.android': () => 'Spotify',
   'com.apple.atve.androidtv.appletv': () => 'Apple TV',
-  'com.hbo.hbonow': () => 'Max',
+  'com.hbo.hbonow': () => 'HBO Max',
+  'com.wbd.stream': () => 'HBO Max',
   'tv.twitch.android.app': () => 'Twitch',
-  'au.com.stan.and': () => 'Stan'
+  'au.com.stan.and': () => 'Stan',
+  'com.sbs.ondemand.tv': () => 'SBS On Demand',
+  'au.com.ninenow.ctv': () => '9Now'
 }
 
 /** Why a package is the owner's decision rather than a default, or undefined when it is plain bloat. */
