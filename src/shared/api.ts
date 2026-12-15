@@ -101,6 +101,8 @@ export interface DebloatListSummary {
   title: string
   /** Higher is a better match for the connected TV; 0 = no match. */
   score: number
+  /** The list applied last on the connected TV, which Clean up opens on. */
+  applied?: boolean
 }
 
 export interface DebloatEntry {

@@ -2,7 +2,7 @@
 // tools/disable.sh, tools/recovery.py and tools/restore.sh, with the same guards and the same record
 // format in ~/.cleanyourtv/, so either tool can undo what the other did.
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync, openSync, fsyncSync, closeSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync, openSync, fsyncSync, closeSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { paths } from './paths'
@@ -229,7 +229,30 @@ export function lists(probe: Probe | undefined): DebloatListSummary[] {
       })
     }
   }
-  return [{ id: 'custom', title: t('My TV is not listed: pick from packages other TVs disable'), score: 0 }, ...out]
+  const withCustom = [{ id: 'custom', title: t('My TV is not listed: pick from packages other TVs disable'), score: 0 }, ...out]
+  const last = probe ? lastApplied(probe) : undefined
+  return last ? withCustom.map((l) => (l.id === last ? { ...l, applied: true } : l)) : withCustom
+}
+
+/**
+ * The list applied last on this TV and not restored since, so Clean up opens on it instead of the closest
+ * match (#199). The newest of its saved list and restore record says when.
+ */
+function lastApplied(probe: Probe): string | undefined {
+  let best: { id: string; at: number } | undefined
+  for (const listId of ['custom', ...upstreamLists().map((l) => l.id)]) {
+    try {
+      const file = savedListPath(listId, probe)
+      if (!existsSync(file)) continue
+      const { path, record } = findRecord(file, probe.host, probe.device || undefined)
+      if (!record || existsSync(restoredMark(path))) continue
+      const at = Math.max(statSync(file).mtimeMs, existsSync(path) ? statSync(path).mtimeMs : 0)
+      if (!best || at > best.at) best = { id: listId, at }
+    } catch {
+      // another device's record at this address: not this TV's clean-up
+    }
+  }
+  return best?.id
 }
 
 /** The list's own title, and the other model it fits. */

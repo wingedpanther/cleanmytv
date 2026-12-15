@@ -1602,5 +1602,7 @@
   "Another launcher also claims Home, so the TV may ask which one to use when you press Home. Pick CleanMyTV Home, then Always.": "Домашний экран заявляет ещё один лаунчер, поэтому при нажатии «Домой» телевизор может спросить, какой использовать. Выберите CleanMyTV Home, затем «Всегда».",
   "CleanMyTV Home is Home now. This TV has more than one user profile, and its remote's app buttons stop working with Google TV's launcher off, so it stays on. After a Home press CleanMyTV Home comes back in front a moment later.": "Теперь CleanMyTV Home — главный экран. На этом телевизоре больше одного профиля пользователя, и кнопки приложений на пульте перестают работать, когда лаунчер Google TV выключен, поэтому он остаётся включённым. После нажатия «Домой» CleanMyTV Home через мгновение снова выходит вперёд.",
   "This TV has more than one user profile, and its remote's app buttons stop working with Google TV's launcher off, so it stays on.": "На этом телевизоре больше одного профиля пользователя, и кнопки приложений на пульте перестают работать, когда лаунчер Google TV выключен, поэтому он остаётся включённым.",
-  "Kept on: {pkgs}. This TV needs Google TV's launcher, so it stays on.": "Остаётся включённым: {pkgs}. Этому телевизору нужен лаунчер Google TV, поэтому он остаётся включённым."
+  "Kept on: {pkgs}. This TV needs Google TV's launcher, so it stays on.": "Остаётся включённым: {pkgs}. Этому телевизору нужен лаунчер Google TV, поэтому он остаётся включённым.",
+  "From {list}:": "Из {list}:",
+  "your own picks": "вашего собственного выбора"
 }

@@ -35,7 +35,8 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
   const [showAdvanced, setShowAdvanced] = useState(false)
   /** Packages this app switched off on this TV, with any list, that are on again. */
   const [back, setBack] = useState<CameBack[]>([])
-  const backPkgs = back.flatMap((b) => b.packages)
+  const backPkgs = [...new Set(back.flatMap((b) => b.packages))]
+  const listName = (id: string): string => (id === 'custom' ? t('your own picks') : lists?.find((l) => l.id === id)?.title ?? id)
 
   const refreshBack = (): void => {
     window.cytv.cameBack().then(setBack, () => setBack([]))
@@ -48,8 +49,9 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
     // Keep the order lists() gives: matches, then the TV's own brand, with "My TV is not listed" on top.
     window.cytv.lists().then((l) => {
       setLists(l)
-      const best = l.find((x) => x.score > 0)
-      if (best) setListId(best.id)
+      // The list applied last on this TV comes first, so its ticks are the ones you see (#199).
+      const pick = l.find((x) => x.applied) ?? l.find((x) => x.score > 0)
+      if (pick) setListId(pick.id)
     }, (e) => setListsError(errorText(e)))
   }
   useEffect(readLists, [status.host]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -226,7 +228,11 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
       {backPkgs.length > 0 && (
         <div className="notice warn">
           <b>{t('{n} {n|app|apps} came back on, probably after a system update.', { n: backPkgs.length })}</b>
-          <div className="small mono" style={{ marginTop: 6 }}>{backPkgs.join(', ')}</div>
+          {back.map((b) => (
+            <div key={b.listId} className="small" style={{ marginTop: 6 }}>
+              {t('From {list}:', { list: listName(b.listId) })} <span className="mono">{b.packages.join(', ')}</span>
+            </div>
+          ))}
           <div style={{ marginTop: 10 }}>
             <ActionButton phase={backPhase} label={t('Switch them off again')} busyLabel={t('Switching off')} doneLabel={t('Off again')} disabled={busy} onClick={() => void switchBackOff()} />
           </div>

@@ -138,9 +138,13 @@ describe('talking to a TV', () => {
     expect(record.packages['com.sony.dtv.alreadyoff']).toBe('disabled')
     expect(record.home).toBe('com.google.android.tvlauncher/.MainActivity')
     expect(record.settings.window_animation_scale).toBe('0.5')
+    // Clean up opens on the list applied last on this TV, until it's restored (#199).
+    const applied = (): string[] => D.lists(T.getStatus().probe).filter((l) => l.applied).map((l) => l.id)
+    expect(applied()).toEqual(['custom'])
 
     const res = await D.restore('custom')
     expect(res.ok).toBe(true)
+    expect(applied()).toEqual([])
     expect(tv.packages.get('com.sony.dtv.promos')).toBe('enabled')
     expect(tv.packages.get('com.sony.dtv.alreadyoff')).toBe('disabled')   // it was off before cleanup
     expect(tv.commands).toContain('settings put global window_animation_scale 0.5')
