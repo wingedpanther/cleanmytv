@@ -18,11 +18,11 @@ import kotlinx.coroutines.delay
 object Find {
     @Volatile var target: String? = null
 
-    /** "Layout: Shelf, Split or Rail" finds the "Layout" control; case and spacing don't matter. */
+    /** "Layout: Shelf, Split or Rail" finds the "Layout" control; case and spacing don't matter, nor French's space before the colon. */
     fun matches(target: String?, label: String): Boolean {
         val t = target?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return false
         val l = label.trim().lowercase().takeIf { it.isNotEmpty() } ?: return false
-        return t == l || t.startsWith("$l:") || l.startsWith(t)
+        return t == l || t.startsWith("$l:") || t.startsWith("$l :") || l.startsWith(t)
     }
 }
 
