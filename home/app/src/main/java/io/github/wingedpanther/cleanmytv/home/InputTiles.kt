@@ -29,7 +29,30 @@ object InputTiles {
     fun idFor(ctx: Context, pkg: String): String? = tvInputs(ctx).firstOrNull { key(it.first) == pkg }?.first
 
     fun apps(ctx: Context): List<TvApp> = tvInputs(ctx).map { (id, name) ->
-        TvApp(key(id), name, banner(name).asImageBitmap(), banner = true, launch = intent(ctx, id), colour = TILE.toInt())
+        TvApp(key(id), name, banner(name).asImageBitmap(), banner = true, launch = intent(ctx, id), colour = TILE.toInt(),
+            glyph = logo(name)?.let { IconArt.drawn(ctx, it) })
+    }
+
+    /**
+     * The mark Mono and Duotone draw for an input, from the name the TV gives it ("PS5", "Xbox Series X"): the
+     * device's own where the drawn set has it, a controller for other consoles, else an HDMI plug. The tuner and
+     * the analogue inputs keep the name's first letter, which every input showed before (#206).
+     */
+    fun logo(name: String): String? {
+        val n = name.lowercase()
+        return "input." + when {
+            Regex("playstation|\\bps ?[2-5]\\b").containsMatchIn(n) -> "playstation"
+            Regex("nintendo|\\bswitch\\b").containsMatchIn(n) -> "nintendoswitch"
+            Regex("steam ?deck").containsMatchIn(n) -> "steamdeck"
+            Regex("xbox|console|gaming|\\bgame").containsMatchIn(n) -> "gamepad"
+            Regex("apple ?tv").containsMatchIn(n) -> "appletv"
+            "roku" in n -> "roku"
+            "chromecast" in n -> "chromecast"
+            Regex("shield|nvidia").containsMatchIn(n) -> "nvidia"
+            Regex("fire ?tv").containsMatchIn(n) -> "amazonfiretv"
+            Regex("\\b(tv|atv|dtv|dvb|tuner|antenna|aerial|cable|av|composite|component|vga|scart)\\b").containsMatchIn(n) -> return null
+            else -> "hdmi"
+        }
     }
 
     /** For the desktop app's editor: the same tiles, names only. */

@@ -48,6 +48,10 @@ object IconArt {
             ?: fromFlat(icon.toBitmap(size, size))
     }.getOrNull()
 
+    /** A logo from the drawn set by its key, for tiles that aren't apps, like an input's console mark. */
+    fun drawn(ctx: Context, key: String, size: Int = SIZE): Glyph? =
+        runCatching { drawnSet(ctx)[key]?.let { (path, hex) -> fromPath(path, hex, size) } }.getOrNull()
+
     private fun fromPath(data: String, hex: Int, size: Int): Glyph? {
         val path = PathParser.createPathFromPathData(data)
         val bmp = createBitmap(size, size)
