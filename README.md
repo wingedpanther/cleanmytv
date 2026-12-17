@@ -15,23 +15,17 @@ Questions, help and home-screen setups: join the **[CleanMyTV Discord](https://d
 Bugs and feature requests go to [GitHub issues](https://github.com/wingedpanther/cleanmytv/issues).
 If CleanMyTV made your TV nicer to use, you can [buy me a coffee](https://buymeacoffee.com/wingedpanther).
 
-### New in 0.15.3
+### New in 0.15.4
 
-More lists, a second way to start the screensaver, and fixes for TVs that keep Google TV's launcher on.
-CleanMyTV Home is now 1.13.75.
+French, logos for input tiles, and Clean up remembers the list you used. CleanMyTV Home is now 1.13.77.
 
-- **Lists for 76 more TVs:** Clean up now has lists for 548 TVs from 149 brands.
-- **Screensaver:** when the TV ignores Home's usual way to start it, Home tries TV Settings' own sleep action
-  before saying it couldn't.
-- **Grid (#203):** the first row in an app block shows its whole focus outline.
-- **Google TV's launcher kept on:** Assistant results and Google TV screens you open stay up, and Home comes
-  back in front if that launcher restarts its home screen.
-- **Android's chooser:** when another launcher also claims Home, the Home screen step keeps the handover and
-  tells you to pick CleanMyTV Home, then Always.
-- **Skyworth and Coocaa TVs with a second user profile:** Google TV's launcher stays on, since the remote's
-  app buttons crash without it. If an earlier run switched it off, the Home screen step turns it back on.
-- **Apps on USB storage** show up on Home as soon as the drive mounts. Amlogic's `mboxlauncher` is known as a
-  stock launcher.
+- **French (#207):** CleanMyTV Home and the desktop app now speak French, thanks to KThM.
+- **Input tiles in mono and duotone (#206):** PlayStation, Nintendo Switch, Apple TV, Fire TV, Roku, Chromecast
+  and SHIELD get their own logo, Xbox and other consoles a controller, and other HDMI inputs an HDMI plug.
+- **HBO Max (#206)** shows the HBO logo in mono and duotone.
+- **Clean up (#199)** opens on the list you applied last on this TV, and "came back on" says which list each
+  app came from.
+- **HBO Max, SBS On Demand and 9Now** are left to you in Clean up, like the other streaming apps.
 
 Older releases: the [changelog](docs/CHANGELOG.md) or the [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 

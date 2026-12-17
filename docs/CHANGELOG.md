@@ -4,6 +4,24 @@ What changed in each CleanMyTV release, newest first. The latest one is at the t
 [README](../README.md), and every release with its downloads is on the
 [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 
+## 0.15.3
+
+More lists, a second way to start the screensaver, and fixes for TVs that keep Google TV's launcher on.
+CleanMyTV Home is now 1.13.75.
+
+- **Lists for 76 more TVs:** Clean up now has lists for 548 TVs from 149 brands.
+- **Screensaver:** when the TV ignores Home's usual way to start it, Home tries TV Settings' own sleep action
+  before saying it couldn't.
+- **Grid (#203):** the first row in an app block shows its whole focus outline.
+- **Google TV's launcher kept on:** Assistant results and Google TV screens you open stay up, and Home comes
+  back in front if that launcher restarts its home screen.
+- **Android's chooser:** when another launcher also claims Home, the Home screen step keeps the handover and
+  tells you to pick CleanMyTV Home, then Always.
+- **Skyworth and Coocaa TVs with a second user profile:** Google TV's launcher stays on, since the remote's
+  app buttons crash without it. If an earlier run switched it off, the Home screen step turns it back on.
+- **Apps on USB storage** show up on Home as soon as the drive mounts. Amlogic's `mboxlauncher` is known as a
+  stock launcher.
+
 ## 0.15.2
 
 Fixes for this week's reports from GitHub and Discord, and lists for five more TVs. CleanMyTV Home is now
