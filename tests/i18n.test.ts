@@ -105,7 +105,7 @@ describe('the languages', () => {
   })
 
   it("follow the computer's language, English when the app doesn't speak it", () => {
-    expect(['ru-RU', 'de_AT', 'de', 'DE-de', 'es-MX', 'fr-FR', '', undefined].map(langOf)).toEqual(['ru', 'de', 'de', 'de', 'es', 'en', 'en', 'en'])
+    expect(['ru-RU', 'de_AT', 'de', 'DE-de', 'es-MX', 'fr-FR', 'it-IT', '', undefined].map(langOf)).toEqual(['ru', 'de', 'de', 'de', 'es', 'fr', 'en', 'en', 'en'])
   })
 })
 

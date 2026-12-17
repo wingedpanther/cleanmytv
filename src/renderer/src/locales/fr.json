@@ -1602,5 +1602,7 @@
   "Another launcher also claims Home, so the TV may ask which one to use when you press Home. Pick CleanMyTV Home, then Always.": "Un autre lanceur revendique également l'accueil ; le téléviseur peut donc vous demander lequel utiliser lorsque vous appuyez sur Accueil. Sélectionnez CleanMyTV Home, puis Toujours.",
   "CleanMyTV Home is Home now. This TV has more than one user profile, and its remote's app buttons stop working with Google TV's launcher off, so it stays on. After a Home press CleanMyTV Home comes back in front a moment later.": "CleanMyTV Home est désormais l'accueil. Ce téléviseur comporte plusieurs profils utilisateur et les boutons d'applis de sa télécommande cessent de fonctionner si le lanceur Google TV est désactivé ; il reste donc actif. Après un appui sur Accueil, CleanMyTV Home revient au premier plan un instant plus tard.",
   "This TV has more than one user profile, and its remote's app buttons stop working with Google TV's launcher off, so it stays on.": "Ce téléviseur comporte plusieurs profils utilisateur et les boutons d'applis de sa télécommande cessent de fonctionner si le lanceur Google TV est désactivé ; il reste donc actif.",
-  "Kept on: {pkgs}. This TV needs Google TV's launcher, so it stays on.": "Conservés actifs : {pkgs}. Ce téléviseur a besoin du lanceur Google TV ; il reste donc actif."
+  "Kept on: {pkgs}. This TV needs Google TV's launcher, so it stays on.": "Conservés actifs : {pkgs}. Ce téléviseur a besoin du lanceur Google TV ; il reste donc actif.",
+  "From {list}:": "De {list} :",
+  "your own picks": "votre propre sélection"
 }
