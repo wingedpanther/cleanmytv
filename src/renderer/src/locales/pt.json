@@ -1604,5 +1604,6 @@
   "This TV has more than one user profile, and its remote's app buttons stop working with Google TV's launcher off, so it stays on.": "Esta TV tem mais de um perfil de usuário, e os botões de apps do controle param de funcionar com o launcher da Google TV desativado, por isso ele fica ativado.",
   "Kept on: {pkgs}. This TV needs Google TV's launcher, so it stays on.": "Fica ativado: {pkgs}. Esta TV precisa do launcher da Google TV, por isso ele fica ativado.",
   "From {list}:": "De {list}:",
-  "your own picks": "sua própria seleção"
+  "your own picks": "sua própria seleção",
+  "Real sky": "Céu real"
 }

@@ -1604,5 +1604,6 @@
   "This TV has more than one user profile, and its remote's app buttons stop working with Google TV's launcher off, so it stays on.": "На этом телевизоре больше одного профиля пользователя, и кнопки приложений на пульте перестают работать, когда лаунчер Google TV выключен, поэтому он остаётся включённым.",
   "Kept on: {pkgs}. This TV needs Google TV's launcher, so it stays on.": "Остаётся включённым: {pkgs}. Этому телевизору нужен лаунчер Google TV, поэтому он остаётся включённым.",
   "From {list}:": "Из {list}:",
-  "your own picks": "вашего собственного выбора"
+  "your own picks": "вашего собственного выбора",
+  "Real sky": "Настоящее небо"
 }

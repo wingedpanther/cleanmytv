@@ -120,8 +120,13 @@ private val GLASS_Y = 27.dp
 private val GLASS_DROP = Shadow(radius = 30.dp, color = Color.Black, offset = DpOffset(0.dp, 17.dp), alpha = 0.55f)
 /** Over the owner's photo, white glass vanishes: the tray and tiles turn to dark glass with the same edge. */
 internal val LocalGlassOnPhoto = compositionLocalOf { false }
-private val PHOTO_TRAY = Color.Black.copy(alpha = 0.38f)
-private val PHOTO_TILE = Color.Black.copy(alpha = 0.30f)
+private val PHOTO_TRAY_DARK = Color.Black.copy(alpha = 0.38f)
+private val PHOTO_TILE_DARK = Color.Black.copy(alpha = 0.30f)
+/** Over the Real sky the dark glass is the night's own blue-black, rgba(8,12,22,0.36) (Y7). */
+internal val LocalGlassOnSky = compositionLocalOf { false }
+private val SKY_GLASS = Color(8, 12, 22, 92)
+private val PHOTO_TRAY: Color @androidx.compose.runtime.Composable @androidx.compose.runtime.ReadOnlyComposable get() = if (LocalGlassOnSky.current) SKY_GLASS else PHOTO_TRAY_DARK
+private val PHOTO_TILE: Color @androidx.compose.runtime.Composable @androidx.compose.runtime.ReadOnlyComposable get() = if (LocalGlassOnSky.current) SKY_GLASS else PHOTO_TILE_DARK
 /** Control centre's glass: lighter than the tiles behind it, nearly opaque, with a white hairline. */
 private val GLASS_SHEET = Color(0xF03B404C)
 private val GLASS_SHEET_EDGE = Color.White.copy(alpha = 0.24f)
@@ -210,8 +215,8 @@ internal fun GlassTile(
  * headline says so and the tray shows the picked-up app raised and tilted.
  */
 @Composable
-internal fun GlassLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (QuickAction) -> Unit, onAllApps: () -> Unit, moving: Moving?, seen: Int, onPhoto: Boolean) {
-    CompositionLocalProvider(LocalGlassOnPhoto provides onPhoto) { GlassHome(home, ui, quick, onQuick, onAllApps, moving, seen) }
+internal fun GlassLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (QuickAction) -> Unit, onAllApps: () -> Unit, moving: Moving?, seen: Int, onPhoto: Boolean, onSky: Boolean = false) {
+    CompositionLocalProvider(LocalGlassOnPhoto provides onPhoto, LocalGlassOnSky provides onSky) { GlassHome(home, ui, quick, onQuick, onAllApps, moving, seen) }
 }
 
 @Composable

@@ -88,7 +88,9 @@ data class HomeConfig(
     val gridBlocks: List<GridBlock> = GridBlocks.DEFAULT, // Grid: where each block sits, as arranged in the desktop app
     val cardIcons: Boolean = true, // Carousel and Fan: the app's banner or icon on each card; off, a plain colour
     val glassBanners: Boolean = false, // Glass's dock and All apps show banners instead of name tiles
-    val glassBackdrop: String = "slate", // Glass over its own slate, or over the owner's wallpaper ("wallpaper")
+    val glassBackdrop: String = "slate", // Glass over its own slate, the owner's wallpaper ("wallpaper"), or the real sky ("sky")
+    val skyDebugHour: Double = -1.0, // Real sky: show this hour of today instead of now (Y10); below 0 is off
+    val skyDebugWeather: String = "", // Real sky: clear, cloudy, overcast, rain or snow instead of the reading (Y10)
     val glassHeadline: Boolean = true, // Glass shows the focused app's name big; a continue-watching headline shows either way
     // Icons: "banner" is the app's own TV banner; the rest redraw every app's logo the same way
     val iconStyle: String = "banner", // banner, colour, mono, duo
@@ -226,6 +228,8 @@ data class HomeConfig(
         .put("grid_blocks", GridBlocks.json(gridBlocks))
         .put("glass_backdrop", glassBackdrop)
         .put("glass_headline", glassHeadline)
+        .put("sky_debug_hour", skyDebugHour)
+        .put("sky_debug_weather", skyDebugWeather)
         .put("glass_backdrop_v", 2) // see ConfigStore.load
         .put("icon_style", iconStyle)
         .put("tile_shape", tileShape)
@@ -425,7 +429,9 @@ data class HomeConfig(
                 glassBanners = bool("glass_banners", base.glassBanners),
                 cardIcons = bool("card_icons", base.cardIcons),
                 gridBlocks = GridBlocks.parse(o.optJSONArray("grid_blocks")) ?: base.gridBlocks,
-                glassBackdrop = choice("glass_backdrop", base.glassBackdrop, setOf("wallpaper", "slate")),
+                glassBackdrop = choice("glass_backdrop", base.glassBackdrop, setOf("wallpaper", "slate", "sky")),
+                skyDebugHour = real("sky_debug_hour", base.skyDebugHour, 24.0),
+                skyDebugWeather = if (o.has("sky_debug_weather")) o.optString("sky_debug_weather").takeIf { it.isEmpty() || it in Sky.DEBUG_WEATHER_NAMES } ?: base.skyDebugWeather else base.skyDebugWeather,
                 glassHeadline = bool("glass_headline", base.glassHeadline),
                 iconStyle = choice("icon_style", base.iconStyle, setOf("banner", "colour", "mono", "duo")),
                 tileShape = choice("tile_shape", base.tileShape, setOf("wide", "square", "squircle", "round")),

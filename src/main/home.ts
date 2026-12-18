@@ -55,7 +55,7 @@ const CHOICES = {
   idle_style: ['corner', 'center', 'photos'],
   wifi_security: ['WPA', 'WEP', 'nopass'],
   font: ['default', 'condensed', 'serif', 'casual'],
-  glass_backdrop: ['wallpaper', 'slate']
+  glass_backdrop: ['wallpaper', 'slate', 'sky']
 } as const
 
 const LISTS = {
