@@ -15,17 +15,19 @@ Questions, help and home-screen setups: join the **[CleanMyTV Discord](https://d
 Bugs and feature requests go to [GitHub issues](https://github.com/wingedpanther/cleanmytv/issues).
 If CleanMyTV made your TV nicer to use, you can [buy me a coffee](https://buymeacoffee.com/wingedpanther).
 
-### New in 0.15.4
+### New in 0.15.5
 
-French, logos for input tiles, and Clean up remembers the list you used. CleanMyTV Home is now 1.13.77.
+Ukrainian, a real sky behind Glass, day and night looks that follow the sun, and an optional daily check for
+apps that came back on. CleanMyTV Home is now 1.13.79.
 
-- **French (#207):** CleanMyTV Home and the desktop app now speak French, thanks to KThM.
-- **Input tiles in mono and duotone (#206):** PlayStation, Nintendo Switch, Apple TV, Fire TV, Roku, Chromecast
-  and SHIELD get their own logo, Xbox and other consoles a controller, and other HDMI inputs an HDMI plug.
-- **HBO Max (#206)** shows the HBO logo in mono and duotone.
-- **Clean up (#199)** opens on the list you applied last on this TV, and "came back on" says which list each
-  app came from.
-- **HBO Max, SBS On Demand and 9Now** are left to you in Clean up, like the other streaming apps.
+- **Ukrainian (#214):** CleanMyTV Home and the desktop app now speak Ukrainian, thanks to shoorik007.
+- **Real sky:** a third Glass backdrop with the sun, moon, stars and weather for your time and place.
+- **Day and night looks** can switch at sunrise and sunset at your weather place.
+- **Continue watching (#171):** hold OK on an app's tile to leave that app out of the row.
+- **Check my TVs once a day:** an optional switch in Clean up that tells you when a system update switched
+  apps back on.
+- **Send a report** is on the Activity bar and next to Restore in Something broke (#209).
+- **Haier TVs (#210):** Clean up warns about Haier's app manager, which switches apps back on at every start.
 
 Older releases: the [changelog](docs/CHANGELOG.md) or the [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 

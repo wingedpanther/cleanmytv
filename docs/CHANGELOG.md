@@ -4,6 +4,18 @@ What changed in each CleanMyTV release, newest first. The latest one is at the t
 [README](../README.md), and every release with its downloads is on the
 [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 
+## 0.15.4
+
+French, logos for input tiles, and Clean up remembers the list you used. CleanMyTV Home is now 1.13.77.
+
+- **French (#207):** CleanMyTV Home and the desktop app now speak French, thanks to KThM.
+- **Input tiles in mono and duotone (#206):** PlayStation, Nintendo Switch, Apple TV, Fire TV, Roku, Chromecast
+  and SHIELD get their own logo, Xbox and other consoles a controller, and other HDMI inputs an HDMI plug.
+- **HBO Max (#206)** shows the HBO logo in mono and duotone.
+- **Clean up (#199)** opens on the list you applied last on this TV, and "came back on" says which list each
+  app came from.
+- **HBO Max, SBS On Demand and 9Now** are left to you in Clean up, like the other streaming apps.
+
 ## 0.15.3
 
 More lists, a second way to start the screensaver, and fixes for TVs that keep Google TV's launcher on.
