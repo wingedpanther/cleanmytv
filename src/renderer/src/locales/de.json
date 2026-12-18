@@ -1614,5 +1614,14 @@
   "Show them again": "Wieder anzeigen",
   "If Restore fixes it, send a report with a GitHub issue. It shows which app the TV needs, so Clean up can leave it on for everyone.": "Wenn „Wiederherstellen“ es behebt, sende einen Bericht mit einem GitHub-Issue. Er zeigt, welche App der Fernseher braucht, damit „Bereinigen“ sie für alle anlässt.",
   "Haier's app manager": "Haiers App-Manager",
-  "{pkg} is on. On Haier TVs it turns switched-off apps back on at every start, so tick it in the list too or the rest come back after a restart.": "{pkg} ist an. Auf Haier-Fernsehern schaltet er ausgeschaltete Apps bei jedem Start wieder ein. Hake ihn in der Liste mit an, sonst kommt der Rest nach einem Neustart zurück."
+  "{pkg} is on. On Haier TVs it turns switched-off apps back on at every start, so tick it in the list too or the rest come back after a restart.": "{pkg} ist an. Auf Haier-Fernsehern schaltet er ausgeschaltete Apps bei jedem Start wieder ein. Hake ihn in der Liste mit an, sonst kommt der Rest nach einem Neustart zurück.",
+  "{n} {n|app|apps} came back on {tv}": "{n} {n|App ist|Apps sind} auf {tv} wieder an",
+  "Probably after a system update. Open CleanMyTV, connect to the TV and press Switch them off again in Clean up.": "Vermutlich nach einem Systemupdate. Öffne CleanMyTV, verbinde dich mit dem Fernseher und drücke in „Bereinigen“ auf „Wieder ausschalten“.",
+  "Open CleanMyTV": "CleanMyTV öffnen",
+  "Quit": "Beenden",
+  "Check my TVs once a day": "Meine Fernseher einmal am Tag prüfen",
+  "A system update can switch apps back on. Once a day CleanMyTV looks at each TV it knows and tells you if that happened. It changes nothing by itself.": "Ein Systemupdate kann Apps wieder einschalten. Einmal am Tag schaut CleanMyTV bei jedem bekannten Fernseher nach und sagt dir, wenn das passiert ist. Es ändert nichts von selbst.",
+  "Leave CleanMyTV running with its window closed, without quitting it.": "Lass CleanMyTV mit geschlossenem Fenster laufen, ohne es zu beenden.",
+  "It starts with Windows and stays in the tray with its window closed.": "Es startet mit Windows und bleibt bei geschlossenem Fenster im Infobereich.",
+  "It stays in the tray with its window closed.": "Es bleibt bei geschlossenem Fenster im Infobereich."
 }

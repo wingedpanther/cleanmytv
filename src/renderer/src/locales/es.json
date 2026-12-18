@@ -1614,5 +1614,14 @@
   "Show them again": "Volver a mostrarlas",
   "If Restore fixes it, send a report with a GitHub issue. It shows which app the TV needs, so Clean up can leave it on for everyone.": "Si «Restaurar» lo arregla, envía un informe con un issue de GitHub. Muestra qué app necesita la TV, para que «Limpieza» la deje encendida para todos.",
   "Haier's app manager": "el gestor de apps de Haier",
-  "{pkg} is on. On Haier TVs it turns switched-off apps back on at every start, so tick it in the list too or the rest come back after a restart.": "{pkg} está encendido. En las TV Haier vuelve a encender las apps apagadas en cada arranque, así que márcalo también en la lista o el resto vuelve tras reiniciar."
+  "{pkg} is on. On Haier TVs it turns switched-off apps back on at every start, so tick it in the list too or the rest come back after a restart.": "{pkg} está encendido. En las TV Haier vuelve a encender las apps apagadas en cada arranque, así que márcalo también en la lista o el resto vuelve tras reiniciar.",
+  "{n} {n|app|apps} came back on {tv}": "{n} {n|app se ha vuelto a activar|apps se han vuelto a activar} en {tv}",
+  "Probably after a system update. Open CleanMyTV, connect to the TV and press Switch them off again in Clean up.": "Probablemente tras una actualización del sistema. Abre CleanMyTV, conéctate a la TV y pulsa «Volver a desactivarlos» en «Limpieza».",
+  "Open CleanMyTV": "Abrir CleanMyTV",
+  "Quit": "Salir",
+  "Check my TVs once a day": "Revisar mis TV una vez al día",
+  "A system update can switch apps back on. Once a day CleanMyTV looks at each TV it knows and tells you if that happened. It changes nothing by itself.": "Una actualización del sistema puede volver a activar apps. Una vez al día CleanMyTV revisa cada TV que conoce y te avisa si pasó. No cambia nada por su cuenta.",
+  "Leave CleanMyTV running with its window closed, without quitting it.": "Deja CleanMyTV abierto con la ventana cerrada, sin salir de la app.",
+  "It starts with Windows and stays in the tray with its window closed.": "Se abre con Windows y se queda en la bandeja con la ventana cerrada.",
+  "It stays in the tray with its window closed.": "Se queda en la bandeja con la ventana cerrada."
 }

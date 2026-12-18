@@ -1614,5 +1614,14 @@
   "Show them again": "Les remontrer",
   "If Restore fixes it, send a report with a GitHub issue. It shows which app the TV needs, so Clean up can leave it on for everyone.": "Si « Restaurer » règle le problème, envoyez un rapport dans une issue GitHub. Il montre de quelle appli la TV a besoin, pour que « Nettoyage » la laisse active pour tout le monde.",
   "Haier's app manager": "le gestionnaire d'applis de Haier",
-  "{pkg} is on. On Haier TVs it turns switched-off apps back on at every start, so tick it in the list too or the rest come back after a restart.": "{pkg} est actif. Sur les TV Haier, il réactive les applis désactivées à chaque démarrage : cochez-le aussi dans la liste, sinon le reste revient après un redémarrage."
+  "{pkg} is on. On Haier TVs it turns switched-off apps back on at every start, so tick it in the list too or the rest come back after a restart.": "{pkg} est actif. Sur les TV Haier, il réactive les applis désactivées à chaque démarrage : cochez-le aussi dans la liste, sinon le reste revient après un redémarrage.",
+  "{n} {n|app|apps} came back on {tv}": "{n} {n|appli s'est réactivée|applis se sont réactivées} sur {tv}",
+  "Probably after a system update. Open CleanMyTV, connect to the TV and press Switch them off again in Clean up.": "Sans doute après une mise à jour système. Ouvrez CleanMyTV, connectez-vous à la TV et appuyez sur « Les désactiver à nouveau » dans « Nettoyage ».",
+  "Open CleanMyTV": "Ouvrir CleanMyTV",
+  "Quit": "Quitter",
+  "Check my TVs once a day": "Vérifier mes TV une fois par jour",
+  "A system update can switch apps back on. Once a day CleanMyTV looks at each TV it knows and tells you if that happened. It changes nothing by itself.": "Une mise à jour système peut réactiver des applis. Une fois par jour, CleanMyTV vérifie chaque TV qu'il connaît et vous prévient si c'est arrivé. Il ne change rien de lui-même.",
+  "Leave CleanMyTV running with its window closed, without quitting it.": "Laissez CleanMyTV ouvert avec sa fenêtre fermée, sans le quitter.",
+  "It starts with Windows and stays in the tray with its window closed.": "Il démarre avec Windows et reste dans la zone de notification, fenêtre fermée.",
+  "It stays in the tray with its window closed.": "Il reste dans la zone de notification, fenêtre fermée."
 }

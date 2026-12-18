@@ -1614,5 +1614,14 @@
   "Show them again": "Показать снова",
   "If Restore fixes it, send a report with a GitHub issue. It shows which app the TV needs, so Clean up can leave it on for everyone.": "Если «Восстановить» помогло, отправьте отчёт в issue на GitHub. Он покажет, какое приложение нужно телевизору, и «Очистка» будет оставлять его включённым у всех.",
   "Haier's app manager": "менеджер приложений Haier",
-  "{pkg} is on. On Haier TVs it turns switched-off apps back on at every start, so tick it in the list too or the rest come back after a restart.": "{pkg} включён. На телевизорах Haier он снова включает выключенные приложения при каждом запуске, поэтому отметьте его в списке тоже, иначе остальные вернутся после перезагрузки."
+  "{pkg} is on. On Haier TVs it turns switched-off apps back on at every start, so tick it in the list too or the rest come back after a restart.": "{pkg} включён. На телевизорах Haier он снова включает выключенные приложения при каждом запуске, поэтому отметьте его в списке тоже, иначе остальные вернутся после перезагрузки.",
+  "{n} {n|app|apps} came back on {tv}": "{tv}: {n} {n|приложение снова включено|приложения снова включены|приложений снова включены}",
+  "Probably after a system update. Open CleanMyTV, connect to the TV and press Switch them off again in Clean up.": "Вероятно, после обновления системы. Откройте CleanMyTV, подключитесь к телевизору и нажмите «Отключить их снова» в разделе «Очистка».",
+  "Open CleanMyTV": "Открыть CleanMyTV",
+  "Quit": "Выйти",
+  "Check my TVs once a day": "Проверять мои телевизоры раз в день",
+  "A system update can switch apps back on. Once a day CleanMyTV looks at each TV it knows and tells you if that happened. It changes nothing by itself.": "Обновление системы может снова включить приложения. Раз в день CleanMyTV проверяет каждый знакомый телевизор и сообщает, если это случилось. Сам он ничего не меняет.",
+  "Leave CleanMyTV running with its window closed, without quitting it.": "Оставьте CleanMyTV работать с закрытым окном, не выходя из него.",
+  "It starts with Windows and stays in the tray with its window closed.": "Он запускается вместе с Windows и остаётся в области уведомлений, когда окно закрыто.",
+  "It stays in the tray with its window closed.": "Он остаётся в области уведомлений, когда окно закрыто."
 }

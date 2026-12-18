@@ -1614,5 +1614,14 @@
   "Show them again": "Показати знову",
   "If Restore fixes it, send a report with a GitHub issue. It shows which app the TV needs, so Clean up can leave it on for everyone.": "Якщо «Відновити» допомогло, надішліть звіт в issue на GitHub. Він покаже, який застосунок потрібен телевізору, і «Очищення» залишатиме його увімкненим для всіх.",
   "Haier's app manager": "менеджер застосунків Haier",
-  "{pkg} is on. On Haier TVs it turns switched-off apps back on at every start, so tick it in the list too or the rest come back after a restart.": "{pkg} увімкнено. На телевізорах Haier він знову вмикає вимкнені застосунки під час кожного запуску, тож позначте його в списку теж, інакше решта повернеться після перезапуску."
+  "{pkg} is on. On Haier TVs it turns switched-off apps back on at every start, so tick it in the list too or the rest come back after a restart.": "{pkg} увімкнено. На телевізорах Haier він знову вмикає вимкнені застосунки під час кожного запуску, тож позначте його в списку теж, інакше решта повернеться після перезапуску.",
+  "{n} {n|app|apps} came back on {tv}": "{tv}: {n} {n|додаток знову ввімкнено|додатки знову ввімкнено|додатків знову ввімкнено}",
+  "Probably after a system update. Open CleanMyTV, connect to the TV and press Switch them off again in Clean up.": "Імовірно, після оновлення системи. Відкрийте CleanMyTV, підключіться до телевізора й натисніть «Вимкнути їх знову» в розділі «Очищення».",
+  "Open CleanMyTV": "Відкрити CleanMyTV",
+  "Quit": "Вийти",
+  "Check my TVs once a day": "Перевіряти мої телевізори раз на день",
+  "A system update can switch apps back on. Once a day CleanMyTV looks at each TV it knows and tells you if that happened. It changes nothing by itself.": "Оновлення системи може знову ввімкнути застосунки. Раз на день CleanMyTV перевіряє кожен відомий телевізор і повідомляє, якщо так сталося. Сам він нічого не змінює.",
+  "Leave CleanMyTV running with its window closed, without quitting it.": "Залиште CleanMyTV працювати із закритим вікном, не виходячи з нього.",
+  "It starts with Windows and stays in the tray with its window closed.": "Він запускається разом із Windows і лишається в області сповіщень, коли вікно закрите.",
+  "It stays in the tray with its window closed.": "Він лишається в області сповіщень, коли вікно закрите."
 }

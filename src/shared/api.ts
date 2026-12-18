@@ -740,6 +740,10 @@ export interface CytvApi {
   checkAdbClosed(host: string): Promise<{ closed: boolean; message: string }>
   /** Asks GitHub for a newer CleanMyTV: on the first call each launch, and whenever `force` is set; else from the last hour's answer. */
   checkUpdate(force?: boolean): Promise<UpdateInfo>
+  /** Whether the app checks each known TV once a day for apps that came back on. */
+  dailyCheck(): Promise<boolean>
+  /** Turns the daily check on or off; answers the new setting. */
+  setDailyCheck(on: boolean): Promise<boolean>
   /** Downloads the new version for this computer and checks it against the release's SHA256SUMS.txt. */
   downloadUpdate(): Promise<ApplyResult>
   /** Installs the downloaded version; the app quits and opens again. */

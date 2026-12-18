@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, session, shell, type SaveDialogOptions } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, Notification, session, shell, Tray, type SaveDialogOptions } from 'electron'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -33,6 +33,7 @@ import * as record from './record'
 import * as share from './sharelist'
 import * as checkup from './checkup'
 import * as broke from './broke'
+import * as daily from './dailycheck'
 import { englishOf, languageFromLocale, setLanguage, t, UiError } from './i18n'
 import type { CheckItem, ConnStatus, CytvApi, KnownTv } from '@shared/api'
 
@@ -51,6 +52,9 @@ interface Settings {
   /** Every TV connected before. With more than one, the app waits for the user to pick. */
   tvs?: KnownTv[]
   update?: UpdateCache
+  /** Check each TV once a day for apps that came back on, and keep running with the window closed. */
+  daily?: boolean
+  dailyState?: daily.DailyState
 }
 
 function readSettings(): Settings {
@@ -65,7 +69,10 @@ function writeSettings(s: Settings): void {
 const knownTvs = (): KnownTv[] => listTvs(readSettings())
 /** A TV that connected: remembered, and CleanMyTV Home told what stays switched off, in the background. */
 const remember = (host: string, st: ConnStatus): void => {
-  writeSettings(rememberTv(readSettings(), host, st))
+  const s = rememberTv(readSettings(), host, st)
+  // Connected by hand, so Allow is done: the daily check may try this TV again.
+  if (s.dailyState) s.dailyState = daily.connectedByHand(s.dailyState, { host, id: st.probe?.id, device: st.probe?.device, model: st.probe?.model })
+  writeSettings(s)
   void tellHome()
 }
 
@@ -354,7 +361,109 @@ const handlers: Omit<Handlers, 'onLog' | 'onProgress' | 'onStatus'> = {
   appSizes: () => storage.sizes(),
   removeUpdate: (pkg) => storage.removeUpdate(String(pkg ?? '')),
   key: (code) => system.key(code),
-  reboot: () => system.reboot()
+  reboot: () => system.reboot(),
+  dailyCheck: async () => !!readSettings().daily,
+  setDailyCheck: async (on) => {
+    writeSettings({ ...readSettings(), daily: on === true })
+    applyDaily()
+    return !!readSettings().daily
+  }
+}
+
+/** The window is up and showing: the owner is using the app, so the check doesn't connect behind their back. */
+const windowShown = (): boolean => !!win && !win.isDestroyed() && win.isVisible()
+
+function showWindow(): void {
+  if (!win || win.isDestroyed()) return createWindow()
+  if (win.isMinimized()) win.restore()
+  win.show()
+  win.focus()
+}
+
+/**
+ * Connects to a known TV for the check. A TV that shows the Allow prompt isn't waited on: the attempt stops
+ * there and the check leaves that TV alone until the owner connects to it from the app.
+ */
+async function quietConnect(tv: KnownTv): Promise<ConnStatus | null> {
+  let asked = false
+  const watch = setInterval(() => { if (T.getStatus().state === 'waiting-auth') { asked = true; T.disconnect() } }, 250)
+  try {
+    const s = await reconnect({ lastHost: tv.host, lastDevice: tv.device, lastModel: tv.model, lastId: tv.id }, { connect: T.connect, disconnect: T.disconnect, report: (x) => x })
+    return asked ? { state: 'waiting-auth', host: tv.host } : s
+  } finally {
+    clearInterval(watch)
+  }
+}
+
+const tvName = (tv: KnownTv): string => [tv.manufacturer, tv.model].filter(Boolean).join(' ') || tv.host
+
+const dailyDeps: daily.DailyDeps = {
+  tvs: knownTvs,
+  status: T.getStatus,
+  connect: quietConnect,
+  disconnect: T.disconnect,
+  cameBack: async () => [...new Set((await debloat.switchedOff()).back.flatMap((b) => b.packages))].sort(),
+  busy: (_tv, ours) => jobs > 0 || (windowShown() && !ours),
+  notify: (tv, pkgs) => {
+    log('daily', 'info', `${tvName(tv)}: on again: ${pkgs.join(', ')}`)
+    if (!Notification.isSupported()) return
+    const n = new Notification({
+      title: t('{n} {n|app|apps} came back on {tv}', { n: pkgs.length, tv: tvName(tv) }),
+      body: t('Probably after a system update. Open CleanMyTV, connect to the TV and press Switch them off again in Clean up.')
+    })
+    n.on('click', showWindow)
+    n.show()
+  },
+  load: () => readSettings().dailyState ?? daily.emptyState(),
+  save: (st) => writeSettings({ ...readSettings(), dailyState: st })
+}
+
+let dailyTimer: NodeJS.Timeout | null = null
+let dailyRunning = false
+let tray: Tray | null = null
+
+async function dailyRound(): Promise<void> {
+  if (dailyRunning || !readSettings().daily) return
+  dailyRunning = true
+  try {
+    await daily.runOnce(dailyDeps)
+  } catch (e) {
+    log('daily', 'warn', englishOf(e))
+  } finally {
+    dailyRunning = false
+  }
+}
+
+/**
+ * Starts or stops the check to match the setting. On Windows and Linux a tray icon keeps the app reachable
+ * with its window closed; a Mac keeps it in the Dock. Windows also starts it with the computer, window closed.
+ */
+function applyDaily(): void {
+  const on = !!readSettings().daily
+  if (on && !dailyTimer) {
+    dailyTimer = setInterval(() => void dailyRound(), daily.EVERY)
+    setTimeout(() => void dailyRound(), 2 * 60 * 1000)
+  }
+  if (!on && dailyTimer) {
+    clearInterval(dailyTimer)
+    dailyTimer = null
+  }
+  if (process.platform === 'win32' && app.isPackaged) app.setLoginItemSettings({ openAtLogin: on, args: ['--background'] })
+  if (process.platform === 'darwin') return
+  if (on && !tray) {
+    const icon = nativeImage.createFromPath(join(paths.resources, 'icon.png')).resize({ width: 16, height: 16 })
+    tray = new Tray(icon)
+    tray.setToolTip('CleanMyTV')
+    tray.setContextMenu(Menu.buildFromTemplate([
+      { label: t('Open CleanMyTV'), click: showWindow },
+      { label: t('Quit'), click: () => app.quit() }
+    ]))
+    tray.on('click', showWindow)
+  }
+  if (!on && tray) {
+    tray.destroy()
+    tray = null
+  }
 }
 
 function send(channel: string, value: unknown): void {
@@ -411,9 +520,7 @@ function createWindow(): void {
 // One copy at a time: two would race on the key file and on the same TV connection.
 const primary = app.requestSingleInstanceLock()
 if (!primary) app.quit()
-app.on('second-instance', () => {
-  if (win) { if (win.isMinimized()) win.restore(); win.focus() }
-})
+app.on('second-instance', showWindow)
 
 app.whenReady().then(() => {
   if (!primary) return
@@ -439,11 +546,15 @@ app.whenReady().then(() => {
       }
     })
   }
-  createWindow()
+  if (process.platform === 'win32') app.setAppUserModelId('io.github.wingedpanther.cleanmytv')
+  applyDaily()
+  // Started with Windows for the daily check: no window until the owner opens one from the tray.
+  if (!(process.argv.includes('--background') && readSettings().daily)) createWindow()
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow() })
 })
 
 app.on('window-all-closed', () => {
   T.disconnect()
-  if (process.platform !== 'darwin') app.quit()
+  // With the daily check on, the app stays running in the tray.
+  if (process.platform !== 'darwin' && !readSettings().daily) app.quit()
 })

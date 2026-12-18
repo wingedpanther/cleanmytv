@@ -1614,5 +1614,14 @@
   "Show them again": "Mostrar de novo",
   "If Restore fixes it, send a report with a GitHub issue. It shows which app the TV needs, so Clean up can leave it on for everyone.": "Se «Restaurar» resolver, envie um relatório num issue do GitHub. Ele mostra de que app a TV precisa, para que a «Limpeza» o deixe ligado para todos.",
   "Haier's app manager": "o gestor de apps da Haier",
-  "{pkg} is on. On Haier TVs it turns switched-off apps back on at every start, so tick it in the list too or the rest come back after a restart.": "{pkg} está ligado. Nas TVs Haier ele volta a ligar os apps desligados a cada arranque, por isso marque-o também na lista, ou o resto volta depois de reiniciar."
+  "{pkg} is on. On Haier TVs it turns switched-off apps back on at every start, so tick it in the list too or the rest come back after a restart.": "{pkg} está ligado. Nas TVs Haier ele volta a ligar os apps desligados a cada arranque, por isso marque-o também na lista, ou o resto volta depois de reiniciar.",
+  "{n} {n|app|apps} came back on {tv}": "{n} {n|app foi reativado|apps foram reativados} em {tv}",
+  "Probably after a system update. Open CleanMyTV, connect to the TV and press Switch them off again in Clean up.": "Provavelmente após uma atualização do sistema. Abra o CleanMyTV, ligue-se à TV e prima «Desativá-los novamente» em «Limpeza».",
+  "Open CleanMyTV": "Abrir o CleanMyTV",
+  "Quit": "Sair",
+  "Check my TVs once a day": "Verificar as minhas TVs uma vez por dia",
+  "A system update can switch apps back on. Once a day CleanMyTV looks at each TV it knows and tells you if that happened. It changes nothing by itself.": "Uma atualização do sistema pode voltar a ligar apps. Uma vez por dia o CleanMyTV verifica cada TV que conhece e avisa se isso aconteceu. Não muda nada sozinho.",
+  "Leave CleanMyTV running with its window closed, without quitting it.": "Deixe o CleanMyTV a correr com a janela fechada, sem o encerrar.",
+  "It starts with Windows and stays in the tray with its window closed.": "Abre com o Windows e fica na área de notificação com a janela fechada.",
+  "It stays in the tray with its window closed.": "Fica na área de notificação com a janela fechada."
 }

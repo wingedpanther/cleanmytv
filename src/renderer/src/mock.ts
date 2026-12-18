@@ -49,6 +49,8 @@ function mockScreenTime(): ScreenTimeData {
 
 const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
 
+let mockDaily = false
+
 export function installMock(): void {
   if (window.cytv) return
 
@@ -233,6 +235,8 @@ export function installMock(): void {
       await wait(800)
       return { closed: true, message: `${host}:5555 is closed: the TV refused the connection.` }
     },
+    async dailyCheck() { return mockDaily },
+    async setDailyCheck(on: boolean) { mockDaily = on; return mockDaily },
     async checkUpdate() {
       return { current: '0.2.1', latest: '0.3.0', available: true, url: 'https://github.com/wingedpanther/cleanmytv/releases/tag/v0.3.0', canInstall: true }
     },

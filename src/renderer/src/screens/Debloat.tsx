@@ -43,6 +43,8 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
     window.cytv.cameBack().then(setBack, () => setBack([]))
   }
   useEffect(refreshBack, [status.host])
+  const [daily, setDaily] = useState<boolean | null>(null)
+  useEffect(() => { window.cytv.dailyCheck().then(setDaily, () => setDaily(null)) }, [])
 
   const [listsError, setListsError] = useState<string | null>(null)
   const readLists = (): void => {
@@ -338,6 +340,21 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
             </div>
           ) : (
             <div className="notice">{t('No restore point yet. The app saves one before the first package is switched off.')}</div>
+          )}
+
+          {plan.record && daily !== null && (
+            <Toggle
+              label={t('Check my TVs once a day')}
+              hint={`${t('A system update can switch apps back on. Once a day CleanMyTV looks at each TV it knows and tells you if that happened. It changes nothing by itself.')} ${
+                window.cytv.platform === 'darwin'
+                  ? t('Leave CleanMyTV running with its window closed, without quitting it.')
+                  : window.cytv.platform === 'win32'
+                    ? t('It starts with Windows and stays in the tray with its window closed.')
+                    : t('It stays in the tray with its window closed.')
+              }`}
+              checked={daily}
+              onChange={(v) => { window.cytv.setDailyCheck(v).then(setDaily, () => null) }}
+            />
           )}
 
           {stockHome && (
