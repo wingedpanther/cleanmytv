@@ -105,7 +105,7 @@ describe('the languages', () => {
   })
 
   it("follow the computer's language, English when the app doesn't speak it", () => {
-    expect(['ru-RU', 'de_AT', 'de', 'DE-de', 'es-MX', 'fr-FR', 'it-IT', '', undefined].map(langOf)).toEqual(['ru', 'de', 'de', 'de', 'es', 'fr', 'en', 'en', 'en'])
+    expect(['ru-RU', 'uk-UA', 'de_AT', 'de', 'DE-de', 'es-MX', 'fr-FR', 'it-IT', '', undefined].map(langOf)).toEqual(['ru', 'uk', 'de', 'de', 'de', 'es', 'fr', 'en', 'en', 'en'])
   })
 })
 
@@ -133,6 +133,9 @@ describe('t', () => {
       '1 приложение', '2 приложения', '5 приложений', '11 приложений', '21 приложение', '22 приложения', '25 приложений', '112 приложений'
     ])
     expect(pluralIndex('ru', 1.5)).toBe(1)
+    const uk = (n: number): string => fill('uk', '{n} {n|пакет|пакети|пакетів}', { n })
+    expect([1, 2, 5, 11, 21, 22, 25].map(uk)).toEqual(['1 пакет', '2 пакети', '5 пакетів', '11 пакетів', '21 пакет', '22 пакети', '25 пакетів'])
+    expect(pluralIndex('uk', 1.5)).toBe(1)
     const de = (n: number): string => fill('de', '{n} {n|Zeile|Zeilen}', { n })
     expect([0, 1, 2, 21].map(de)).toEqual(['0 Zeilen', '1 Zeile', '2 Zeilen', '21 Zeilen'])
     const es = (n: number): string => fill('es', '{n} {n|fila|filas}', { n })
