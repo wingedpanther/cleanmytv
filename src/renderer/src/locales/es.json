@@ -1611,5 +1611,6 @@
   "Set a place for the weather first.": "Primero elige un lugar para el tiempo.",
   "To keep an app like VLC out of it, hold OK on one of its tiles in the row on the TV.": "Para dejar fuera una app como VLC, mantén pulsado OK en una de sus fichas de la fila en la TV.",
   "Left out of Continue watching: {apps}": "Fuera de Seguir viendo: {apps}",
-  "Show them again": "Volver a mostrarlas"
+  "Show them again": "Volver a mostrarlas",
+  "If Restore fixes it, send a report with a GitHub issue. It shows which app the TV needs, so Clean up can leave it on for everyone.": "Si «Restaurar» lo arregla, envía un informe con un issue de GitHub. Muestra qué app necesita la TV, para que «Limpieza» la deje encendida para todos."
 }

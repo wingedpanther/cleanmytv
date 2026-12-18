@@ -4,6 +4,7 @@ import { SYMPTOMS, symptom } from '@shared/symptoms'
 import type { ScreenProps } from '../App'
 import { ActionButton, CheckupCard, Confirm, ReadFailed, ResultNotice, Skeleton, Toggle, UndoToast, errorText, usePhase, roveKeys } from '../components/ui'
 import { ShareList } from '../components/ShareList'
+import { sendReport } from '../components/LogDrawer'
 import { defaultTick } from '../lib/ticks'
 import { usbOffWhileDebugging } from '../lib/usb'
 import { t, tx } from '../lib/i18n'
@@ -663,7 +664,11 @@ function SomethingBroke({ onChanged, onRestore }: { onChanged: () => void; onRes
                   ? t('That was everything Clean up switched off that is linked to this. Restore turns every package from this list back on, to rule Clean up out.')
                   : t("Clean up didn't switch off anything linked to this. Restore turns every package from this list back on, to rule Clean up out.")}
               </p>
-              <button className="btn" onClick={onRestore}>{t('Restore')}</button>
+              <div className="row">
+                <button className="btn" onClick={onRestore}>{t('Restore')}</button>
+                <button className="btn ghost" onClick={sendReport}>{t('Send a report')}</button>
+              </div>
+              <p className="muted small" style={{ marginBottom: 0 }}>{t('If Restore fixes it, send a report with a GitHub issue. It shows which app the TV needs, so Clean up can leave it on for everyone.')}</p>
             </>
           ) : null}
         </div>

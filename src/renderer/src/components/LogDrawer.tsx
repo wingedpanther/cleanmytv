@@ -6,6 +6,10 @@ import { errorText } from './ui'
 const MAX_LINES = 500
 const NEW_ISSUE = 'https://github.com/wingedpanther/cleanmytv/issues/new'
 
+/** Other screens ask the drawer to save a report: it opens and shows where the file went. */
+const REPORT_EVENT = 'cytv:report'
+export const sendReport = (): void => { window.dispatchEvent(new Event(REPORT_EVENT)) }
+
 const line = (l: LogLine): string => `${new Date(l.time).toISOString()} [${l.task}] ${l.level === 'cmd' ? '$ ' : ''}${l.text}`
 /** IPv4 addresses, which say nothing a bug report needs. */
 const noAddresses = (s: string): string => s.replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, 'x.x.x.x')
@@ -35,6 +39,11 @@ export function LogDrawer(): ReactNode {
       setReportBusy(false)
     }
   }
+  useEffect(() => {
+    const ask = (): void => { setOpen(true); void saveReport() }
+    window.addEventListener(REPORT_EVENT, ask)
+    return () => window.removeEventListener(REPORT_EVENT, ask)
+  })
   const record = async (): Promise<void> => {
     setRecNote('')
     try {
@@ -73,11 +82,19 @@ export function LogDrawer(): ReactNode {
   const last = lines[lines.length - 1]
   return (
     <div className="log">
-      <button className="log-bar" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span>{open ? '▾' : '▸'} {rec === 'on' ? t('Activity · recording') : t('Activity')}</span>
-        <span className="last">{last ? (last.level === 'cmd' ? `$ ${last.text}` : last.text) : t('Nothing has run yet.')}</span>
-        {lines.length > 0 && <span className="muted small">{t('{n} {n|line|lines}', { n: lines.length })}</span>}
-      </button>
+      <div className="log-head">
+        <button className="log-bar" onClick={() => setOpen(!open)} aria-expanded={open}>
+          <span>{open ? '▾' : '▸'} {rec === 'on' ? t('Activity · recording') : t('Activity')}</span>
+          <span className="last">{last ? (last.level === 'cmd' ? `$ ${last.text}` : last.text) : t('Nothing has run yet.')}</span>
+          {lines.length > 0 && <span className="muted small">{t('{n} {n|line|lines}', { n: lines.length })}</span>}
+        </button>
+        {/* A reporter couldn't find the report button inside the closed drawer (#209), so it shows on the bar too. */}
+        {!open && (
+          <button className="log-report" disabled={reportBusy} onClick={() => { setOpen(true); void saveReport() }}>
+            {reportBusy ? t('Saving') : t('Send a report')}
+          </button>
+        )}
+      </div>
       {open && (
         <div className="log-body" ref={body}>
           {lines.length === 0 && <p className="muted">{t('Commands sent to the TV show up here.')}</p>}

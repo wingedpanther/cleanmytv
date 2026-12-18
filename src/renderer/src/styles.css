@@ -411,6 +411,11 @@ table.pkgs tr.dim td { opacity: 0.6; }
 
 .log { border-top: 1px solid var(--line); background: var(--soft); flex: none; }
 .log-bar { display: flex; align-items: center; gap: 10px; padding: 7px 16px; font-size: 12.5px; font-weight: 600; cursor: pointer; user-select: none; border: 0; width: 100%; background: transparent; color: var(--ink); font-family: inherit; text-align: left; }
+.log-head { display: flex; align-items: center; }
+.log-head .log-bar { flex: 1; min-width: 0; }
+.log-report { flex: none; margin-right: 12px; padding: 3px 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.log-report:hover:not(:disabled) { background: var(--surface); }
+.log-report:disabled { opacity: 0.6; cursor: default; }
 .log-bar .last { font-weight: 500; color: var(--ink-70); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; font-family: var(--mono); font-size: 12px; }
 .log-body { height: 200px; overflow-y: auto; padding: 6px 16px 12px; background: var(--surface); border-top: 1px solid var(--line); font-size: 12.5px; }
 .log-line { display: grid; grid-template-columns: 64px 70px 1fr; gap: 10px; padding: 2px 0; }

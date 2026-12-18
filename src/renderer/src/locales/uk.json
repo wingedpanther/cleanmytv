@@ -1611,5 +1611,6 @@
   "Set a place for the weather first.": "Спершу вкажіть місце для погоди.",
   "To keep an app like VLC out of it, hold OK on one of its tiles in the row on the TV.": "Щоб застосунок на кшталт VLC туди не потрапляв, утримуйте OK на одній з його плиток у цьому ряду на телевізорі.",
   "Left out of Continue watching: {apps}": "Не показуються в «Продовжити перегляд»: {apps}",
-  "Show them again": "Показати знову"
+  "Show them again": "Показати знову",
+  "If Restore fixes it, send a report with a GitHub issue. It shows which app the TV needs, so Clean up can leave it on for everyone.": "Якщо «Відновити» допомогло, надішліть звіт в issue на GitHub. Він покаже, який застосунок потрібен телевізору, і «Очищення» залишатиме його увімкненим для всіх."
 }
