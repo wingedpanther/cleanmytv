@@ -371,6 +371,8 @@ export interface HomeConfig {
   /** Apps first in this order; the rest follow alphabetically. */
   order: string[]
   hidden: string[]
+  /** Apps left out of Continue watching, from the hold-OK menu on the TV (#171, launcher 1.13.79). */
+  watch_skip: string[]
   /** The first visible apps in `order` that sit in the dock, 0 to 8. */
   dock_size: number
   /** Apps per row in the grid, 3 to 8. */

@@ -945,8 +945,20 @@ function LayoutTab({ apps, cfg, set, sdk }: { apps: TvApp[]; cfg: HomeConfig; se
           )}
           {cfg.sections.includes('watchnext') && (
             <p className="small muted" style={{ marginTop: 10 }}>
-              {t("Continue watching shows the films and episodes you're part way through. Apps that fill Google TV's row fill this one too. It hides when there's nothing to show.")}
+              {t("Continue watching shows the films and episodes you're part way through. Apps that fill Google TV's row fill this one too. It hides when there's nothing to show.")}{' '}
+              {t('To keep an app like VLC out of it, hold OK on one of its tiles in the row on the TV.')}
             </p>
+          )}
+          {cfg.watch_skip.length > 0 && (
+            <div className="row" style={{ marginTop: 6 }}>
+              <span className="small muted">
+                {t('Left out of Continue watching: {apps}', { apps: cfg.watch_skip.map((p) => apps.find((a) => a.pkg === p)?.label ?? p).join(', ') })}
+              </span>
+              <span className="spacer" />
+              <button className="btn small ghost" onClick={() => set({ watch_skip: [] })}>
+                {t('Show them again')}
+              </button>
+            </div>
           )}
         </div>
         <div className="card">

@@ -86,6 +86,11 @@ class WatchNextTest {
         assertEquals(listOf("New copy"), WatchNext.pick(items, setOf("a.b"), HomeConfig(), now = 100L).map { it.title })
     }
 
+    @Test fun `apps left out of the row stay out (#171)`() {
+        val items = listOf(item("a.b", "Mine", 1), item("org.videolan.vlc", "clip.mkv", 2))
+        assertEquals(listOf("Mine"), WatchNext.pick(items, setOf("a.b", "org.videolan.vlc"), HomeConfig(watchSkip = setOf("org.videolan.vlc")), now = 100L).map { it.title })
+    }
+
     @Test fun `hidden apps stay out`() {
         val items = listOf(item("a.b", "Mine", 1), item("c.d", "Hidden", 2))
         assertEquals(listOf("Mine"), WatchNext.pick(items, setOf("a.b", "c.d"), HomeConfig(hidden = setOf("c.d")), now = 100L).map { it.title })

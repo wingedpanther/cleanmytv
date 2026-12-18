@@ -948,5 +948,8 @@
   "This is Home with your changes. Press any button to go back to the editor.": "Так выглядит Home с вашими изменениями. Нажмите любую кнопку, чтобы вернуться в редактор.",
   "Follow sunrise and sunset": "По восходу и закату",
   "Set a place for the weather first": "Сначала укажите место для погоды",
-  "Today in {place}: day from {day}, night from {night}": "Сегодня ({place}): день с {day}, ночь с {night}"
+  "Today in {place}: day from {day}, night from {night}": "Сегодня ({place}): день с {day}, ночь с {night}",
+  "Leave {app} out of Continue watching": "Не показывать {app} в «Продолжить просмотр»",
+  "Show in Continue watching": "Показывать в «Продолжить просмотр»",
+  "Leave out of Continue watching": "Не показывать в «Продолжить просмотр»"
 }

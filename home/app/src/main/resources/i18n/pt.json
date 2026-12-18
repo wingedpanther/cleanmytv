@@ -948,5 +948,8 @@
   "This is Home with your changes. Press any button to go back to the editor.": "Este é o Home com suas mudanças. Aperte qualquer botão para voltar ao editor.",
   "Follow sunrise and sunset": "Seguir o nascer e o pôr do sol",
   "Set a place for the weather first": "Primeiro defina um local para o tempo",
-  "Today in {place}: day from {day}, night from {night}": "Hoje em {place}: dia a partir das {day}, noite a partir das {night}"
+  "Today in {place}: day from {day}, night from {night}": "Hoje em {place}: dia a partir das {day}, noite a partir das {night}",
+  "Leave {app} out of Continue watching": "Deixar {app} fora de Continuar assistindo",
+  "Show in Continue watching": "Mostrar em Continuar assistindo",
+  "Leave out of Continue watching": "Deixar fora de Continuar assistindo"
 }

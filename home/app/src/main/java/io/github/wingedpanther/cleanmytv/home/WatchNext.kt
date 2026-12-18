@@ -127,13 +127,13 @@ object WatchNext {
      * What the row shows: items from apps on Home and not hidden, nor locked with "Hide locked apps", newest
      * first, one per film or episode, at most [SHOWN]. Some apps never take an entry off the list, so Home
      * leaves out what nobody has watched for [STALE_DAYS], what's all but finished, and what the owner
-     * [removed] here, until it's watched again after that.
+     * [removed] here, until it's watched again after that. Apps the owner left out of the row never show (#171).
      */
     fun pick(items: List<WatchItem>, apps: Set<String>, cfg: HomeConfig, now: Long = System.currentTimeMillis(), removed: Map<String, Long> = emptyMap()): List<WatchItem> {
         val hideLocked = cfg.lockOn && cfg.lockShow == "hide"
         val since = now - STALE_DAYS * 24 * 3600 * 1000L
         return items.asSequence()
-            .filter { it.pkg in apps && it.pkg !in cfg.hidden && !(hideLocked && it.pkg in cfg.lockApps) }
+            .filter { it.pkg in apps && it.pkg !in cfg.hidden && it.pkg !in cfg.watchSkip && !(hideLocked && it.pkg in cfg.lockApps) }
             .filter { (it.engaged == 0L || it.engaged >= since) && (it.progress ?: 0f) < DONE && (removed[it.key]?.let { at -> it.engaged > at } ?: true) }
             .sortedByDescending { it.engaged }
             .distinctBy { it.key }
@@ -290,9 +290,9 @@ object WatchNext {
     }
 }
 
-/** Hold OK on a Continue watching tile: take it off the row, for apps that never do. */
+/** Hold OK on a Continue watching tile: take it off the row, for apps that never do, or leave its app out. */
 @Composable
-fun WatchMenu(item: WatchItem, accent: Color, onRemove: () -> Unit, onClose: () -> Unit) {
+fun WatchMenu(item: WatchItem, accent: Color, onRemove: () -> Unit, skipApp: Pair<String, () -> Unit>?, onClose: () -> Unit) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -304,6 +304,7 @@ fun WatchMenu(item: WatchItem, accent: Color, onRemove: () -> Unit, onClose: () 
                     UpdateButton(tr("Remove from Continue watching"), accent, Modifier.focusRequester(first)) { onRemove() }
                     UpdateButton(tr("Cancel"), accent) { onClose() }
                 }
+                skipApp?.let { (label, act) -> UpdateButton(label, accent) { act() } }
             }
         }
     }

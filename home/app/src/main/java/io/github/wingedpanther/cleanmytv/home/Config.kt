@@ -76,6 +76,7 @@ data class HomeConfig(
     // Layout
     val order: List<String> = emptyList(), // apps first in this order, the rest alphabetically
     val hidden: Set<String> = emptySet(),
+    val watchSkip: Set<String> = emptySet(), // apps left out of Continue watching (#171)
     val dockSize: Int = 5, // the first visible apps in `order` sit in the dock
     val columns: Int = 6, // apps per row in the grid
     val showNames: Boolean = true,
@@ -216,6 +217,7 @@ data class HomeConfig(
         .put("wash_reach", washReach)
         .put("order", JSONArray(order))
         .put("hidden", JSONArray(hidden.sorted()))
+        .put("watch_skip", JSONArray(watchSkip.sorted()))
         .put("dock_size", dockSize)
         .put("columns", columns)
         .put("show_names", showNames)
@@ -420,6 +422,7 @@ data class HomeConfig(
                 washReach = int("wash_reach", base.washReach, 10, 100),
                 order = pkgs("order") ?: base.order,
                 hidden = pkgs("hidden")?.toSet() ?: base.hidden,
+                watchSkip = pkgs("watch_skip")?.toSet() ?: base.watchSkip,
                 dockSize = int("dock_size", base.dockSize, 0, 8),
                 columns = int("columns", base.columns, 3, 8),
                 showNames = bool("show_names", base.showNames),

@@ -416,7 +416,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
     // Changes while an app plays are left for the read when Home comes back, so playback isn't disturbed.
     // Teletext shows what there is to continue whether or not the row is on. Glass, Carousel and Fan follow the row:
     // with it off they leave things to continue out (#162). Grid shows them in its Continue block.
-    val wantWatch = "watchnext" in cfg.sections || cfg.layout == "teletext" || (cfg.layout == "grid" && cfg.gridBlocks.any { it.id == "continue" })
+    val wantWatch = watchRow(cfg)
     var watching by remember { mutableStateOf<List<WatchItem>>(emptyList()) }
     var watchRemoved by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
     var watchChanged by remember { mutableIntStateOf(0) }
@@ -889,9 +889,13 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
     }
     watchMenu?.let { item ->
         val remove = { WatchNext.remove(ctx, item); watchRemoved = watchRemoved + (item.key to System.currentTimeMillis()); watchMenu = null }
+        // VLC and the like fill the row with every file opened for a second (#171): the whole app can stay out.
+        val skip = apps.firstOrNull { it.pkg == item.pkg }?.let { app ->
+            tr("Leave {app} out of Continue watching", "app" to app.label) to { ConfigStore.update(ctx, JSONObject().put("watch_skip", JSONArray((cfg.watchSkip + item.pkg).sorted()))); watchMenu = null }
+        }
         if (glassPages(cfg)) GlassMenuDialog(item.title, tr("It comes back if you watch it again."),
-            listOf(tr("Remove from Continue watching") to remove, tr("Cancel") to { watchMenu = null })) { watchMenu = null }
-        else WatchMenu(item, accent, onRemove = remove) { watchMenu = null }
+            listOfNotNull(tr("Remove from Continue watching") to remove, skip, tr("Cancel") to { watchMenu = null })) { watchMenu = null }
+        else WatchMenu(item, accent, onRemove = remove, skipApp = skip) { watchMenu = null }
     }
     if (backNews.isNotEmpty() && !showUpdate) CameBackDialog(backNews, accent) { CameBack.seen(ctx, back); backNews = emptyList() }
     if (note != null && !showUpdate && !showDebugging && !showGuest && backNews.isEmpty() && !idle) note?.let { n -> NoteDialog(n, accent) { TvNote.clear(ctx) } }
@@ -2450,6 +2454,9 @@ internal val OK_KEYS = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
  * and Clear data) and, for apps the owner installed, Uninstall. Android lets only system apps force-stop
  * another app, so that one goes through App info.
  */
+/** Whether this layout shows a Continue watching row. */
+internal fun watchRow(cfg: HomeConfig): Boolean = "watchnext" in cfg.sections || cfg.layout == "teletext" || (cfg.layout == "grid" && cfg.gridBlocks.any { it.id == "continue" })
+
 @Composable
 private fun AppMenu(app: TvApp, ui: Ui, onMove: (() -> Unit)?, toDock: Pair<String, () -> Unit>? = null, onClose: () -> Unit) {
     val ctx = LocalContext.current
@@ -2470,6 +2477,8 @@ private fun AppMenu(app: TvApp, ui: Ui, onMove: (() -> Unit)?, toDock: Pair<Stri
         onMove?.let { add(tr("Move") to guarded(it)) }
         toDock?.let { (label, act) -> add(label to guarded(act)) }
         add(tr("Hide from Home") to guarded { onClose(); ConfigStore.update(ctx, JSONObject().put("hidden", JSONArray((ui.cfg.hidden + app.pkg).distinct()))) })
+        if (app.pkg in ui.cfg.watchSkip) add(tr("Show in Continue watching") to { onClose(); ConfigStore.update(ctx, JSONObject().put("watch_skip", JSONArray((ui.cfg.watchSkip - app.pkg).sorted()))) })
+        else if (watchRow(ui.cfg)) add(tr("Leave out of Continue watching") to { onClose(); ConfigStore.update(ctx, JSONObject().put("watch_skip", JSONArray((ui.cfg.watchSkip + app.pkg).sorted()))) })
         add(tr("App info") to { open(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkgUri)) })
         if (installed) add(tr("Uninstall") to { open(android.content.Intent(android.content.Intent.ACTION_DELETE, pkgUri)) })
     }

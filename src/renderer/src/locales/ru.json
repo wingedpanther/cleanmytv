@@ -1608,5 +1608,8 @@
   "Real sky": "Настоящее небо",
   "Follow sunrise and sunset": "По восходу и закату",
   "Day starts at sunrise and night at sunset in {place}. The times above are kept for days the sun doesn't rise or set.": "День начинается с восходом, а ночь с закатом ({place}). Время выше остаётся для дней, когда солнце не восходит или не заходит.",
-  "Set a place for the weather first.": "Сначала укажите место для погоды."
+  "Set a place for the weather first.": "Сначала укажите место для погоды.",
+  "To keep an app like VLC out of it, hold OK on one of its tiles in the row on the TV.": "Чтобы приложение вроде VLC туда не попадало, удерживайте OK на одной из его плиток в этом ряду на телевизоре.",
+  "Left out of Continue watching: {apps}": "Не показываются в «Продолжить просмотр»: {apps}",
+  "Show them again": "Показать снова"
 }

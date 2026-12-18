@@ -948,5 +948,8 @@
   "Real sky": "Ciel réel",
   "Follow sunrise and sunset": "Suivre le lever et le coucher du soleil",
   "Set a place for the weather first": "Choisissez d'abord un lieu pour la météo",
-  "Today in {place}: day from {day}, night from {night}": "Aujourd'hui à {place} : jour dès {day}, nuit dès {night}"
+  "Today in {place}: day from {day}, night from {night}": "Aujourd'hui à {place} : jour dès {day}, nuit dès {night}",
+  "Leave {app} out of Continue watching": "Écarter {app} de Reprendre la lecture",
+  "Show in Continue watching": "Montrer dans Reprendre la lecture",
+  "Leave out of Continue watching": "Écarter de Reprendre la lecture"
 }

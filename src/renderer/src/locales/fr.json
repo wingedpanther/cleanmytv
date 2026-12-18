@@ -1608,5 +1608,8 @@
   "Real sky": "Ciel réel",
   "Follow sunrise and sunset": "Suivre le lever et le coucher du soleil",
   "Day starts at sunrise and night at sunset in {place}. The times above are kept for days the sun doesn't rise or set.": "Le jour commence au lever du soleil et la nuit au coucher du soleil à {place}. Les heures ci-dessus servent les jours où le soleil ne se lève ou ne se couche pas.",
-  "Set a place for the weather first.": "Choisissez d'abord un lieu pour la météo."
+  "Set a place for the weather first.": "Choisissez d'abord un lieu pour la météo.",
+  "To keep an app like VLC out of it, hold OK on one of its tiles in the row on the TV.": "Pour écarter une appli comme VLC, maintenez OK sur une de ses vignettes dans la rangée, sur la TV.",
+  "Left out of Continue watching: {apps}": "Écartées de Reprendre la lecture : {apps}",
+  "Show them again": "Les remontrer"
 }

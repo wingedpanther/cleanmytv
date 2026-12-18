@@ -948,5 +948,8 @@
   "Real sky": "Справжнє небо",
   "Follow sunrise and sunset": "За сходом і заходом сонця",
   "Set a place for the weather first": "Спершу вкажіть місце для погоди",
-  "Today in {place}: day from {day}, night from {night}": "Сьогодні ({place}): день з {day}, ніч з {night}"
+  "Today in {place}: day from {day}, night from {night}": "Сьогодні ({place}): день з {day}, ніч з {night}",
+  "Leave {app} out of Continue watching": "Не показувати {app} у «Продовжити перегляд»",
+  "Show in Continue watching": "Показувати в «Продовжити перегляд»",
+  "Leave out of Continue watching": "Не показувати в «Продовжити перегляд»"
 }
