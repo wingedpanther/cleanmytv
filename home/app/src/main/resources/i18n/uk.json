@@ -945,5 +945,8 @@
   "Greeting, names, memory, the Other apps folder and updates": "Привітання, назви, пам'ять, папка «Інші додатки» й оновлення",
   "Show Home": "Показати Home",
   "This is Home with your changes. Press any button to go back to the editor.": "Ось як виглядає Home із вашими змінами. Натисніть будь-яку кнопку, щоб повернутися до редактора.",
-  "Real sky": "Справжнє небо"
+  "Real sky": "Справжнє небо",
+  "Follow sunrise and sunset": "За сходом і заходом сонця",
+  "Set a place for the weather first": "Спершу вкажіть місце для погоди",
+  "Today in {place}: day from {day}, night from {night}": "Сьогодні ({place}): день з {day}, ніч з {night}"
 }

@@ -465,6 +465,8 @@ export interface HomeConfig {
   day_night: boolean
   day_at: number
   night_at: number
+  /** Day starts at sunrise and night at sunset at the weather place, in place of day_at and night_at (launcher 1.13.79). */
+  day_sun: boolean
   /** Bedtime: the TV turns off at bedtime_at, minutes past midnight, on bedtime_days, 1 Monday to 7 Sunday (launcher 1.13.4). */
   bedtime_on: boolean
   bedtime_at: number

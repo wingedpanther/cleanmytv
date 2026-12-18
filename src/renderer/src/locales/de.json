@@ -1605,5 +1605,8 @@
   "Kept on: {pkgs}. This TV needs Google TV's launcher, so it stays on.": "Bleibt an: {pkgs}. Dieser Fernseher braucht den Google TV Launcher, daher bleibt er an.",
   "From {list}:": "Aus {list}:",
   "your own picks": "deiner eigenen Auswahl",
-  "Real sky": "Echter Himmel"
+  "Real sky": "Echter Himmel",
+  "Follow sunrise and sunset": "Sonnenaufgang und -untergang folgen",
+  "Day starts at sunrise and night at sunset in {place}. The times above are kept for days the sun doesn't rise or set.": "Der Tag beginnt bei Sonnenaufgang und die Nacht bei Sonnenuntergang in {place}. Die Zeiten oben gelten an Tagen, an denen die Sonne nicht auf- oder untergeht.",
+  "Set a place for the weather first.": "Lege zuerst einen Ort für das Wetter fest."
 }

@@ -154,6 +154,7 @@ data class HomeConfig(
     val dayNight: Boolean = false,
     val dayAt: Int = 7 * 60,
     val nightAt: Int = 19 * 60,
+    val daySun: Boolean = false, // day starts at sunrise and night at sunset at the weather place, in place of the times
     // Bedtime: on these days (1 Monday to 7 Sunday) the TV goes to sleep at this many minutes past midnight
     val bedtimeOn: Boolean = false,
     val bedtimeAt: Int = 23 * 60 + 30,
@@ -283,6 +284,7 @@ data class HomeConfig(
         .put("day_night", dayNight)
         .put("day_at", dayAt)
         .put("night_at", nightAt)
+        .put("day_sun", daySun)
         .put("bedtime_on", bedtimeOn)
         .put("bedtime_at", bedtimeAt)
         .put("bedtime_days", JSONArray(bedtimeDays))
@@ -490,6 +492,7 @@ data class HomeConfig(
                 dayNight = bool("day_night", base.dayNight),
                 dayAt = int("day_at", base.dayAt, 0, 24 * 60 - 1),
                 nightAt = int("night_at", base.nightAt, 0, 24 * 60 - 1),
+                daySun = bool("day_sun", base.daySun),
                 bedtimeOn = bool("bedtime_on", base.bedtimeOn),
                 bedtimeAt = int("bedtime_at", base.bedtimeAt, 0, 24 * 60 - 1),
                 bedtimeDays = o.optJSONArray("bedtime_days")?.let { a -> (0 until minOf(a.length(), 7)).map { a.optInt(it) }.filter { it in 1..7 }.distinct().sorted() } ?: base.bedtimeDays,

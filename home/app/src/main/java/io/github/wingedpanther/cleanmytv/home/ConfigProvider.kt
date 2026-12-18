@@ -93,7 +93,7 @@ class ConfigProvider : ContentProvider() {
                 val change = json(String(Base64.decode(arg ?: "", Base64.DEFAULT), Charsets.UTF_8))
                 ConfigStore.update(ctx, change, remember = false)
                 // A new time or the switch turned on: the right look goes on at the next check, even mid-half.
-                if (listOf("day_night", "day_at", "night_at").any { change.has(it) }) DayNight.reset(ctx)
+                if (listOf("day_night", "day_at", "night_at", "day_sun").any { change.has(it) }) DayNight.reset(ctx)
             }
             "wallpaper_begin" -> ConfigStore.wallpaperUpload(ctx).writeBytes(ByteArray(0))
             "wallpaper_chunk" -> {

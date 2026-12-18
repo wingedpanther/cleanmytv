@@ -1605,5 +1605,8 @@
   "Kept on: {pkgs}. This TV needs Google TV's launcher, so it stays on.": "Остаётся включённым: {pkgs}. Этому телевизору нужен лаунчер Google TV, поэтому он остаётся включённым.",
   "From {list}:": "Из {list}:",
   "your own picks": "вашего собственного выбора",
-  "Real sky": "Настоящее небо"
+  "Real sky": "Настоящее небо",
+  "Follow sunrise and sunset": "По восходу и закату",
+  "Day starts at sunrise and night at sunset in {place}. The times above are kept for days the sun doesn't rise or set.": "День начинается с восходом, а ночь с закатом ({place}). Время выше остаётся для дней, когда солнце не восходит или не заходит.",
+  "Set a place for the weather first.": "Сначала укажите место для погоды."
 }

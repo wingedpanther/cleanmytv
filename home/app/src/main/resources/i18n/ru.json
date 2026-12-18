@@ -945,5 +945,8 @@
   "Inputs, what happens at power on, the keyboard and bedtime": "Входы, что происходит при включении, клавиатура и время сна",
   "Greeting, names, memory, the Other apps folder and updates": "Приветствие, названия, память, папка «Другие приложения» и обновления",
   "Show Home": "Показать Home",
-  "This is Home with your changes. Press any button to go back to the editor.": "Так выглядит Home с вашими изменениями. Нажмите любую кнопку, чтобы вернуться в редактор."
+  "This is Home with your changes. Press any button to go back to the editor.": "Так выглядит Home с вашими изменениями. Нажмите любую кнопку, чтобы вернуться в редактор.",
+  "Follow sunrise and sunset": "По восходу и закату",
+  "Set a place for the weather first": "Сначала укажите место для погоды",
+  "Today in {place}: day from {day}, night from {night}": "Сегодня ({place}): день с {day}, ночь с {night}"
 }

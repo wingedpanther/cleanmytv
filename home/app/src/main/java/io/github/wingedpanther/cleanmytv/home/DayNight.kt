@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import org.json.JSONObject
 import java.io.File
+import java.time.LocalDate
+import java.time.ZoneId
 
 /**
  * Day and night looks: the owner sets Home up the way they like it in the day, saves that as "day", does
@@ -38,11 +40,23 @@ object DayNight {
         else -> if (minute in nightAt until dayAt) "night" else "day"
     }
 
+    /**
+     * When day and night start on [date], in minutes past midnight: sunrise and sunset at the weather place when
+     * the owner asked for that and a place is set, else the two times they picked. A day the sun doesn't rise or
+     * set (far north or south) keeps the picked times too.
+     */
+    fun times(cfg: HomeConfig, date: LocalDate, zone: ZoneId): Pair<Int, Int> {
+        if (!cfg.daySun || cfg.weatherPlace.isBlank()) return cfg.dayAt to cfg.nightAt
+        val (rise, set) = SkyMath.sunTimes(date, zone, cfg.weatherLat, cfg.weatherLon) ?: return cfg.dayAt to cfg.nightAt
+        return Math.round(rise * 60).toInt().coerceIn(0, 24 * 60 - 1) to Math.round(set * 60).toInt().coerceIn(0, 24 * 60 - 1)
+    }
+
     /** Puts on the look the clock asks for, once per change of half. Cheap enough to call every minute. */
     fun check(ctx: Context, minute: Int) {
         val cfg = ConfigStore.config.value
         if (!cfg.dayNight) return
-        val slot = slotAt(minute, cfg.dayAt, cfg.nightAt)
+        val (dayAt, nightAt) = times(cfg, LocalDate.now(), ZoneId.systemDefault())
+        val slot = slotAt(minute, dayAt, nightAt)
         val prefs = ctx.getSharedPreferences("day_night", Context.MODE_PRIVATE)
         if (prefs.getString("applied", null) == slot) return
         if (apply(ctx, slot)) prefs.edit().putString("applied", slot).apply()

@@ -2277,6 +2277,7 @@ function DayNightCard({ cfg, set, setCfg, onResult }: { cfg: HomeConfig; set: Se
   const [saving, setSaving] = useState<LookSlot | null>(null)
   const saved = cfg.looks_saved ?? []
   const both = saved.includes('day') && saved.includes('night')
+  const bySun = cfg.day_sun && !!cfg.weather_place
   const save = async (slot: LookSlot): Promise<void> => {
     setSaving(slot)
     try {
@@ -2308,13 +2309,21 @@ function DayNightCard({ cfg, set, setCfg, onResult }: { cfg: HomeConfig; set: Se
           <div className="row" style={{ margin: '12px 0' }}>
             <label>
               {t('Day from')}{' '}
-              <input type="time" value={hhmm(cfg.day_at)} onChange={(e) => { const m = minutesOf(e.target.value); if (m !== null) set({ day_at: m }, 600) }} />
+              <input type="time" disabled={bySun} value={hhmm(cfg.day_at)} onChange={(e) => { const m = minutesOf(e.target.value); if (m !== null) set({ day_at: m }, 600) }} />
             </label>
             <label>
               {t('Night from')}{' '}
-              <input type="time" value={hhmm(cfg.night_at)} onChange={(e) => { const m = minutesOf(e.target.value); if (m !== null) set({ night_at: m }, 600) }} />
+              <input type="time" disabled={bySun} value={hhmm(cfg.night_at)} onChange={(e) => { const m = minutesOf(e.target.value); if (m !== null) set({ night_at: m }, 600) }} />
             </label>
           </div>
+          <Toggle
+            label={t('Follow sunrise and sunset')}
+            hint={cfg.weather_place
+              ? t("Day starts at sunrise and night at sunset in {place}. The times above are kept for days the sun doesn't rise or set.", { place: cfg.weather_place })
+              : t('Set a place for the weather first.')}
+            checked={cfg.day_sun}
+            onChange={(v) => set({ day_sun: v })}
+          />
           <Toggle
             label={t('Switch at these times')}
             hint={both ? t('Home puts the right look on within a minute, then again at each time. A theme you pick by hand stays until the next switch.') : t('Save both looks first.')}

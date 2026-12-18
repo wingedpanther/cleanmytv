@@ -945,5 +945,8 @@
   "Inputs, what happens at power on, the keyboard and bedtime": "Entradas, o que acontece ao ligar, o teclado e a hora de dormir",
   "Greeting, names, memory, the Other apps folder and updates": "Saudação, nomes, memória, a pasta Outros apps e atualizações",
   "Show Home": "Mostrar o Home",
-  "This is Home with your changes. Press any button to go back to the editor.": "Este é o Home com suas mudanças. Aperte qualquer botão para voltar ao editor."
+  "This is Home with your changes. Press any button to go back to the editor.": "Este é o Home com suas mudanças. Aperte qualquer botão para voltar ao editor.",
+  "Follow sunrise and sunset": "Seguir o nascer e o pôr do sol",
+  "Set a place for the weather first": "Primeiro defina um local para o tempo",
+  "Today in {place}: day from {day}, night from {night}": "Hoje em {place}: dia a partir das {day}, noite a partir das {night}"
 }

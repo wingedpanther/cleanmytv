@@ -945,5 +945,8 @@
   "Greeting, names, memory, the Other apps folder and updates": "Message d'accueil, noms, mémoire, dossier Autres applications et mises à jour",
   "Show Home": "Afficher l'accueil",
   "This is Home with your changes. Press any button to go back to the editor.": "Voici l'accueil avec vos modifications. Appuyez sur n'importe quel bouton pour revenir à l'éditeur.",
-  "Real sky": "Ciel réel"
+  "Real sky": "Ciel réel",
+  "Follow sunrise and sunset": "Suivre le lever et le coucher du soleil",
+  "Set a place for the weather first": "Choisissez d'abord un lieu pour la météo",
+  "Today in {place}: day from {day}, night from {night}": "Aujourd'hui à {place} : jour dès {day}, nuit dès {night}"
 }

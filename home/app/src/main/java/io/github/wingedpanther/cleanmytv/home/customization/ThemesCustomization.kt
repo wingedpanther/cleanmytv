@@ -158,7 +158,17 @@ fun ThemesCustomization(config: HomeConfig, ctx: Context, preview: MutableState<
                 if (!on || saved.size == 2) { ConfigStore.update(ctx, JSONObject().put("day_night", on)); DayNight.reset(ctx) }
             }
         )
-        for ((key, label, at) in listOf(Triple("day_at", tr("Day from"), config.dayAt), Triple("night_at", tr("Night from"), config.nightAt))) {
+        val located = config.weatherPlace.isNotBlank()
+        TvSwitch(
+            title = tr("Follow sunrise and sunset"),
+            subtitle = if (!located) tr("Set a place for the weather first")
+                else DayNight.times(config, java.time.LocalDate.now(), java.time.ZoneId.systemDefault()).let { (d, n) ->
+                    tr("Today in {place}: day from {day}, night from {night}", "place" to config.weatherPlace, "day" to clock(ctx, d), "night" to clock(ctx, n))
+                },
+            checked = config.daySun,
+            onCheckedChange = { on -> ConfigStore.update(ctx, JSONObject().put("day_sun", on)); DayNight.reset(ctx) }
+        )
+        if (!(config.daySun && located)) for ((key, label, at) in listOf(Triple("day_at", tr("Day from"), config.dayAt), Triple("night_at", tr("Night from"), config.nightAt))) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("$label ${clock(ctx, at)}", color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
                 val move = { by: Int -> ConfigStore.update(ctx, JSONObject().put(key, Math.floorMod(at + by, 24 * 60))); DayNight.reset(ctx) }

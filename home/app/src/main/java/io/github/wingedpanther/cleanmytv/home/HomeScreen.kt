@@ -385,7 +385,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
         while (cfg.bingDaily) { Wallpapers.daily(ctx); delay(60 * 60_000L) }
     }
     // Day and night looks: checked each minute while Home is open, and when it comes back into view.
-    WhileShown(cfg.dayNight, cfg.dayAt, cfg.nightAt) {
+    WhileShown(cfg.dayNight, cfg.dayAt, cfg.nightAt, cfg.daySun, cfg.weatherPlace) {
         if (!cfg.dayNight) return@WhileShown
         while (true) {
             val c = Calendar.getInstance()
