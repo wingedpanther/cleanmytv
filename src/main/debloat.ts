@@ -549,6 +549,12 @@ export function restoreCommands(listPackages: string[], record: RecoveryRecord |
 // Features people notice when they are gone. Whatever a list says, these are the owner's call: they are
 // never ticked by default (upstream's prompt asks about them before anything is disabled).
 // Functions, so the words come out in the window's language when a plan is read.
+/**
+ * Haier's app manager turns switched-off apps back on at every start (#210), so a clean-up there lasts until the
+ * next restart. Clean up shows it on any TV that has it, unticked, with a note.
+ */
+export const UNDOER = 'com.cvte.haier.tv.appmanager'
+
 const FEATURES: Record<string, () => string> = {
   'com.google.android.tv.remote.service': () => t('the phone remote (Google TV / Android TV Remote app)'),
   'com.google.android.apps.mediashell': () => t('casting from phones (Chromecast built-in)'),
@@ -593,6 +599,7 @@ const FEATURES: Record<string, () => string> = {
   'com.apple.atve.androidtv.appletv': () => 'Apple TV',
   'com.hbo.hbonow': () => 'HBO Max',
   'com.wbd.stream': () => 'HBO Max',
+  [UNDOER]: () => t("Haier's app manager"),
   'tv.twitch.android.app': () => 'Twitch',
   'au.com.stan.and': () => 'Stan',
   'com.sbs.ondemand.tv': () => 'SBS On Demand',
@@ -660,6 +667,7 @@ export async function plan(listId: string): Promise<DebloatPlan> {
     inList.add(pkg)
     entries.push(addedEntry(pkg, stateOf(pkg, installed, disabled), common, record?.packages[pkg]))
   }
+  if (!inList.has(UNDOER) && installed.has(UNDOER)) entries.push({ ...addedEntry(UNDOER, stateOf(UNDOER, installed, disabled), common, record?.packages[UNDOER]), added: false })
   // Lists name core packages as lines their authors kept, so don't offer them. One already off stays visible.
   entries = entries.filter((e) => !isCore(e.pkg) || e.state === 'disabled')
   const home = await T.homeComponent()
@@ -670,7 +678,8 @@ export async function plan(listId: string): Promise<DebloatPlan> {
     header: parsed.header,
     entries,
     record: record ? { path: rpath, created: record.created } : undefined,
-    homePackage
+    homePackage,
+    undoer: installed.has(UNDOER) && !disabled.has(UNDOER) ? UNDOER : undefined
   }
 }
 

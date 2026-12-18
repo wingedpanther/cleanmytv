@@ -139,6 +139,8 @@ export interface DebloatPlan {
   record?: { path: string; created: string }
   /** Package that owns Home right now. */
   homePackage: string | null
+  /** A package on the TV, still on, that turns switched-off apps back on at every start (#210). */
+  undoer?: string
 }
 
 /** Packages this app switched off on the connected TV with one list that are on again, like after a system update. */

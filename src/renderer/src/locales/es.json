@@ -1612,5 +1612,7 @@
   "To keep an app like VLC out of it, hold OK on one of its tiles in the row on the TV.": "Para dejar fuera una app como VLC, mantén pulsado OK en una de sus fichas de la fila en la TV.",
   "Left out of Continue watching: {apps}": "Fuera de Seguir viendo: {apps}",
   "Show them again": "Volver a mostrarlas",
-  "If Restore fixes it, send a report with a GitHub issue. It shows which app the TV needs, so Clean up can leave it on for everyone.": "Si «Restaurar» lo arregla, envía un informe con un issue de GitHub. Muestra qué app necesita la TV, para que «Limpieza» la deje encendida para todos."
+  "If Restore fixes it, send a report with a GitHub issue. It shows which app the TV needs, so Clean up can leave it on for everyone.": "Si «Restaurar» lo arregla, envía un informe con un issue de GitHub. Muestra qué app necesita la TV, para que «Limpieza» la deje encendida para todos.",
+  "Haier's app manager": "el gestor de apps de Haier",
+  "{pkg} is on. On Haier TVs it turns switched-off apps back on at every start, so tick it in the list too or the rest come back after a restart.": "{pkg} está encendido. En las TV Haier vuelve a encender las apps apagadas en cada arranque, así que márcalo también en la lista o el resto vuelve tras reiniciar."
 }

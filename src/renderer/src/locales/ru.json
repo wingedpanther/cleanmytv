@@ -1612,5 +1612,7 @@
   "To keep an app like VLC out of it, hold OK on one of its tiles in the row on the TV.": "Чтобы приложение вроде VLC туда не попадало, удерживайте OK на одной из его плиток в этом ряду на телевизоре.",
   "Left out of Continue watching: {apps}": "Не показываются в «Продолжить просмотр»: {apps}",
   "Show them again": "Показать снова",
-  "If Restore fixes it, send a report with a GitHub issue. It shows which app the TV needs, so Clean up can leave it on for everyone.": "Если «Восстановить» помогло, отправьте отчёт в issue на GitHub. Он покажет, какое приложение нужно телевизору, и «Очистка» будет оставлять его включённым у всех."
+  "If Restore fixes it, send a report with a GitHub issue. It shows which app the TV needs, so Clean up can leave it on for everyone.": "Если «Восстановить» помогло, отправьте отчёт в issue на GitHub. Он покажет, какое приложение нужно телевизору, и «Очистка» будет оставлять его включённым у всех.",
+  "Haier's app manager": "менеджер приложений Haier",
+  "{pkg} is on. On Haier TVs it turns switched-off apps back on at every start, so tick it in the list too or the rest come back after a restart.": "{pkg} включён. На телевизорах Haier он снова включает выключенные приложения при каждом запуске, поэтому отметьте его в списке тоже, иначе остальные вернутся после перезагрузки."
 }

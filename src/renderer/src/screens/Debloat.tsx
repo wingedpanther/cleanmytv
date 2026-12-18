@@ -325,6 +325,13 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
             </div>
           </div>
 
+          {plan.undoer && (
+            <div className="notice warn">
+              {tx("{pkg} is on. On Haier TVs it turns switched-off apps back on at every start, so tick it in the list too or the rest come back after a restart.", { pkg: <code>{plan.undoer}</code> })}{' '}
+              <a href={ISSUES + 210} target="_blank" rel="noreferrer">#210</a>
+            </div>
+          )}
+
           {plan.record ? (
             <div className="notice">
               {tx('Restore point saved {date} in {path}. Keep that file: it is the only copy.', { date: fmtDate(plan.record.created), path: <code>{plan.record.path}</code> })}
