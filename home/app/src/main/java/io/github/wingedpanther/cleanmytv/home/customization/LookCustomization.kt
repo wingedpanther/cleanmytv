@@ -60,6 +60,8 @@ fun LookCustomization(config: HomeConfig, ctx: Context) {
             val target = java.io.File(ctx.filesDir, "custom-font.ttf")
             if (!temp.renameTo(target)) { temp.copyTo(target, overwrite = true); temp.delete() }
             ConfigStore.update(ctx, JSONObject().put("font", "custom"))
+        }.onFailure {
+            android.widget.Toast.makeText(ctx, tr("Could not load this font"), android.widget.Toast.LENGTH_LONG).show()
         }
     }    val hexAccents = listOf(
         0xFFFFFFFF.toInt() to tr("White"),
@@ -79,7 +81,7 @@ fun LookCustomization(config: HomeConfig, ctx: Context) {
         if (config.layout == "glass") Alert(text = tr("Glass keeps the TV's usual sans. The font here applies to the other layouts."), modifier = Modifier.fillMaxWidth())
         TvRadioGroup(
             title = tr("Font"),
-            options = listOf("default" to tr("Usual"), "condensed" to tr("Condensed"), "serif" to tr("Serif"), "casual" to tr("Casual")),
+            options = listOf("default" to tr("Usual"), "condensed" to tr("Condensed"), "serif" to tr("Serif"), "casual" to tr("Casual"), "custom" to tr("Custom")),
             current = config.font,
             onSelect = { ConfigStore.update(ctx, JSONObject().put("font", it)) }
         )
