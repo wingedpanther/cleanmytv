@@ -63,7 +63,8 @@ fun LookCustomization(config: HomeConfig, ctx: Context) {
         }.onFailure {
             android.widget.Toast.makeText(ctx, tr("Could not load this font"), android.widget.Toast.LENGTH_LONG).show()
         }
-    }    val hexAccents = listOf(
+    }
+    val hexAccents = listOf(
         0xFFFFFFFF.toInt() to tr("White"),
         0xFF4CAF50.toInt() to tr("Green"),
         0xFF2196F3.toInt() to tr("Blue"),
