@@ -133,7 +133,7 @@ data class HomeConfig(
     // Idle screen: after this many minutes without a button press, only the wallpaper and the clock show; 0 is off
     val idleMinutes: Int = 0,
     val idleStyle: String = "corner", // corner, center, photos: what the idle screen shows
-    val font: String = "default", // default, condensed, serif, casual: Home's text (the clock keeps its own)
+    val font: String = "default", // default, condensed, serif, casual, custom
     val bingDaily: Boolean = false, // Bing's picture of the day becomes the wallpaper each day
     val bingCaption: Boolean = true, // where Bing's picture was taken, small in a bottom corner of Home
     val themeMemory: Boolean = true, // each theme keeps the look changes made while it's on
@@ -312,7 +312,7 @@ data class HomeConfig(
 
     companion object {
         private val HEX = Regex("^#[0-9A-Fa-f]{6}$")
-        val FONTS = setOf("default", "condensed", "serif", "casual")
+        val FONTS = setOf("default", "condensed", "serif", "casual", "custom")
         private val PKG = Regex("^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+$")
 
         private fun hex(c: Long) = "#%06X".format(c and 0xFFFFFF)
