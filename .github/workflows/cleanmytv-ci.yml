@@ -52,7 +52,7 @@ jobs:
       - name: Accept Android SDK licences
         run: yes | sdkmanager --licenses
       - name: Install Android SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+        run: sdkmanager "platform-tools" "platforms;android-37"
       - name: Run Android unit tests and compile release
         working-directory: home
         run: ./gradlew testDebugUnitTest assembleRelease --no-daemon --stacktrace
