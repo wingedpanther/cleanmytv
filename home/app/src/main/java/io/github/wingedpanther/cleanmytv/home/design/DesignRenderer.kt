@@ -28,9 +28,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.PI
 
 /**
  * First-pass renderer for portable Studio documents.
@@ -185,13 +182,12 @@ private fun DesignPaint.toBrush(): Brush = when (kind) {
         colorStops = stops.sortedBy { it.offset }.map { it.offset to parseColor(it.color) }.toTypedArray(),
     )
     "linear-gradient" -> {
-        val radians = ((angle ?: 0f) - 90f) * (PI.toFloat() / 180f)
-        val dx = cos(radians)
-        val dy = sin(radians)
+        // Offset.Infinite makes Compose resolve the endpoint against the actual node bounds.
+        // Angle-specific endpoints will be added with the renderer's measured-size brush.
         Brush.linearGradient(
             colorStops = stops.sortedBy { it.offset }.map { it.offset to parseColor(it.color) }.toTypedArray(),
-            start = Offset(0.5f - dx * 0.5f, 0.5f - dy * 0.5f),
-            end = Offset(0.5f + dx * 0.5f, 0.5f + dy * 0.5f),
+            start = Offset.Zero,
+            end = Offset.Infinite,
         )
     }
     else -> Brush.solidColor(Color.Transparent)
