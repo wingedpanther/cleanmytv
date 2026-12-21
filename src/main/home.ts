@@ -880,7 +880,7 @@ export async function readDesignDocument(): Promise<Record<string, unknown> | nu
   let at = 0
   while (size < 0 || at < size) {
     const out = await T.tv().shell(`content call --uri ${URI} --method design_read --arg ${at}`)
-    const match = /size=(\\d+)/.exec(out)
+    const match = /size=(\d+)/.exec(out)
     if (!match) throw new UiError("CleanMyTV Home didn't return the Studio document size.")
     size = Number(match[1])
     if (size === 0) return null
