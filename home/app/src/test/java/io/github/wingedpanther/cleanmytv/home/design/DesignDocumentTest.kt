@@ -47,6 +47,13 @@ class DesignDocumentTest {
     }
 
     @Test
+    fun parsesSolidPaintOpacity() {
+        val json = sample()
+        json.put("background", JSONObject("""{"kind":"solid","color":"#101116","opacity":0.4}"""))
+        assertEquals(0.4f, DesignDocument.parse(json).background.opacity, 0.001f)
+    }
+
+    @Test
     fun rejectsDuplicateNodeIds() {
         val json = sample()
         val nodes = json.getJSONArray("nodes")
