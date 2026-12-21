@@ -893,8 +893,12 @@ export async function readDesignDocument(): Promise<DesignDocument | null> {
     at += piece.length
     if (piece.length === 0) throw new UiError('the Studio document transfer stopped early')
   }
-  const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8')) as DesignDocument
-  if (parsed.schemaVersion !== 1 || !Array.isArray(parsed.nodes)) throw new UiError('the Studio document on the TV has an unsupported format')
+  const parsed: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  try {
+    assertValidDesignDocument(parsed)
+  } catch (error) {
+    throw new UiError(`the Studio document on the TV is invalid: ${(error as Error).message}`)
+  }
   return parsed
 }
 
