@@ -15,6 +15,7 @@ import { themeName } from '@shared/themes'
 import { noteKeyboard } from './keyboard'
 import { englishOf, t, UiError } from './i18n'
 import type { ApplyResult, HomeButton, HomeConfig, HomeGroup, HomeSection, HomeStatus, InstallResult, KeyPress, LookSlot, QuickId, ScreenDay, ScreenTimeData, ThemePackItem, TvApp } from '@shared/api'
+import type { DesignDocument } from '@shared/design/schema'
 
 const TASK = 'install'
 const MAIN = `${HOME_PKG}/.MainActivity`
@@ -860,7 +861,7 @@ export async function readConfig(): Promise<HomeConfig> {
 const MAX_DESIGN_BYTES = 4 * 1024 * 1024
 
 /** Sends a Studio document independently of HomeConfig, in bounded ADB chunks. */
-export async function setDesignDocument(document: unknown): Promise<void> {
+export async function setDesignDocument(document: DesignDocument): Promise<void> {
   const json = JSON.stringify(document)
   const data = Buffer.from(json, 'utf8')
   if (data.length > MAX_DESIGN_BYTES) throw new UiError('the Studio document is over 4 MB')
@@ -874,7 +875,7 @@ export async function setDesignDocument(document: unknown): Promise<void> {
 }
 
 /** Reads the TV's private Studio document a piece at a time; null means none is saved. */
-export async function readDesignDocument(): Promise<Record<string, unknown> | null> {
+export async function readDesignDocument(): Promise<DesignDocument | null> {
   const chunks: Buffer[] = []
   let size = -1
   let at = 0
@@ -892,7 +893,7 @@ export async function readDesignDocument(): Promise<Record<string, unknown> | nu
     at += piece.length
     if (piece.length === 0) throw new UiError('the Studio document transfer stopped early')
   }
-  const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8')) as Record<string, unknown>
+  const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8')) as DesignDocument
   if (parsed.schemaVersion !== 1 || !Array.isArray(parsed.nodes)) throw new UiError('the Studio document on the TV has an unsupported format')
   return parsed
 }
