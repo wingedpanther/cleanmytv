@@ -138,7 +138,7 @@ export function DesignStudio({ status }: ScreenProps): ReactNode {
           <div className="studio-layer-list">
             {[...document.nodes].reverse().map(node => <button key={node.id} className={node.id === selectedId ? 'selected' : ''} onClick={() => setSelectedId(node.id)}>
               <span className="studio-layer-dot" style={{ background: paintColor(node.fill) }} />
-              <span>{node.name}</span><small>{node.type}</small>
+              <span>{node.name}</span><small>{node.visible ? node.type : "hidden"}{node.locked ? " · locked" : ""}</small>
             </button>)}
           </div>
           <button className="studio-delete" disabled={!selected} onClick={() => { if (!selected) return; setDocument(d => d ? { ...d, nodes: d.nodes.filter(n => n.id !== selected.id) } : d); setSelectedId(null); setMessage('Unsaved changes') }}>Delete selected</button>
@@ -159,6 +159,13 @@ export function DesignStudio({ status }: ScreenProps): ReactNode {
           <div className="studio-panel-head"><strong>Properties</strong><span>{selected?.type ?? '—'}</span></div>
           {selected ? <>
             <label className="studio-field"><span>Name</span><input value={selected.name} onChange={e => updateNode(selected.id, n => ({ ...n, name: e.target.value }))} /></label>
+            <div className="studio-property-group"><b>Layer</b>
+              <div className="studio-checks">
+                <label><input type="checkbox" checked={selected.visible} onChange={e => updateNode(selected.id, n => ({ ...n, visible: e.target.checked }))} /> Visible</label>
+                <label><input type="checkbox" checked={selected.locked} onChange={e => updateNode(selected.id, n => ({ ...n, locked: e.target.checked }))} /> Locked</label>
+              </div>
+              {field('Z-index', selected.transform.zIndex, v => updateNode(selected.id, n => ({ ...n, transform: { ...n.transform, zIndex: v } })))}
+            </div>
             <div className="studio-property-group"><b>Position</b><div className="studio-fields-grid">
               {field('X', selected.transform.x, v => updateNode(selected.id, n => ({ ...n, transform: { ...n.transform, x: v } })))}
               {field('Y', selected.transform.y, v => updateNode(selected.id, n => ({ ...n, transform: { ...n.transform, y: v } })))}
@@ -170,6 +177,11 @@ export function DesignStudio({ status }: ScreenProps): ReactNode {
               <label className="studio-field"><span>Opacity</span><input type="range" min="0" max="1" step="0.01" value={selected.transform.opacity} onChange={e => updateNode(selected.id, n => ({ ...n, transform: { ...n.transform, opacity: Number(e.target.value) } }))} /></label>
               <label className="studio-field"><span>Fill</span><input type="color" value={paintColor(selected.fill)} onChange={e => updateNode(selected.id, n => ({ ...n, fill: { kind: 'solid', color: e.target.value } }))} /></label>
             </div>
+            {(selected.type === 'shape' || selected.type === 'container') && <div className="studio-property-group"><b>Shape & border</b>
+              {field('Corner radius', selected.effects?.cornerRadius ?? 0, v => updateNode(selected.id, n => ({ ...n, effects: { ...(n.effects ?? { cornerRadius: 0 }), cornerRadius: Math.max(0, v) } })))}
+              {field('Border width', selected.effects?.border?.width ?? 0, v => updateNode(selected.id, n => ({ ...n, effects: { ...(n.effects ?? { cornerRadius: 0 }), border: { color: n.effects?.border?.color ?? '#FFFFFF', width: Math.max(0, v), opacity: n.effects?.border?.opacity ?? 1 } } })))}
+              <label className="studio-field"><span>Border colour</span><input type="color" value={(selected.effects?.border?.color ?? '#FFFFFF').slice(0, 7)} onChange={e => updateNode(selected.id, n => ({ ...n, effects: { ...(n.effects ?? { cornerRadius: 0 }), border: { color: e.target.value, width: n.effects?.border?.width ?? 1, opacity: n.effects?.border?.opacity ?? 1 } } }))} /></label>
+            </div>}
             {selected.type === 'text' && <div className="studio-property-group"><b>Typography</b>
               <label className="studio-field"><span>Text</span><textarea rows={3} value={selected.text} onChange={e => updateNode(selected.id, n => n.type === 'text' ? { ...n, text: e.target.value } : n)} /></label>
               {field('Font size', selected.typography.fontSize, v => updateNode(selected.id, n => n.type === 'text' ? { ...n, typography: { ...n.typography, fontSize: Math.max(1, v) } } : n))}
