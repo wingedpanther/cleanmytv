@@ -40,7 +40,6 @@ export function DesignStudio({ status }: ScreenProps): ReactNode {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
-  const [drag, setDrag] = useState<DragState | null>(null)
   const canvas = useRef<HTMLDivElement>(null)
   const dragRef = useRef<DragState | null>(null)
   const selected = useMemo(() => document?.nodes.find(n => n.id === selectedId) ?? null, [document, selectedId])
@@ -86,7 +85,6 @@ export function DesignStudio({ status }: ScreenProps): ReactNode {
     event.currentTarget.setPointerCapture(event.pointerId)
     const next = { id: node.id, pointerX: event.clientX, pointerY: event.clientY, x: node.transform.x, y: node.transform.y, width: node.transform.width, height: node.transform.height }
     dragRef.current = next
-    setDrag(next)
     setSelectedId(node.id)
   }
 
@@ -99,7 +97,7 @@ export function DesignStudio({ status }: ScreenProps): ReactNode {
     updateNode(active.id, n => ({ ...n, transform: { ...n.transform, x: Math.max(0, Math.min(1920 - n.transform.width, x)), y: Math.max(0, Math.min(1080 - n.transform.height, y)) } }))
   }
 
-  function stopDrag(): void { dragRef.current = null; setDrag(null) }
+  function stopDrag(): void { dragRef.current = null }
 
   async function save(): Promise<void> {
     if (!document) return
