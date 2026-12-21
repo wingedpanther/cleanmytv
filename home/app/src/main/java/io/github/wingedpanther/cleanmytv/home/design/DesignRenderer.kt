@@ -8,9 +8,12 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -42,19 +45,23 @@ fun DesignDocumentView(
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier = modifier) {
-        val scaleX = maxWidth.value / document.viewport.width
-        val scaleY = maxHeight.value / document.viewport.height
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(document.background.toBrush())
-        ) {
-            document.nodes
-                .filter { it.visible }
-                .sortedBy { it.transform.zIndex }
-                .forEach { node ->
-                    DesignNodeView(node, scaleX, scaleY)
-                }
+        val scale = minOf(maxWidth.value / document.viewport.width, maxHeight.value / document.viewport.height)
+        val contentWidth = (document.viewport.width * scale).dp
+        val contentHeight = (document.viewport.height * scale).dp
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier
+                    .width(contentWidth)
+                    .height(contentHeight)
+                    .background(document.background.toBrush())
+            ) {
+                document.nodes
+                    .filter { it.visible }
+                    .sortedBy { it.transform.zIndex }
+                    .forEach { node ->
+                        DesignNodeView(node, scale, scale)
+                    }
+            }
         }
     }
 }
