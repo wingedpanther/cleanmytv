@@ -22,6 +22,7 @@ data class DesignGradientStop(val offset: Float, val color: String)
 data class DesignPaint(
     val kind: String,
     val color: String? = null,
+    val opacity: Float = 1f,
     val angle: Float? = null,
     val stops: List<DesignGradientStop> = emptyList(),
 )
@@ -194,6 +195,9 @@ data class DesignDocument(
             return DesignPaint(
                 kind = kind,
                 color = color,
+                opacity = json.optDouble("opacity", 1.0).toFloat().also {
+                    require(it in 0f..1f) { "Invalid paint opacity" }
+                },
                 angle = if (kind == "linear-gradient") json.optDouble("angle", 0.0).toFloat() else null,
                 stops = stops,
             )
