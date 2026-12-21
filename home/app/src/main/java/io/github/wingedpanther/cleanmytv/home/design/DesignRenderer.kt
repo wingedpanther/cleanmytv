@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -20,7 +19,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -182,7 +180,7 @@ private fun DesignNodeView(node: DesignNode, scaleX: Float, scaleY: Float) {
 }
 
 private fun DesignPaint.toBrush(): Brush = when (kind) {
-    "solid" -> Brush.solidColor(parseColor(color ?: "#000000"))
+    "solid" -> Brush.solidColor(parseColor(color ?: "#000000").copy(alpha = opacity.coerceIn(0f, 1f)))
     "radial-gradient" -> Brush.radialGradient(
         colorStops = stops.sortedBy { it.offset }.map { it.offset to parseColor(it.color) }.toTypedArray(),
     )
