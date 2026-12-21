@@ -688,3 +688,47 @@ a.btn { text-decoration: none; }
 
 /* The sidebar's TV button is unstyled, which took its focus ring away too (D23). */
 .sidebar-tv:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: 8px; }
+
+
+/* ---------- CleanMyTV Studio ---------- */
+.studio-screen { display: flex; flex-direction: column; min-height: 0; gap: 16px; }
+.studio-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.studio-heading h1 { margin-bottom: 2px; }
+.studio-heading p { margin: 0; }
+.studio-actions { display: flex; align-items: center; gap: 12px; }
+.studio-save-state { color: var(--ink-70); font-size: 12px; }
+.studio-workspace { display: grid; grid-template-columns: 220px minmax(0, 1fr) 250px; gap: 12px; flex: 1; min-height: 0; }
+.studio-panel { min-width: 0; min-height: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
+.studio-panel-head { display: flex; justify-content: space-between; align-items: center; }
+.studio-panel-head span, .studio-layer-list small { color: var(--ink-70); font-size: 11px; }
+.studio-add { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.studio-add button, .studio-layer-list button, .studio-delete { border: 1px solid var(--line); border-radius: 7px; background: var(--background); color: var(--ink); padding: 7px 8px; text-align: left; cursor: pointer; }
+.studio-add button { text-align: center; font-size: 12px; }
+.studio-layer-list { display: flex; flex-direction: column; gap: 4px; overflow: auto; }
+.studio-layer-list button { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.studio-layer-list button.selected { border-color: var(--brand); background: var(--hover); }
+.studio-layer-list button span:nth-child(2) { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.studio-layer-dot { width: 10px; height: 10px; border: 1px solid var(--line); border-radius: 3px; flex: 0 0 auto; }
+.studio-delete { margin-top: auto; color: var(--danger); text-align: center; }
+.studio-delete:disabled { opacity: .4; cursor: default; }
+.studio-canvas-wrap { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.studio-canvas-toolbar, .studio-canvas-foot { display: flex; justify-content: space-between; color: var(--ink-70); font-size: 11px; padding: 0 4px; }
+.studio-canvas-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--foreground) 7%, var(--background)); border: 1px solid var(--line); border-radius: 12px; padding: 12px; overflow: hidden; }
+.studio-canvas { position: relative; width: 100%; max-height: 100%; aspect-ratio: 16 / 9; container-type: size; overflow: hidden; border-radius: 5px; box-shadow: 0 12px 36px var(--shadow); touch-action: none; }
+.studio-node { display: flex; align-items: center; user-select: none; }
+.studio-node.active { outline: 2px solid #6c63ff; outline-offset: 2px; }
+.studio-node > span { width: 100%; white-space: pre-wrap; overflow: hidden; }
+.studio-empty { position: absolute; inset: 0; display: grid; place-items: center; color: #888; font-size: 13px; pointer-events: none; }
+.studio-progress { width: 100%; height: 8px; margin: auto 10px; background: #555; border-radius: 99px; overflow: hidden; }
+.studio-progress i { display: block; height: 100%; background: #fff; border-radius: inherit; }
+.studio-property-group { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+.studio-property-group > b { font-size: 11px; color: var(--ink-70); text-transform: uppercase; letter-spacing: .06em; }
+.studio-fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.studio-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; color: var(--ink-70); font-size: 11px; }
+.studio-field input:not([type="color"]):not([type="range"]), .studio-field textarea { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 6px; padding: 6px 7px; background: var(--background); color: var(--ink); font: inherit; font-size: 12px; }
+.studio-field input[type="color"] { width: 100%; height: 30px; border: 1px solid var(--line); border-radius: 6px; padding: 2px; background: var(--background); }
+.studio-field input[type="range"] { width: 100%; }
+@media (max-width: 1100px) {
+  .studio-workspace { grid-template-columns: 175px minmax(0, 1fr) 210px; gap: 8px; }
+  .studio-panel { padding: 8px; }
+}
