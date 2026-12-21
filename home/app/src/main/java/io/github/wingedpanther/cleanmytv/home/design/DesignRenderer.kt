@@ -184,7 +184,7 @@ private fun DesignNodeView(node: DesignNode, scaleX: Float, scaleY: Float) {
 private fun DesignPaint.toBrush(): Brush = when (kind) {
     "solid" -> Brush.solidColor(parseColor(color ?: "#000000"))
     "radial-gradient" -> Brush.radialGradient(
-        stops = stops.sortedBy { it.offset }.map { it.offset to parseColor(it.color) },
+        colorStops = stops.sortedBy { it.offset }.map { it.offset to parseColor(it.color) }.toTypedArray(),
     )
     "linear-gradient" -> {
         val radians = ((angle ?: 0f) - 90f) * (PI.toFloat() / 180f)
