@@ -1,0 +1,58 @@
+name: CleanMyTV CI
+
+on:
+  push:
+    branches:
+      - studio-foundation
+  pull_request:
+    branches:
+      - studio-foundation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cleanmytv-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: Desktop typecheck, tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Electron build
+        run: npm run build
+
+  android:
+    name: Android launcher unit tests and release compile
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licences
+        run: yes | sdkmanager --licenses
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+      - name: Run Android unit tests and compile release
+        working-directory: home
+        run: ./gradlew testDebugUnitTest assembleRelease --no-daemon --stacktrace
