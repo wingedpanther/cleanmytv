@@ -42,6 +42,8 @@ Interactive app launch, D-pad focus, live clock/weather data and animation trigg
 - Unknown schema versions are rejected.
 - IDs must be unique and stable.
 - Node count and nesting depth are bounded on both platforms.
+- The desktop validator checks node-specific required fields, transforms, paints and gradient stops, typography, effects, animation timing/keyframes, interaction states, unique asset IDs, and asset references before an upload begins.
+- Android parses and validates the document again before committing it to the atomic private store.
 - Existing HomeConfig remains the active launcher configuration until the new renderer can pass parity checks. Migration is explicit and reversible.
 - The Studio document is not written into the legacy HomeConfig JSON.
 
