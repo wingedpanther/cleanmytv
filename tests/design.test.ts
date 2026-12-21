@@ -41,12 +41,43 @@ describe('CleanMyTV Studio design schema', () => {
     const document = sample();
     const duplicate = { ...document.nodes[0], name: 'Duplicate' };
     document.nodes.push(duplicate);
-    expect(validateDesignDocument(document).some(issue => issue.message === 'Duplicate node id')).toBe(true);
+    expect(validateDesignDocument(document).some(issue => issue.message === 'Duplicate id')).toBe(true);
   });
 
   it('rejects an unsupported schema version', () => {
     const document = { ...sample(), schemaVersion: 99 };
     expect(validateDesignDocument(document).some(issue => issue.path === '$.schemaVersion')).toBe(true);
+  });
+
+  it('rejects malformed runtime input without throwing', () => {
+    expect(validateDesignDocument({ schemaVersion: 1, nodes: [null] }).length).toBeGreaterThan(0);
+    expect(validateDesignDocument({ schemaVersion: 1, nodes: [{ id: 'x', transform: null }] }).length).toBeGreaterThan(0);
+  });
+
+  it('validates gradient stops and referenced assets', () => {
+    const document = sample();
+    document.background = { kind: 'linear-gradient', angle: 90, stops: [{ offset: 0, color: '#000000' }] };
+    const image = {
+      id: 'wallpaper', name: 'Wallpaper', type: 'image' as const, visible: true, locked: false,
+      transform: { x: 0, y: 0, width: 100, height: 100, rotation: 0, opacity: 1, zIndex: 2 },
+      assetId: 'missing-asset', contentMode: 'fill' as const,
+    };
+    document.nodes.push(image);
+    const issues = validateDesignDocument(document);
+    expect(issues.some(issue => issue.path === '$.background.stops')).toBe(true);
+    expect(issues.some(issue => issue.message.includes('Missing asset'))).toBe(true);
+  });
+
+  it('validates nested node trees and their shared IDs', () => {
+    const document = sample();
+    const frame = {
+      id: 'frame', name: 'Frame', type: 'container' as const, visible: true, locked: false,
+      transform: { x: 0, y: 0, width: 500, height: 300, rotation: 0, opacity: 1, zIndex: 0 },
+      children: [{ ...document.nodes[0], id: 'clock-main' }],
+      clipContent: false, layout: 'free' as const, gap: 0,
+    };
+    document.nodes.push(frame);
+    expect(validateDesignDocument(document).some(issue => issue.message === 'Duplicate id')).toBe(true);
   });
 
   it('rejects invalid opacity and malformed solid colors', () => {
