@@ -16,6 +16,12 @@ function paintColor(paint?: DesignPaint): string {
   return paint?.kind === 'solid' ? paint.color : '#FFFFFF'
 }
 
+function paintStyle(paint: DesignPaint): CSSProperties {
+  if (paint.kind === 'solid') return { backgroundColor: paint.color }
+  if (paint.kind === 'linear-gradient') return { backgroundImage: `linear-gradient(${paint.angle}deg, ${paint.stops.map(s => s.color).join(', ')})` }
+  return { backgroundImage: `radial-gradient(circle, ${paint.stops.map(s => s.color).join(', ')})` }
+}
+
 function nodeStyle(node: DesignNode): CSSProperties {
   const t = node.transform
   const style: CSSProperties = {
@@ -58,6 +64,7 @@ export function DesignStudio({ status }: ScreenProps): ReactNode {
 
   function updateNode(id: string, update: (node: DesignNode) => DesignNode): void {
     setDocument(current => current ? { ...current, updatedAt: new Date().toISOString(), nodes: current.nodes.map(n => n.id === id ? update(n) : n) } : current)
+    setMessage('Unsaved changes')
   }
 
   function addNode(type: 'text' | 'shape' | 'container' | 'progress'): void {
@@ -134,12 +141,12 @@ export function DesignStudio({ status }: ScreenProps): ReactNode {
               <span>{node.name}</span><small>{node.type}</small>
             </button>)}
           </div>
-          <button className="studio-delete" disabled={!selected} onClick={() => { if (!selected) return; setDocument(d => d ? { ...d, nodes: d.nodes.filter(n => n.id !== selected.id) } : d); setSelectedId(null) }}>Delete selected</button>
+          <button className="studio-delete" disabled={!selected} onClick={() => { if (!selected) return; setDocument(d => d ? { ...d, nodes: d.nodes.filter(n => n.id !== selected.id) } : d); setSelectedId(null); setMessage('Unsaved changes') }}>Delete selected</button>
         </aside>
         <section className="studio-canvas-wrap">
           <div className="studio-canvas-toolbar"><span>TV canvas</span><span>1920 × 1080 · 16:9</span></div>
           <div className="studio-canvas-stage">
-            <div ref={canvas} className="studio-canvas" style={{ background: paintColor(document.background) }} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag}>
+            <div ref={canvas} className="studio-canvas" style={paintStyle(document.background)} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag}>
               {document.nodes.filter(n => n.visible).map(node => <div key={node.id} className={`studio-node${node.id === selectedId ? ' active' : ''}`} style={nodeStyle(node)} onPointerDown={e => startDrag(e, node)} onPointerMove={moveDrag} onPointerUp={stopDrag} onClick={e => { e.stopPropagation(); setSelectedId(node.id) }}>
                 {node.type === 'text' ? <span style={{ color: node.typography.color, fontSize: `${node.typography.fontSize / 1080 * 100}cqh`, fontWeight: node.typography.fontWeight, textAlign: node.typography.textAlign }}>{node.text}</span> : node.type === 'progress' ? <div className="studio-progress"><i style={{ width: `${node.value * 100}%` }} /></div> : null}
               </div>)}
