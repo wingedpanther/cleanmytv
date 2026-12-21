@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,6 +18,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -30,7 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material3.Text
+import androidx.tv.material3.Text
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.PI
@@ -144,7 +143,7 @@ private fun DesignNodeView(node: DesignNode, scaleX: Float, scaleY: Float) {
                 if (shapeName == "line") {
                     Canvas(Modifier.fillMaxSize()) {
                         drawLine(
-                            color = (node.fill?.toBrush()?.let { Color.White } ?: Color.White),
+                            brush = node.fill?.toBrush() ?: SolidColor(Color.White),
                             start = Offset.Zero,
                             end = Offset(size.width, size.height),
                             strokeWidth = (effects?.border?.width ?: 2f).coerceAtLeast(1f).dp.toPx(),
@@ -204,7 +203,14 @@ private fun parseColor(value: String): Color = runCatching {
     val hex = value.removePrefix("#")
     when (hex.length) {
         6 -> Color(android.graphics.Color.parseColor("#$hex"))
-        8 -> Color(android.graphics.Color.parseColor("#$hex"))
+        // Shared schema uses CSS #RRGGBBAA, Android's parser expects #AARRGGBB.
+        8 -> {
+            val red = hex.substring(0, 2).toInt(16)
+            val green = hex.substring(2, 4).toInt(16)
+            val blue = hex.substring(4, 6).toInt(16)
+            val alpha = hex.substring(6, 8).toInt(16)
+            Color(red, green, blue, alpha)
+        }
         else -> Color.Transparent
     }
 }.getOrDefault(Color.Transparent)
