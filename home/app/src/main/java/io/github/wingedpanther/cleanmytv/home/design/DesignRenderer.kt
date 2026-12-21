@@ -37,7 +37,7 @@ import androidx.tv.material3.Text
  *
  * It is intentionally standalone: Home does not select this renderer until document
  * transport, persistence and an explicit feature switch are in place.
- * The design viewport is mapped independently on X/Y to the available TV surface.
+ * The 16:9 viewport is uniformly scaled and centered, with letterboxing rather than distortion.
  */
 @Composable
 fun DesignDocumentView(
