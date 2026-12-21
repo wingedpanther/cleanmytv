@@ -16,6 +16,7 @@ import { noteKeyboard } from './keyboard'
 import { englishOf, t, UiError } from './i18n'
 import type { ApplyResult, HomeButton, HomeConfig, HomeGroup, HomeSection, HomeStatus, InstallResult, KeyPress, LookSlot, QuickId, ScreenDay, ScreenTimeData, ThemePackItem, TvApp } from '@shared/api'
 import type { DesignDocument } from '@shared/design/schema'
+import { assertValidDesignDocument } from '@shared/design/validate'
 
 const TASK = 'install'
 const MAIN = `${HOME_PKG}/.MainActivity`
@@ -866,8 +867,7 @@ export async function setDesignDocument(document: DesignDocument): Promise<void>
   const data = Buffer.from(json, 'utf8')
   if (data.length > MAX_DESIGN_BYTES) throw new UiError('the Studio document is over 4 MB')
   // Validate locally before opening an upload on the TV.
-  const parsed = JSON.parse(json) as Record<string, unknown>
-  if (parsed.schemaVersion !== 1 || !Array.isArray(parsed.nodes)) throw new UiError('this is not a supported Studio design document')
+  assertValidDesignDocument(JSON.parse(json) as unknown)
   await call('design_begin')
   for (const piece of pieces(data)) await call('design_chunk', piece)
   await call('design_end', createHash('md5').update(data).digest('hex'))
