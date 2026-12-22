@@ -154,7 +154,7 @@ export function stockLaunchers(): string[] {
   for (const l of upstreamLists()) {
     for (const m of l.text.matchAll(/^#.*\bstock launcher:\s*([A-Za-z][\w]*(?:\.\w+)+)/gim)) {
       const pkg = m[1]
-      if (T.PACKAGE_RE.test(pkg) && !NOT_LAUNCHERS.includes(pkg) && pkg !== OUR_HOME && pkg !== CUSTOM_LAUNCHER) found.add(pkg)
+      if (T.PACKAGE_RE.test(pkg) && !NOT_LAUNCHERS.includes(pkg) && !isOwnLauncher(pkg) && pkg !== OUR_HOME && pkg !== CUSTOM_LAUNCHER) found.add(pkg)
     }
   }
   stockCache = [...found]
@@ -624,6 +624,9 @@ export const OWN_LAUNCHERS: Record<string, string> = {
   'ca.dstudio.atvlauncher.pro': 'ATV Launcher Pro',
   'com.wolf.firelauncher': 'Wolf Launcher'
 }
+
+/** A launcher the owner installed, so never the TV's own one, whatever owns Home or a list's note says. */
+export const isOwnLauncher = (pkg: string): boolean => Object.prototype.hasOwnProperty.call(OWN_LAUNCHERS, pkg)
 
 /** Why a package is the owner's decision rather than a default, or undefined when it is plain bloat. */
 export function choiceFor(e: ListEntry): string | undefined {

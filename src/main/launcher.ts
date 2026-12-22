@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import * as T from './tv'
 import { log } from './log'
 import { paths } from './paths'
-import { GOOGLE_LAUNCHERS, NOT_LAUNCHERS, SETUPWRAITH, lostNetworks, stockLaunchers, wifiOwner } from './debloat'
+import { GOOGLE_LAUNCHERS, NOT_LAUNCHERS, OWN_LAUNCHERS, SETUPWRAITH, isOwnLauncher, lostNetworks, stockLaunchers, wifiOwner } from './debloat'
 import type { ApplyResult, InstallResult } from '@shared/api'
 import { t, UiError } from './i18n'
 import { checkUsers, mustKeep } from './kept'
@@ -61,17 +61,35 @@ export async function detectStock(chosen?: string): Promise<string> {
     throw new UiError("Home resolves to Google TV's setup wizard. Add com.google.android.tungsten.setupwraith to your cleanup list, apply it, then install again.")
   }
   const candidates = await launcherCandidates()
+  // Projectivy and the like are launchers the owner installed, never the TV's own (#221).
+  const others = candidates.filter((c) => !isOwnLauncher(c))
+  if (isOwnLauncher(homePkg)) {
+    const found = known.filter((k) => others.includes(k))
+    const pick = found.length === 1 ? found[0] : !found.length && others.length === 1 ? others[0] : !found.length && !others.length ? 'none' : null
+    if (pick) {
+      log(TASK, 'info', pick === 'none'
+        ? `Home belongs to ${OWN_LAUNCHERS[homePkg]} (${homePkg}), and no other launcher is on; nothing will be disabled.`
+        : `Home belongs to ${OWN_LAUNCHERS[homePkg]} (${homePkg}); the stock launcher is ${pick}.`)
+      return pick
+    }
+    throw new StockUnknown(t("Home resolves to '{pkg}', so the app can't tell which app is the TV's own launcher.", { pkg: homePkg }), candidates)
+  }
   if (homePkg === 'android') {
     // Android's chooser: two launchers tie and no default is set. Take the one stock launcher among them.
-    const found = known.filter((k) => candidates.includes(k))
+    const found = known.filter((k) => others.includes(k))
     // Our own handover can leave the chooser: the stock launcher went off, and another launcher (Projectivy, say)
     // still ties with CleanMyTV Home. Nothing is left to switch off then, and the other launcher isn't the stock one.
-    const mine = readStockFile()[tvKey()]
+    const mine = rememberedStock()
     if (!found.length && mine && !candidates.includes(mine) && (await T.homeClaimants()).some((c) => OUR_LAUNCHERS.includes(c))) {
       log(TASK, 'info', `Home is Android's chooser and ${mine} is already off; nothing will be disabled.`)
       return 'none'
     }
-    const pick = found.length === 1 ? found[0] : found.length === 0 && candidates.length === 1 ? candidates[0] : null
+    // Only launchers the owner installed tie: the TV's own one is already off.
+    if (!found.length && !others.length && candidates.length) {
+      log(TASK, 'info', `Home is Android's chooser between ${candidates.join(', ')}, launchers the owner installed; nothing will be disabled.`)
+      return 'none'
+    }
+    const pick = found.length === 1 ? found[0] : found.length === 0 && others.length === 1 ? others[0] : null
     if (pick) {
       log(TASK, 'info', `Home is Android's chooser; the stock launcher among the candidates is ${pick}.`)
       return pick
@@ -113,9 +131,15 @@ function readStockFile(): Record<string, string> {
   }
 }
 
+/** The stock launcher remembered for this TV. Versions before 0.15.6 could remember Projectivy and the like (#221). */
+function rememberedStock(): string | undefined {
+  const mine = readStockFile()[tvKey()]
+  return mine && !isOwnLauncher(mine) ? mine : undefined
+}
+
 export function rememberStock(stock: string): void {
   const key = tvKey()
-  if (!key || stock === 'none' || !T.PACKAGE_RE.test(stock)) return
+  if (!key || stock === 'none' || isOwnLauncher(stock) || !T.PACKAGE_RE.test(stock)) return
   const all = readStockFile()
   if (all[key] === stock) return
   all[key] = stock
@@ -151,7 +175,7 @@ export async function wraithBack(): Promise<void> {
 
 /** This TV's stock launcher: the one remembered from the handover, else a known one that is installed. */
 export function stockOnTv(installed: Set<string>): string | undefined {
-  const mine = readStockFile()[tvKey()]
+  const mine = rememberedStock()
   if (mine && installed.has(mine)) return mine
   return stockLaunchers().find((p) => installed.has(p))
 }
