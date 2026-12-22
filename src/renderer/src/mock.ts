@@ -74,7 +74,8 @@ export function installMock(): void {
   }
   // ?nomatch: no bundled list fits the TV. ?applied: Clean up already ran.
   const noMatch = new URLSearchParams(location.search).has('nomatch')
-  const applied = new URLSearchParams(location.search).has('applied')
+  const back = new URLSearchParams(location.search).has('back')
+  const applied = back || new URLSearchParams(location.search).has('applied')
   // ?connected opens the mock already connected, for looking at the later steps.
   let status: ConnStatus = new URLSearchParams(location.search).has('connected')
     ? { state: 'connected', host: probe.host, probe }
@@ -162,6 +163,20 @@ export function installMock(): void {
       e.state = 'disabled'
     }
   }
+  // ?back: after that first run, a system update turned two of them back on (#209), and Hoppr is in the list.
+  if (back) {
+    for (const e of entries) {
+      if (e.pkg === 'com.sony.dtv.promos' || e.pkg === 'com.sony.dtv.smarthelp') {
+        e.state = 'enabled'
+        e.saved = true
+      } else if (e.state === 'disabled' && e.recorded === 'enabled') e.saved = true
+    }
+    entries.push({
+      pkg: 'com.hoppr.androidtv.thumper.prodtv', note: 'Hoppr ad and analytics engine', suggested: true, state: 'enabled', common: 1,
+      choice: "Turns off Orange TV's live channels."
+    })
+  }
+  const backList = 'sony-bravia-9-ii'
   const turned: Record<string, SymptomId> = {}
 
   const ok = (summary: string, warnings: string[] = []): ApplyResult => ({ ok: true, summary, warnings })
@@ -355,12 +370,16 @@ export function installMock(): void {
         if (e) {
           e.recorded ??= e.state
           e.state = 'disabled'
+          e.saved = true
         }
       }
       for (const pkg of req.enable) {
         log('debloat', 'cmd', `pm enable ${pkg}`)
         const e = entries.find((x) => x.pkg === pkg)
-        if (e) e.state = 'enabled'
+        if (e) {
+          e.state = 'enabled'
+          delete e.saved
+        }
       }
       return ok(`Disabled ${req.disable.length - warnings.length} packages, switched ${req.enable.length} back on.`, warnings)
     },
@@ -373,10 +392,12 @@ export function installMock(): void {
       return ok('Put back the state recorded before the first change.')
     },
     async cameBack() {
-      return []
+      const on = entries.filter((e) => e.saved && e.state === 'enabled').map((e) => e.pkg)
+      return on.length ? [{ listId: backList, packages: on }] : []
     },
     async keepOn(_listId, pkgs) {
       await wait(200)
+      for (const e of entries) if (pkgs.includes(e.pkg)) delete e.saved
       return ok(`CleanMyTV no longer keeps ${pkgs.length} apps off: ${pkgs.join(', ')}. Nothing on the TV changed.`)
     },
     async brokeSteps(id) {

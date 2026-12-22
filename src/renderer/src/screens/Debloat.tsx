@@ -40,7 +40,11 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
   const listName = (id: string): string => (id === 'custom' ? t('your own picks') : lists?.find((l) => l.id === id)?.title ?? id)
 
   const refreshBack = (): void => {
-    window.cytv.cameBack().then(setBack, () => setBack([]))
+    window.cytv.cameBack().then((b) => {
+      setBack(b)
+      // The sidebar's note follows at once, not at the next step change.
+      window.dispatchEvent(new CustomEvent('cytv:cameback', { detail: b.reduce((n, x) => n + x.packages.length, 0) }))
+    }, () => setBack([]))
   }
   useEffect(refreshBack, [status.host])
   const [daily, setDaily] = useState<boolean | null>(null)

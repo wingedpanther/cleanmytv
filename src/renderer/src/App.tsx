@@ -168,6 +168,12 @@ export default function App(): ReactNode {
     window.cytv.cameBack().then((b) => { if (!stale) setCameBack(b.reduce((n, x) => n + x.packages.length, 0)) }, () => null)
     return () => { stale = true }
   }, [status.state, status.host, step])
+  // Clean up checks again after switching them off or keeping them on.
+  useEffect(() => {
+    const on = (e: Event): void => setCameBack(Number((e as CustomEvent<number>).detail) || 0)
+    window.addEventListener('cytv:cameback', on)
+    return () => window.removeEventListener('cytv:cameback', on)
+  }, [])
 
   useEffect(() => {
     // Coming back later to change the wallpaper or the order: reconnect to the last TV by itself.
