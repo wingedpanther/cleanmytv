@@ -80,6 +80,10 @@ export const SYMPTOMS: Symptom[] = [
         warn: () => t('On a Panasonic TV, YouTube needed this to sign in and play.'), brands: ['panasonic']
       },
       { pkg: 'com.netflix.tokenmanager', step: 2, why: () => t("Netflix's sign-in helper.") },
+      {
+        pkg: 'com.hoppr.androidtv.thumper.prodtv', step: 1, issue: 209, why: () => t("Hoppr, an ad and analytics service that Orange TV's live channels need."),
+        warn: () => t("On a Nokia Streaming Box 8010, Orange TV's live channels stopped with this off.")
+      },
       ...many(['com.mediatek.backgrounddetection', 'com.mediatek.network', 'com.tcl.guard'], { step: 3, issue: 55, why: () => t('Also off on the TCL TV where YouTube went black.') })
     ]
   },

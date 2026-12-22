@@ -1623,5 +1623,13 @@
   "A system update can switch apps back on. Once a day CleanMyTV looks at each TV it knows and tells you if that happened. It changes nothing by itself.": "Оновлення системи може знову ввімкнути застосунки. Раз на день CleanMyTV перевіряє кожен відомий телевізор і повідомляє, якщо так сталося. Сам він нічого не змінює.",
   "Leave CleanMyTV running with its window closed, without quitting it.": "Залиште CleanMyTV працювати із закритим вікном, не виходячи з нього.",
   "It starts with Windows and stays in the tray with its window closed.": "Він запускається разом із Windows і лишається в області сповіщень, коли вікно закрите.",
-  "It stays in the tray with its window closed.": "Він лишається в області сповіщень, коли вікно закрите."
+  "It stays in the tray with its window closed.": "Він лишається в області сповіщень, коли вікно закрите.",
+  "Hoppr, an ad and analytics service that Orange TV's live channels need.": "Hoppr, рекламний і аналітичний сервіс, потрібний для прямих ефірів Orange TV.",
+  "On a Nokia Streaming Box 8010, Orange TV's live channels stopped with this off.": "На Nokia Streaming Box 8010 прямі ефіри Orange TV перестали працювати, коли його було вимкнено.",
+  "Orange TV's live channels": "прямі ефіри Orange TV",
+  "CleanMyTV no longer keeps {n} {n|app|apps} off: {pkgs}. Nothing on the TV changed.": "CleanMyTV більше не тримає вимкненими {n} {n|додаток|додатки|додатків}: {pkgs}. На телевізорі нічого не змінилося.",
+  "Nothing to change: CleanMyTV wasn't keeping those off.": "Нічого змінювати: CleanMyTV їх не тримав вимкненими.",
+  "{n} left on": "залишаються ввімкненими: {n}",
+  "Leave {n} {n|app|apps} on that came back on: {pkgs}. CleanMyTV stops switching {n|it|them} off.": "{n} {n|додаток знову ввімкнено, він залишиться ввімкненим|додатки знову ввімкнено, вони залишаться ввімкненими|додатків знову ввімкнено, вони залишаться ввімкненими}: {pkgs}. CleanMyTV більше не вимикатиме {n|його|їх|їх}.",
+  "Keep them on": "Залишити ввімкненими"
 }

@@ -88,6 +88,9 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
     () => plan?.entries.filter((e) => !ticked.has(e.pkg) && e.state === 'disabled' && e.recorded === 'enabled') ?? [],
     [plan, ticked]
   )
+  // On again, unticked, but still kept off by this list: Apply stops keeping them off and leaves them on (#209).
+  const toKeep = useMemo(() => plan?.entries.filter((e) => !ticked.has(e.pkg) && e.state === 'enabled' && e.saved) ?? [], [plan, ticked])
+  const changes = toDisable.length + toEnable.length + toKeep.length
   const counts = useMemo(() => {
     const e = plan?.entries ?? []
     return {
@@ -131,7 +134,14 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
     setApplyPhase('busy')
     const disable = toDisable.map((e) => e.pkg)
     const enable = toEnable.map((e) => e.pkg)
+    const keep = toKeep.map((e) => e.pkg)
     try {
+      const kept = keep.length ? await window.cytv.keepOn(plan.listId, keep) : null
+      if (!disable.length && !enable.length && kept) {
+        setApplyPhase('done')
+        setResult(kept)
+        return
+      }
       const r = await window.cytv.applyDebloat({ listId: plan.listId, disable, enable, forceHome, forceSetupwraith: forceSetup })
       setApplyPhase(r.ok ? 'done' : 'failed')
       // A clean run shows in the toast; anything with notes stays on the page.
@@ -174,6 +184,21 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
       if (!ok || rs.some((r) => r.warnings.length)) setResult({ ok, summary: rs.map((r) => r.summary).join(' '), warnings: rs.flatMap((r) => r.warnings) })
     } catch (e) {
       setBackPhase('failed')
+      setResult({ ok: false, summary: errorText(e), warnings: [] })
+    } finally {
+      if (plan) loadPlan(plan.listId, true)
+      else refreshBack()
+    }
+  }
+
+  /** The owner wants them on after all: stop keeping them off, and leave the TV as it is (#209). */
+  async function keepBackOn(): Promise<void> {
+    if (!back.length) return
+    try {
+      const rs: ApplyResult[] = []
+      for (const b of back) rs.push(await window.cytv.keepOn(b.listId, b.packages))
+      setResult({ ok: true, summary: rs.map((r) => r.summary).join(' '), warnings: [] })
+    } catch (e) {
       setResult({ ok: false, summary: errorText(e), warnings: [] })
     } finally {
       if (plan) loadPlan(plan.listId, true)
@@ -238,6 +263,9 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
           ))}
           <div style={{ marginTop: 10 }}>
             <ActionButton phase={backPhase} label={t('Switch them off again')} busyLabel={t('Switching off')} doneLabel={t('Off again')} disabled={busy} onClick={() => void switchBackOff()} />
+            <button className="btn ghost" style={{ marginLeft: 8 }} disabled={busy} onClick={() => void keepBackOn()}>
+              {t('Keep them on')}
+            </button>
           </div>
         </div>
       )}
@@ -472,13 +500,17 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
           </div>
 
           <div className="action-bar">
-            {toDisable.length + toEnable.length > 0 && !busy && (
-              <span className="basket" key={toDisable.length + toEnable.length}>
-                <span className="basket-count">{toDisable.length + toEnable.length}</span>
-                {[toDisable.length && t('{n} to switch off', { n: toDisable.length }), toEnable.length && t('{n} back on', { n: toEnable.length })].filter(Boolean).join(' · ')}
+            {changes > 0 && !busy && (
+              <span className="basket" key={changes}>
+                <span className="basket-count">{changes}</span>
+                {[
+                  toDisable.length && t('{n} to switch off', { n: toDisable.length }),
+                  toEnable.length && t('{n} back on', { n: toEnable.length }),
+                  toKeep.length && t('{n} left on', { n: toKeep.length })
+                ].filter(Boolean).join(' · ')}
                 <button
                   className="icon-btn"
-                  onClick={() => setTicked(new Set(plan.entries.filter((e) => e.state === 'disabled').map((e) => e.pkg)))}
+                  onClick={() => setTicked(new Set(plan.entries.filter((e) => e.state === 'disabled' || (e.saved && e.state === 'enabled')).map((e) => e.pkg)))}
                   aria-label={t('Clear the changes')}
                   title={t('Leave the TV as it is')}
                 >
@@ -492,7 +524,7 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
               label={t('Apply to TV')}
               busyLabel={t('Applying')}
               doneLabel={t('Applied')}
-              disabled={busy || (toDisable.length === 0 && toEnable.length === 0)}
+              disabled={busy || changes === 0}
               onClick={() => setConfirm('apply')}
             />
             <ActionButton
@@ -517,11 +549,18 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
 
       {confirm === 'apply' && plan && (
         <Confirm title={t('Apply these changes?')} confirmLabel={t('Apply')} onConfirm={apply} onCancel={() => setConfirm(null)}>
-          <p>
-            {toEnable.length > 0
-              ? tx('Switch off {off} packages and switch {on} back on on {tv}.', { off: <b>{toDisable.length}</b>, on: <b>{toEnable.length}</b>, tv: tvName })
-              : tx('Switch off {off} packages on {tv}.', { off: <b>{toDisable.length}</b>, tv: tvName })}
-          </p>
+          {toDisable.length + toEnable.length > 0 && (
+            <p>
+              {toEnable.length > 0
+                ? tx('Switch off {off} packages and switch {on} back on on {tv}.', { off: <b>{toDisable.length}</b>, on: <b>{toEnable.length}</b>, tv: tvName })
+                : tx('Switch off {off} packages on {tv}.', { off: <b>{toDisable.length}</b>, tv: tvName })}
+            </p>
+          )}
+          {toKeep.length > 0 && (
+            <p>
+              {t('Leave {n} {n|app|apps} on that came back on: {pkgs}. CleanMyTV stops switching {n|it|them} off.', { n: toKeep.length, pkgs: toKeep.map((e) => e.pkg).join(', ') })}
+            </p>
+          )}
           <p className="muted small">
             {plan.record ? t('The restore point from the first run is kept.') : t('A restore point is saved first.')} {t('Apps you keep update through the Play Store as before.')}
           </p>

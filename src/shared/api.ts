@@ -126,6 +126,8 @@ export interface DebloatEntry {
   added?: boolean
   /** Turned back on by "Something broke" for this: Clean up leaves it unticked from then on. */
   turnedOn?: SymptomId
+  /** An active line of the list this app saved for this TV: Clean up keeps it switched off. */
+  saved?: boolean
   /** What switching it off did on someone else's TV, from their report, and the issue on GitHub. */
   warning?: { text: string; issue?: number }
 }
@@ -780,6 +782,8 @@ export interface CytvApi {
   tvPackages(): Promise<DebloatEntry[]>
   applyDebloat(req: DebloatApplyRequest): Promise<ApplyResult>
   restore(listId: string): Promise<ApplyResult>
+  /** Stop keeping these packages off with this list, leaving them as they are on the TV (#209). */
+  keepOn(listId: string, pkgs: string[]): Promise<ApplyResult>
   /** Packages this app switched off on the connected TV that are on again, by list. */
   cameBack(): Promise<CameBack[]>
   /** What this app switched off on the TV that could cause the symptom, in steps. */

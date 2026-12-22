@@ -600,6 +600,8 @@ const FEATURES: Record<string, () => string> = {
   'com.hbo.hbonow': () => 'HBO Max',
   'com.wbd.stream': () => 'HBO Max',
   [UNDOER]: () => t("Haier's app manager"),
+  // Nokia's list switches it off as an ad engine, but Orange TV's live channels need it (#209).
+  'com.hoppr.androidtv.thumper.prodtv': () => t("Orange TV's live channels"),
   'tv.twitch.android.app': () => 'Twitch',
   'au.com.stan.and': () => 'Stan',
   'com.sbs.ondemand.tv': () => 'SBS On Demand',
@@ -670,6 +672,9 @@ export async function plan(listId: string): Promise<DebloatPlan> {
   if (!inList.has(UNDOER) && installed.has(UNDOER)) entries.push({ ...addedEntry(UNDOER, stateOf(UNDOER, installed, disabled), common, record?.packages[UNDOER]), added: false })
   // Lists name core packages as lines their authors kept, so don't offer them. One already off stays visible.
   entries = entries.filter((e) => !isCore(e.pkg) || e.state === 'disabled')
+  // What this list keeps off: an app that is on again is still the owner's pick until they untick it (#209).
+  const saved = record && !existsSync(restoredMark(rpath)) ? new Set(savedActive(file)) : new Set<string>()
+  entries = entries.map((e) => (saved.has(e.pkg) ? { ...e, saved: true } : e))
   const home = await T.homeComponent()
   const homePackage = home ? home.split('/')[0] : null
   return {
@@ -1083,6 +1088,30 @@ export async function apply(req: DebloatApplyRequest): Promise<ApplyResult> {
 async function stockFallback(): Promise<string> {
   const { installed } = await T.packageSets()
   return stockLaunchers().find((p) => installed.has(p)) ?? 'com.google.android.tvlauncher'
+}
+
+/**
+ * Stop keeping these packages off with this list: the saved list writes them as kept lines, so Clean up and the
+ * daily check no longer say they came back on. Nothing on the TV changes; an app that is off stays off (#209).
+ */
+export async function keepOn(listId: string, pkgs: string[]): Promise<ApplyResult> {
+  const probe = T.getStatus().probe
+  if (!probe) throw new UiError('Connect to a TV first.')
+  for (const p of pkgs) if (!T.PACKAGE_RE.test(p)) throw new UiError('not a package name: {pkg}', { pkg: p })
+  const file = savedListPath(listId, probe)
+  const before = savedActive(file)
+  const gone = [...new Set(pkgs)].filter((p) => before.includes(p))
+  if (gone.length) {
+    const { title, parsed } = sourceList(listId)
+    const listed = new Set(parsed.entries.map((e) => e.pkg))
+    const known = [...parsed.entries, ...savedEntries(file).filter((e) => !listed.has(e.pkg))]
+    writeSavedList(file, title, parsed.header, before.filter((p) => !gone.includes(p)), known)
+    log(TASK, 'info', `no longer kept off with ${listId}: ${gone.join(', ')}`)
+  }
+  const say = (): string => gone.length
+    ? t('CleanMyTV no longer keeps {n} {n|app|apps} off: {pkgs}. Nothing on the TV changed.', { n: gone.length, pkgs: gone.join(', ') })
+    : t('Nothing to change: CleanMyTV wasn\'t keeping those off.')
+  return { ok: true, summary: say(), warnings: [] }
 }
 
 export async function restore(listId: string): Promise<ApplyResult> {

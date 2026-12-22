@@ -375,6 +375,10 @@ export function installMock(): void {
     async cameBack() {
       return []
     },
+    async keepOn(_listId, pkgs) {
+      await wait(200)
+      return ok(`CleanMyTV no longer keeps ${pkgs.length} apps off: ${pkgs.join(', ')}. Nothing on the TV changed.`)
+    },
     async brokeSteps(id) {
       await wait(300)
       const off = entries.filter((e) => e.state === 'disabled' && e.recorded === 'enabled').map((e) => e.pkg)

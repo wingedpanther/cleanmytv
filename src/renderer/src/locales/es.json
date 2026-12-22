@@ -1623,5 +1623,13 @@
   "A system update can switch apps back on. Once a day CleanMyTV looks at each TV it knows and tells you if that happened. It changes nothing by itself.": "Una actualización del sistema puede volver a activar apps. Una vez al día CleanMyTV revisa cada TV que conoce y te avisa si pasó. No cambia nada por su cuenta.",
   "Leave CleanMyTV running with its window closed, without quitting it.": "Deja CleanMyTV abierto con la ventana cerrada, sin salir de la app.",
   "It starts with Windows and stays in the tray with its window closed.": "Se abre con Windows y se queda en la bandeja con la ventana cerrada.",
-  "It stays in the tray with its window closed.": "Se queda en la bandeja con la ventana cerrada."
+  "It stays in the tray with its window closed.": "Se queda en la bandeja con la ventana cerrada.",
+  "Hoppr, an ad and analytics service that Orange TV's live channels need.": "Hoppr, un servicio de publicidad y analítica que necesitan los canales en directo de Orange TV.",
+  "On a Nokia Streaming Box 8010, Orange TV's live channels stopped with this off.": "En una Nokia Streaming Box 8010, los canales en directo de Orange TV dejaron de funcionar con esto desactivado.",
+  "Orange TV's live channels": "los canales en directo de Orange TV",
+  "CleanMyTV no longer keeps {n} {n|app|apps} off: {pkgs}. Nothing on the TV changed.": "CleanMyTV ya no mantiene {n} {n|aplicación desactivada|aplicaciones desactivadas}: {pkgs}. En la TV no ha cambiado nada.",
+  "Nothing to change: CleanMyTV wasn't keeping those off.": "Nada que cambiar: CleanMyTV no las mantenía desactivadas.",
+  "{n} left on": "{n} siguen activadas",
+  "Leave {n} {n|app|apps} on that came back on: {pkgs}. CleanMyTV stops switching {n|it|them} off.": "{n} {n|aplicación que se volvió a activar se queda activada|aplicaciones que se volvieron a activar se quedan activadas}: {pkgs}. CleanMyTV deja de {n|desactivarla|desactivarlas}.",
+  "Keep them on": "Dejarlas activadas"
 }

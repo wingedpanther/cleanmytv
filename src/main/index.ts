@@ -242,6 +242,7 @@ const handlers: Omit<Handlers, 'onLog' | 'onProgress' | 'onStatus'> = {
     await tellHome()
     return r
   },
+  keepOn: (id, pkgs) => debloat.keepOn(String(id), Array.isArray(pkgs) ? pkgs.map(String) : []),
   cameBack: async () => (await debloat.switchedOff()).back,
   brokeSteps: async (id) => {
     if (!isSymptom(id)) throw new Error(`not a symptom: ${String(id)}`)
