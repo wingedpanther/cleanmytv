@@ -15,19 +15,19 @@ Questions, help and home-screen setups: join the **[CleanMyTV Discord](https://d
 Bugs and feature requests go to [GitHub issues](https://github.com/wingedpanther/cleanmytv/issues).
 If CleanMyTV made your TV nicer to use, you can [buy me a coffee](https://buymeacoffee.com/wingedpanther).
 
-### New in 0.15.5
+### New in 0.15.6
 
-Ukrainian, a real sky behind Glass, day and night looks that follow the sun, and an optional daily check for
-apps that came back on. CleanMyTV Home is now 1.13.79.
+Your own fireplace video, a way to keep apps on that came back on, and launchers you installed start unticked
+in Clean up. CleanMyTV Home stays 1.13.79.
 
-- **Ukrainian (#214):** CleanMyTV Home and the desktop app now speak Ukrainian, thanks to shoorik007.
-- **Real sky:** a third Glass backdrop with the sun, moon, stars and weather for your time and place.
-- **Day and night looks** can switch at sunrise and sunset at your weather place.
-- **Continue watching (#171):** hold OK on an app's tile to leave that app out of the row.
-- **Check my TVs once a day:** an optional switch in Clean up that tells you when a system update switched
-  apps back on.
-- **Send a report** is on the Activity bar and next to Restore in Something broke (#209).
-- **Haier TVs (#210):** Clean up warns about Haier's app manager, which switches apps back on at every start.
+- **Your own fireplace video (#131):** pick an MP4, MOV, MKV or WebM up to 64 MB. Home plays it muted, with
+  the usual crackle on top.
+- **Keep them on (#209):** when apps came back on after a TV update, you can leave them on, and CleanMyTV
+  stops switching them off.
+- **Orange TV (#209):** Hoppr is left to you in Clean up, since Orange TV's live channels need it.
+- **Launchers you installed (#221):** Projectivy, FLauncher, ATV Launcher and Wolf Launcher start unticked in
+  Clean up, under their real names, and so does any other launcher that is Home right now. CleanMyTV no longer
+  takes them for the TV's own launcher.
 
 Older releases: the [changelog](docs/CHANGELOG.md) or the [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 

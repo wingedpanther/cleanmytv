@@ -4,6 +4,20 @@ What changed in each CleanMyTV release, newest first. The latest one is at the t
 [README](../README.md), and every release with its downloads is on the
 [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 
+## 0.15.5
+
+Ukrainian, a real sky behind Glass, day and night looks that follow the sun, and an optional daily check for
+apps that came back on. CleanMyTV Home is now 1.13.79.
+
+- **Ukrainian (#214):** CleanMyTV Home and the desktop app now speak Ukrainian, thanks to shoorik007.
+- **Real sky:** a third Glass backdrop with the sun, moon, stars and weather for your time and place.
+- **Day and night looks** can switch at sunrise and sunset at your weather place.
+- **Continue watching (#171):** hold OK on an app's tile to leave that app out of the row.
+- **Check my TVs once a day:** an optional switch in Clean up that tells you when a system update switched
+  apps back on.
+- **Send a report** is on the Activity bar and next to Restore in Something broke (#209).
+- **Haier TVs (#210):** Clean up warns about Haier's app manager, which switches apps back on at every start.
+
 ## 0.15.4
 
 French, logos for input tiles, and Clean up remembers the list you used. CleanMyTV Home is now 1.13.77.
