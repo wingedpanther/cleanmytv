@@ -177,6 +177,7 @@ export function installMock(): void {
     })
   }
   const backList = 'sony-bravia-9-ii'
+  let fireOwn: string | null = null
   const turned: Record<string, SymptomId> = {}
 
   const ok = (summary: string, warnings: string[] = []): ApplyResult => ({ ok: true, summary, warnings })
@@ -516,10 +517,19 @@ export function installMock(): void {
       await wait(300)
       return { ok: true, summary: "The slideshow is the TV's screensaver now.", warnings: [] }
     },
+    async fireplaceOwn() {
+      await wait(2500)
+      homeConfig.fire_on_tv = true
+      fireOwn = 'Cosy fire 1080p.mp4'
+      return ok(`${fireOwn} is the fireplace on the TV now, with the usual crackle. The video plays without its own sound.`)
+    },
+    async fireplaceVideo() {
+      return fireOwn
+    },
     async fireplace(action) {
       await wait(action === 'put' ? 2500 : 400)
-      if (action === 'put') homeConfig.fire_on_tv = true
-      if (action === 'remove') { homeConfig.fire_on_tv = false; homeConfig.fire_wall = false }
+      if (action === 'put') { homeConfig.fire_on_tv = true; fireOwn = null }
+      if (action === 'remove') { homeConfig.fire_on_tv = false; homeConfig.fire_wall = false; fireOwn = null }
       return { ok: true, summary: action === 'saver' ? "The fireplace is the TV's screensaver now." : action === 'remove' ? 'The fireplace is off the TV.' : 'The fireplace is on the TV.', warnings: [] }
     },
     async themePackEnd(order) {

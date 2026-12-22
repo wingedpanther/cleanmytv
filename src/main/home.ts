@@ -2,8 +2,8 @@
 // storage and come in over ADB through its ConfigProvider (`content call`), so there's no shared folder
 // to fail (#20) and nothing to reread after a reboot (#21). Changes show on the TV straight away.
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { basename, join } from 'node:path'
 import { paths } from './paths'
 import { GRID_DEFAULT, gridClean } from '@shared/grid'
 import { log } from './log'
@@ -672,9 +672,85 @@ async function fireToSharedFolder(files: { f: (typeof FIRE_FILES)[number]; data:
   }
 }
 
+// ---- your own fireplace video (#131) --------------------------------------------------------------
+// Any video goes up in place of fireplace.mp4; Home plays it muted and loops it, with the usual crackle.
+
+/** Home takes a fireplace file up to this size (ConfigProvider.MAX_FIRE). */
+export const FIRE_OWN_MAX = 64 * 1024 * 1024
+const ownFile = (): string => join(paths.data, 'fireplace-own.json')
+/** One entry per TV, like the kept launchers: the TV's id, device or address. */
+function fireKey(): string {
+  const st = T.getStatus()
+  return st.probe?.id || st.probe?.device || st.host || ''
+}
+function ownNames(): Record<string, string> {
+  try {
+    return existsSync(ownFile()) ? (JSON.parse(readFileSync(ownFile(), 'utf8')) as Record<string, string>) : {}
+  } catch {
+    return {}
+  }
+}
+function setOwn(name: string | null): void {
+  const k = fireKey()
+  if (!k) return
+  const all = ownNames()
+  if (name) all[k] = name
+  else if (k in all) delete all[k]
+  else return
+  mkdirSync(paths.data, { recursive: true })
+  writeFileSync(ownFile(), JSON.stringify(all, null, 2) + '\n')
+}
+/** The name of the video sent from this computer as the connected TV's fireplace, if it isn't the built-in one. */
+export const fireplaceVideo = (): string | null => {
+  const k = fireKey()
+  return (k && ownNames()[k]) || null
+}
+
+/** A video file by its first bytes: an MP4 or MOV ("ftyp" box), or Matroska and WebM (EBML header). */
+export function isVideo(head: Buffer): boolean {
+  return (head.length >= 12 && head.toString('latin1', 4, 8) === 'ftyp') || (head.length >= 4 && head.readUInt32BE(0) === 0x1a45dfa3)
+}
+
+function fireProgress(name: string): (done: number, of: number) => void {
+  let shown = 0
+  return (done, of) => {
+    const pct = Math.floor((done / of) * 10) * 10
+    if (pct > shown) { shown = pct; log('fireplace', 'info', `${name}: ${pct}%`) }
+  }
+}
+
+async function fireRoom(bytes: number): Promise<void> {
+  const need = Math.ceil(bytes * 2.4 / 1024)
+  const free = await T.freeKb('fireplace')
+  if (free < need) throw new UiError('the TV needs about {need} MB free for the fireplace and has {free} MB', { need: Math.round(need / 1024), free: Math.round(free / 1024) })
+}
+
+/** Sends the video at [path] as the fireplace, with the usual crackle. */
+export async function fireplaceOwn(path: string): Promise<ApplyResult> {
+  const name = basename(path)
+  const size = statSync(path).size
+  if (size > FIRE_OWN_MAX) throw new UiError('{file} is {mb} MB. The TV takes a fireplace video of up to 64 MB.', { file: name, mb: Math.ceil(size / 1024 / 1024) })
+  const data = readFileSync(path)
+  if (!isVideo(data.subarray(0, 16))) throw new UiError("{file} isn't a video the TV can play. Pick an MP4, MOV, MKV or WebM file.", { file: name })
+  const crackle = await fireFile(FIRE_FILES[1])
+  await fireRoom(data.length + crackle.length)
+  log('fireplace', 'cmd', `send ${name} (${Math.round(size / 1024)} KB) as the fireplace`)
+  try {
+    await sendFile('fire_file', Buffer.from('fireplace.mp4').toString('base64'), data, 'fireplace', fireProgress(name))
+    await sendFile('fire_file', Buffer.from('crackle.m4a').toString('base64'), crackle, 'fireplace', fireProgress('crackle.m4a'))
+  } catch (e) {
+    if (/unknown method/.test(englishOf(e))) throw new UiError('Your own video needs a newer CleanMyTV Home. Update it on the Overview tab, then try again.')
+    throw e
+  }
+  await call('fire_ready')
+  setOwn(name)
+  return { ok: true, summary: t('{file} is the fireplace on the TV now, with the usual crackle. The video plays without its own sound.', { file: name }), warnings: [] }
+}
+
 export async function fireplace(action: 'put' | 'show' | 'saver' | 'remove'): Promise<{ ok: boolean; summary: string; warnings: string[] }> {
   if (action === 'remove') {
     await call('fire_clear')
+    setOwn(null)
     return { ok: true, summary: t('The fireplace is off the TV. Home is back on its picture.'), warnings: [] }
   }
   if (action === 'saver') {
@@ -688,18 +764,12 @@ export async function fireplace(action: 'put' | 'show' | 'saver' | 'remove'): Pr
   }
   const files = []
   for (const f of FIRE_FILES) files.push({ f, data: await fireFile(f) })
-  const need = Math.ceil(files.reduce((n, x) => n + x.data.length, 0) * 2.4 / 1024)
-  const free = await T.freeKb('fireplace')
-  if (free < need) throw new UiError('the TV needs about {need} MB free for the fireplace and has {free} MB', { need: Math.round(need / 1024), free: Math.round(free / 1024) })
+  await fireRoom(files.reduce((n, x) => n + x.data.length, 0))
   for (const { f, data } of files) {
     // Through Home's settings channel into its own storage, as the wallpaper goes: Fire OS won't let ADB
     // write to Android/data (#70). Home before 1.7.3 doesn't know these calls; it gets the old folder.
-    let shown = 0
     try {
-      await sendFile('fire_file', Buffer.from(f.name).toString('base64'), data, 'fireplace', (done, of) => {
-        const pct = Math.floor((done / of) * 10) * 10
-        if (pct > shown) { shown = pct; log('fireplace', 'info', `${f.name}: ${pct}%`) }
-      })
+      await sendFile('fire_file', Buffer.from(f.name).toString('base64'), data, 'fireplace', fireProgress(f.name))
     } catch (e) {
       if (!/unknown method/.test(englishOf(e))) throw e
       await fireToSharedFolder(files)
@@ -707,6 +777,7 @@ export async function fireplace(action: 'put' | 'show' | 'saver' | 'remove'): Pr
     }
   }
   await call('fire_ready')
+  setOwn(null)
   return { ok: true, summary: t('The fireplace is on the TV. Show it, make it the screensaver, or put it behind Home.'), warnings: [] }
 }
 

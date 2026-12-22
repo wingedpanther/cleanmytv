@@ -1631,5 +1631,18 @@
   "Nothing to change: CleanMyTV wasn't keeping those off.": "Нічого змінювати: CleanMyTV їх не тримав вимкненими.",
   "{n} left on": "залишаються ввімкненими: {n}",
   "Leave {n} {n|app|apps} on that came back on: {pkgs}. CleanMyTV stops switching {n|it|them} off.": "{n} {n|додаток знову ввімкнено, він залишиться ввімкненим|додатки знову ввімкнено, вони залишаться ввімкненими|додатків знову ввімкнено, вони залишаться ввімкненими}: {pkgs}. CleanMyTV більше не вимикатиме {n|його|їх|їх}.",
-  "Keep them on": "Залишити ввімкненими"
+  "Keep them on": "Залишити ввімкненими",
+  "{name}, a launcher you can use as Home": "{name}, лаунчер, який можна зробити головним екраном",
+  "the launcher that is Home right now": "лаунчер, який зараз є головним екраном",
+  "{file} is {mb} MB. The TV takes a fireplace video of up to 64 MB.": "{file} важить {mb} МБ. Телевізор приймає відео для каміна до 64 МБ.",
+  "{file} isn't a video the TV can play. Pick an MP4, MOV, MKV or WebM file.": "{file} не схожий на відео, яке телевізор може відтворити. Виберіть файл MP4, MOV, MKV або WebM.",
+  "Your own video needs a newer CleanMyTV Home. Update it on the Overview tab, then try again.": "Для власного відео потрібен новіший CleanMyTV Home. Оновіть його на вкладці «Огляд» і спробуйте знову.",
+  "{file} is the fireplace on the TV now, with the usual crackle. The video plays without its own sound.": "{file} тепер камін на телевізорі, зі звичним потріскуванням. Відео грає без власного звуку.",
+  "Pick a video for the fireplace": "Виберіть відео для каміна",
+  "Videos": "Відео",
+  "On the TV now: your own video, {file}.": "Зараз на телевізорі: ваше відео, {file}.",
+  "Back to the built-in fire": "Повернути вбудований камін",
+  "Pick another video": "Вибрати інше відео",
+  "Use my own video": "Власне відео",
+  "Any video up to 64 MB: MP4, MOV, MKV or WebM. An H.264 MP4 at 1080p plays on every TV. It loops without its own sound, with the crackle on top.": "Будь-яке відео до 64 МБ: MP4, MOV, MKV або WebM. MP4 у H.264 і 1080p грає на будь-якому телевізорі. Воно повторюється без власного звуку, з потріскуванням поверх."
 }

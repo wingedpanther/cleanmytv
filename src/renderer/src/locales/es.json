@@ -1631,5 +1631,18 @@
   "Nothing to change: CleanMyTV wasn't keeping those off.": "Nada que cambiar: CleanMyTV no las mantenía desactivadas.",
   "{n} left on": "{n} siguen activadas",
   "Leave {n} {n|app|apps} on that came back on: {pkgs}. CleanMyTV stops switching {n|it|them} off.": "{n} {n|aplicación que se volvió a activar se queda activada|aplicaciones que se volvieron a activar se quedan activadas}: {pkgs}. CleanMyTV deja de {n|desactivarla|desactivarlas}.",
-  "Keep them on": "Dejarlas activadas"
+  "Keep them on": "Dejarlas activadas",
+  "{name}, a launcher you can use as Home": "{name}, un lanzador que puedes usar como Inicio",
+  "the launcher that is Home right now": "el lanzador que ahora es Inicio",
+  "{file} is {mb} MB. The TV takes a fireplace video of up to 64 MB.": "{file} ocupa {mb} MB. El TV acepta un vídeo de chimenea de hasta 64 MB.",
+  "{file} isn't a video the TV can play. Pick an MP4, MOV, MKV or WebM file.": "{file} no es un vídeo que el TV pueda reproducir. Elige un archivo MP4, MOV, MKV o WebM.",
+  "Your own video needs a newer CleanMyTV Home. Update it on the Overview tab, then try again.": "Tu propio vídeo necesita un CleanMyTV Home más reciente. Actualízalo en la pestaña Resumen y vuelve a intentarlo.",
+  "{file} is the fireplace on the TV now, with the usual crackle. The video plays without its own sound.": "{file} es ahora la chimenea del TV, con el crepitar de siempre. El vídeo se reproduce sin su propio sonido.",
+  "Pick a video for the fireplace": "Elige un vídeo para la chimenea",
+  "Videos": "Vídeos",
+  "On the TV now: your own video, {file}.": "Ahora en el TV: tu propio vídeo, {file}.",
+  "Back to the built-in fire": "Volver a la chimenea incluida",
+  "Pick another video": "Elegir otro vídeo",
+  "Use my own video": "Usar mi propio vídeo",
+  "Any video up to 64 MB: MP4, MOV, MKV or WebM. An H.264 MP4 at 1080p plays on every TV. It loops without its own sound, with the crackle on top.": "Cualquier vídeo de hasta 64 MB: MP4, MOV, MKV o WebM. Un MP4 H.264 a 1080p se reproduce en cualquier TV. Se repite sin su propio sonido, con el crepitar encima."
 }

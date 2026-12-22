@@ -173,6 +173,11 @@ function commonality(): Map<string, { count: number; note: string }> {
       m.set(e.pkg, cur)
     }
   }
+  // A list's note can be wrong about a launcher people install (#221): its own name instead.
+  for (const [pkg, name] of Object.entries(OWN_LAUNCHERS)) {
+    const c = m.get(pkg)
+    if (c) c.note = name
+  }
   return m
 }
 
@@ -608,9 +613,22 @@ const FEATURES: Record<string, () => string> = {
   'au.com.ninenow.ctv': () => '9Now'
 }
 
+/**
+ * Launchers people install themselves. A few lists switch them off on the TV they were made on, one calling
+ * Projectivy an "engineering / project menu" (#221): here they are the owner's choice, under their own name.
+ */
+export const OWN_LAUNCHERS: Record<string, string> = {
+  'com.spocky.projengmenu': 'Projectivy Launcher',
+  'me.efesser.flauncher': 'FLauncher',
+  'ca.dstudio.atvlauncher.free': 'ATV Launcher',
+  'ca.dstudio.atvlauncher.pro': 'ATV Launcher Pro',
+  'com.wolf.firelauncher': 'Wolf Launcher'
+}
+
 /** Why a package is the owner's decision rather than a default, or undefined when it is plain bloat. */
 export function choiceFor(e: ListEntry): string | undefined {
   if (FEATURES[e.pkg]) return t('Turns off {feature}.', { feature: FEATURES[e.pkg]() })
+  if (OWN_LAUNCHERS[e.pkg]) return t('Turns off {feature}.', { feature: t('{name}, a launcher you can use as Home', { name: OWN_LAUNCHERS[e.pkg] }) })
   if (e.section && /^(personal choice|optional)\b/i.test(e.section)) return e.section
   return undefined
 }
@@ -652,7 +670,7 @@ export async function plan(listId: string): Promise<DebloatPlan> {
   const common = commonality()
   let entries: DebloatEntry[] = parsed.entries.map((e) => ({
     pkg: e.pkg,
-    note: e.note || common.get(e.pkg)?.note || '',
+    note: OWN_LAUNCHERS[e.pkg] ?? (e.note || common.get(e.pkg)?.note || ''),
     suggested: e.suggested,
     state: stateOf(e.pkg, installed, disabled),
     recorded: record?.packages[e.pkg],
@@ -677,6 +695,11 @@ export async function plan(listId: string): Promise<DebloatPlan> {
   entries = entries.map((e) => (saved.has(e.pkg) ? { ...e, saved: true } : e))
   const home = await T.homeComponent()
   const homePackage = home ? home.split('/')[0] : null
+  // The launcher in use as Home, when it isn't the TV's own: never a default to switch off.
+  if (homePackage && homePackage !== OUR_HOME && homePackage !== SETUPWRAITH && !stockLaunchers().includes(homePackage)) {
+    const why = t('Turns off {feature}.', { feature: t('the launcher that is Home right now') })
+    entries = entries.map((e) => (e.pkg === homePackage ? { ...e, choice: why } : e))
+  }
   return {
     listId,
     title,

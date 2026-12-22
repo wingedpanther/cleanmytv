@@ -1631,5 +1631,18 @@
   "Nothing to change: CleanMyTV wasn't keeping those off.": "Nichts zu ändern: CleanMyTV hat diese nicht ausgeschaltet gehalten.",
   "{n} left on": "{n} bleiben an",
   "Leave {n} {n|app|apps} on that came back on: {pkgs}. CleanMyTV stops switching {n|it|them} off.": "{n} wieder eingeschaltete {n|App bleibt|Apps bleiben} an: {pkgs}. CleanMyTV schaltet {n|sie|sie} nicht mehr aus.",
-  "Keep them on": "An lassen"
+  "Keep them on": "An lassen",
+  "{name}, a launcher you can use as Home": "{name}, einen Launcher, den du als Startbildschirm nutzen kannst",
+  "the launcher that is Home right now": "den Launcher, der gerade der Startbildschirm ist",
+  "{file} is {mb} MB. The TV takes a fireplace video of up to 64 MB.": "{file} hat {mb} MB. Der TV nimmt ein Kaminvideo bis 64 MB.",
+  "{file} isn't a video the TV can play. Pick an MP4, MOV, MKV or WebM file.": "{file} ist kein Video, das der TV abspielen kann. Wähle eine MP4-, MOV-, MKV- oder WebM-Datei.",
+  "Your own video needs a newer CleanMyTV Home. Update it on the Overview tab, then try again.": "Ein eigenes Video braucht ein neueres CleanMyTV Home. Aktualisiere es im Tab „Übersicht“ und versuche es dann erneut.",
+  "{file} is the fireplace on the TV now, with the usual crackle. The video plays without its own sound.": "{file} ist jetzt das Kaminfeuer auf dem TV, mit dem üblichen Knistern. Das Video läuft ohne eigenen Ton.",
+  "Pick a video for the fireplace": "Video für das Kaminfeuer wählen",
+  "Videos": "Videos",
+  "On the TV now: your own video, {file}.": "Jetzt auf dem TV: dein eigenes Video, {file}.",
+  "Back to the built-in fire": "Zurück zum mitgelieferten Feuer",
+  "Pick another video": "Anderes Video wählen",
+  "Use my own video": "Eigenes Video verwenden",
+  "Any video up to 64 MB: MP4, MOV, MKV or WebM. An H.264 MP4 at 1080p plays on every TV. It loops without its own sound, with the crackle on top.": "Jedes Video bis 64 MB: MP4, MOV, MKV oder WebM. Ein H.264-MP4 in 1080p läuft auf jedem TV. Es läuft in Schleife ohne eigenen Ton, mit dem Knistern darüber."
 }

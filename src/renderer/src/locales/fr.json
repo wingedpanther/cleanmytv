@@ -1631,5 +1631,18 @@
   "Nothing to change: CleanMyTV wasn't keeping those off.": "Rien à changer : CleanMyTV ne les gardait pas désactivées.",
   "{n} left on": "{n} restent activées",
   "Leave {n} {n|app|apps} on that came back on: {pkgs}. CleanMyTV stops switching {n|it|them} off.": "{n} {n|appli réactivée reste activée|applis réactivées restent activées} : {pkgs}. CleanMyTV arrête de {n|la|les} désactiver.",
-  "Keep them on": "Les laisser activées"
+  "Keep them on": "Les laisser activées",
+  "{name}, a launcher you can use as Home": "{name}, un lanceur utilisable comme écran d'accueil",
+  "the launcher that is Home right now": "le lanceur qui sert d'accueil en ce moment",
+  "{file} is {mb} MB. The TV takes a fireplace video of up to 64 MB.": "{file} fait {mb} Mo. Le téléviseur accepte une vidéo de cheminée jusqu'à 64 Mo.",
+  "{file} isn't a video the TV can play. Pick an MP4, MOV, MKV or WebM file.": "{file} n'est pas une vidéo que le téléviseur peut lire. Choisissez un fichier MP4, MOV, MKV ou WebM.",
+  "Your own video needs a newer CleanMyTV Home. Update it on the Overview tab, then try again.": "Votre propre vidéo demande un CleanMyTV Home plus récent. Mettez-le à jour dans l'onglet Vue d'ensemble, puis réessayez.",
+  "{file} is the fireplace on the TV now, with the usual crackle. The video plays without its own sound.": "{file} est maintenant la cheminée du téléviseur, avec le crépitement habituel. La vidéo passe sans son propre son.",
+  "Pick a video for the fireplace": "Choisir une vidéo pour la cheminée",
+  "Videos": "Vidéos",
+  "On the TV now: your own video, {file}.": "Sur le téléviseur : votre propre vidéo, {file}.",
+  "Back to the built-in fire": "Revenir au feu d'origine",
+  "Pick another video": "Choisir une autre vidéo",
+  "Use my own video": "Utiliser ma propre vidéo",
+  "Any video up to 64 MB: MP4, MOV, MKV or WebM. An H.264 MP4 at 1080p plays on every TV. It loops without its own sound, with the crackle on top.": "N'importe quelle vidéo jusqu'à 64 Mo : MP4, MOV, MKV ou WebM. Un MP4 H.264 en 1080p passe sur tous les téléviseurs. Elle tourne en boucle sans son propre son, avec le crépitement par-dessus."
 }

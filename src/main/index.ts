@@ -127,7 +127,7 @@ type Handlers = { [K in keyof CytvApi as CytvApi[K] extends (...a: never[]) => P
  */
 const JOBS = new Set(['applyDebloat', 'restore', 'brokeFix', 'restoreBackup', 'checkupFix', 'useStockLauncher', 'useOtherLauncher', 'keepGoogleLauncher',
   'removeOldLauncher', 'installHome', 'useHome', 'applyHomeTheme', 'restoreThemeBackup', 'setHomeWallpaper', 'setSlides', 'fireplace', 'sideload',
-  'installOpenShelf', 'clearCaches', 'removeUpdate'])
+  'installOpenShelf', 'clearCaches', 'removeUpdate', 'fireplaceOwn'])
 let jobs = 0
 
 /** True, after telling the owner, when a job is running and the TV must stay as it is. */
@@ -301,6 +301,12 @@ const handlers: Omit<Handlers, 'onLog' | 'onProgress' | 'onStatus'> = {
   slidesSaver: () => home.slidesSaver(),
   setTvNote: (text) => home.setNote(text),
   fireplace: (action) => home.fireplace(action === 'put' || action === 'saver' || action === 'remove' ? action : 'show'),
+  fireplaceOwn: async () => {
+    const opts = { title: t('Pick a video for the fireplace'), defaultPath: app.getPath('videos'), filters: [{ name: t('Videos'), extensions: ['mp4', 'm4v', 'mov', 'mkv', 'webm'] }], properties: ['openFile' as const] }
+    const r = win && !win.isDestroyed() ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts)
+    return r.canceled || !r.filePaths[0] ? null : home.fireplaceOwn(r.filePaths[0])
+  },
+  fireplaceVideo: async () => home.fireplaceVideo(),
   homeKeys: () => home.keys(),
   screenTime: () => home.screenTime(),
   screenTimeClear: () => home.screenTimeClear(),

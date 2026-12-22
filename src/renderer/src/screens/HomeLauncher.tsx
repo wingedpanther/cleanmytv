@@ -2204,16 +2204,37 @@ function ScreensaverNote({ sdk }: { sdk?: number }): ReactNode {
 /** The fireplace: a looping video with its crackle, sent to the TV once, then used as a screensaver, full screen or behind Home. */
 function FireplaceCard({ cfg, set, setCfg, onResult, sdk }: { cfg: HomeConfig; set: SetFn; setCfg: (c: HomeConfig) => void; onResult: (r: ApplyResult) => void; sdk?: number }): ReactNode {
   const [phase, setPhase] = usePhase()
+  const [ownPhase, setOwnPhase] = usePhase()
   const on = !!cfg.fire_on_tv
+  // Your own video (#131): which one this TV has, as this computer sent it.
+  const [own, setOwn] = useState<string | null>(null)
+  useEffect(() => { window.cytv.fireplaceVideo().then(setOwn, () => setOwn(null)) }, [on])
   const go = async (action: 'put' | 'show' | 'saver' | 'remove'): Promise<void> => {
     if (action === 'put') setPhase('busy')
     try {
       const r = await window.cytv.fireplace(action)
-      if (action === 'put' || action === 'remove') setCfg(await window.cytv.readHomeConfig())
+      if (action === 'put' || action === 'remove') {
+        setCfg(await window.cytv.readHomeConfig())
+        setOwn(null)
+      }
       if (action === 'put') setPhase('done')
       onResult(r)
     } catch (e) {
       if (action === 'put') setPhase('failed')
+      onResult({ ok: false, summary: errorText(e), warnings: [] })
+    }
+  }
+  const pickOwn = async (): Promise<void> => {
+    setOwnPhase('busy')
+    try {
+      const r = await window.cytv.fireplaceOwn()
+      if (!r) return setOwnPhase('idle')
+      setCfg(await window.cytv.readHomeConfig())
+      setOwn(await window.cytv.fireplaceVideo())
+      setOwnPhase('done')
+      onResult(r)
+    } catch (e) {
+      setOwnPhase('failed')
       onResult({ ok: false, summary: errorText(e), warnings: [] })
     }
   }
@@ -2223,18 +2244,33 @@ function FireplaceCard({ cfg, set, setCfg, onResult, sdk }: { cfg: HomeConfig; s
       <p className="muted">
         {t("A real log fire with its crackle, looping without a seam. It's about 11 MB, downloaded once and sent to the TV. Video and sound from Pixabay.")}
       </p>
+      {on && own && <p className="small">{tx('On the TV now: your own video, {file}.', { file: <b>{own}</b> })}</p>}
       <div className="row" style={{ marginBottom: 12 }}>
         <ActionButton
           phase={phase}
           primary={!on}
-          label={on ? t('Send it again') : t('Put the fireplace on the TV')}
+          label={!on ? t('Put the fireplace on the TV') : own ? t('Back to the built-in fire') : t('Send it again')}
           busyLabel={t('Sending')}
           doneLabel={t('On the TV')}
+          disabled={ownPhase === 'busy'}
           onClick={() => void go('put')}
         />
         {on && <button className="btn" onClick={() => void go('show')}>{t('Show it now')}</button>}
         {on && <button className="btn ghost" onClick={() => void go('saver')}>{t('Make it the screensaver')}</button>}
       </div>
+      <div className="row" style={{ marginBottom: 6 }}>
+        <ActionButton
+          phase={ownPhase}
+          label={own ? t('Pick another video') : t('Use my own video')}
+          busyLabel={t('Sending')}
+          doneLabel={t('On the TV')}
+          disabled={phase === 'busy'}
+          onClick={() => void pickOwn()}
+        />
+      </div>
+      <p className="small muted" style={{ marginTop: 0, marginBottom: 12 }}>
+        {t('Any video up to 64 MB: MP4, MOV, MKV or WebM. An H.264 MP4 at 1080p plays on every TV. It loops without its own sound, with the crackle on top.')}
+      </p>
       {on && (
         <>
           <Toggle label={t('Behind Home')} hint={t("Shows instead of the picture. It holds still while an app is open or the TV's animations are off.")} checked={cfg.fire_wall} onChange={(v) => set({ fire_wall: v })} />

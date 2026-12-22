@@ -1631,5 +1631,18 @@
   "Nothing to change: CleanMyTV wasn't keeping those off.": "Менять нечего: CleanMyTV их не держал отключёнными.",
   "{n} left on": "остаются включёнными: {n}",
   "Leave {n} {n|app|apps} on that came back on: {pkgs}. CleanMyTV stops switching {n|it|them} off.": "{n} {n|приложение снова включено и останется включённым|приложения снова включены и останутся включёнными|приложений снова включены и останутся включёнными}: {pkgs}. CleanMyTV больше не будет {n|его|их|их} отключать.",
-  "Keep them on": "Оставить включёнными"
+  "Keep them on": "Оставить включёнными",
+  "{name}, a launcher you can use as Home": "{name}, лаунчер, который можно сделать главным экраном",
+  "the launcher that is Home right now": "лаунчер, который сейчас служит главным экраном",
+  "{file} is {mb} MB. The TV takes a fireplace video of up to 64 MB.": "{file} весит {mb} МБ. Телевизор принимает видео для камина до 64 МБ.",
+  "{file} isn't a video the TV can play. Pick an MP4, MOV, MKV or WebM file.": "{file} не похож на видео, которое телевизор может воспроизвести. Выберите файл MP4, MOV, MKV или WebM.",
+  "Your own video needs a newer CleanMyTV Home. Update it on the Overview tab, then try again.": "Для своего видео нужен более новый CleanMyTV Home. Обновите его на вкладке «Обзор» и попробуйте снова.",
+  "{file} is the fireplace on the TV now, with the usual crackle. The video plays without its own sound.": "{file} теперь камин на телевизоре, с обычным треском. Видео идёт без своего звука.",
+  "Pick a video for the fireplace": "Выберите видео для камина",
+  "Videos": "Видео",
+  "On the TV now: your own video, {file}.": "Сейчас на телевизоре: ваше видео, {file}.",
+  "Back to the built-in fire": "Вернуть встроенный камин",
+  "Pick another video": "Выбрать другое видео",
+  "Use my own video": "Своё видео",
+  "Any video up to 64 MB: MP4, MOV, MKV or WebM. An H.264 MP4 at 1080p plays on every TV. It loops without its own sound, with the crackle on top.": "Любое видео до 64 МБ: MP4, MOV, MKV или WebM. MP4 в H.264 и 1080p играет на любом телевизоре. Оно повторяется без своего звука, с треском поверх."
 }

@@ -835,6 +835,10 @@ export interface CytvApi {
   themePackRemove(): Promise<HomeConfig>
   /** Puts the fireplace on the TV, shows it now, makes it the screensaver, or takes it off. */
   fireplace(action: 'put' | 'show' | 'saver' | 'remove'): Promise<ApplyResult>
+  /** Picks a video on this computer and sends it as the fireplace (#131); null when nothing was picked. */
+  fireplaceOwn(): Promise<ApplyResult | null>
+  /** The name of the video sent as this TV's fireplace, when it isn't the built-in one. */
+  fireplaceVideo(): Promise<string | null>
   /** Replaces the slideshow's pictures (prepared JPEGs in base64); an empty list clears them. */
   setSlides(jpegs: string[]): Promise<HomeConfig>
   /** Makes the slideshow the TV's screensaver. */
