@@ -339,7 +339,7 @@
   "Name the new row": "Название нового ряда",
   "Rename {name}": "Переименовать «{name}»",
   "Bars that move with the music while something plays": "Полосы двигаются под музыку, пока она играет",
-  "This TV sends Dolby or DTS sound over HDMI. On some boxes the bars break that sound in other apps until a restart, so Home keeps them off.": "Этот телевизор выводит звук Dolby или DTS по HDMI. На некоторых приставках полосы ломают этот звук в других приложениях до перезагрузки, поэтому Home их не включает.",
+  "This TV can play Dolby or DTS sound as it is, over HDMI or on its own speakers. On some TVs the bars break that sound in other apps until a restart, so Home keeps them off.": "Этот телевизор может воспроизводить звук Dolby или DTS без изменений, по HDMI или через свои динамики. На некоторых телевизорах полосы ломают этот звук в других приложениях до перезагрузки, поэтому Home их не включает.",
   "Use them with surround sound": "Включать и с объёмным звуком",
   "Turn on if Dolby and DTS still play in your apps with the bars on": "Включите, если Dolby и DTS играют в приложениях и с полосами",
   "Style": "Стиль",

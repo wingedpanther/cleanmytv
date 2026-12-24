@@ -339,7 +339,7 @@
   "Name the new row": "Neue Zeile benennen",
   "Rename {name}": "{name} umbenennen",
   "Bars that move with the music while something plays": "Balken, die sich bei der Wiedergabe passend zur Musik bewegen",
-  "This TV sends Dolby or DTS sound over HDMI. On some boxes the bars break that sound in other apps until a restart, so Home keeps them off.": "Dieser Fernseher gibt Dolby- oder DTS-Ton über HDMI aus. Auf manchen Boxen stören die Balken diesen Ton in anderen Apps bis zum Neustart, deshalb lässt Home sie aus.",
+  "This TV can play Dolby or DTS sound as it is, over HDMI or on its own speakers. On some TVs the bars break that sound in other apps until a restart, so Home keeps them off.": "Dieser Fernseher kann Dolby- oder DTS-Ton unverändert wiedergeben, über HDMI oder über die eigenen Lautsprecher. Auf manchen Fernsehern stören die Balken diesen Ton in anderen Apps bis zum Neustart, deshalb lässt Home sie aus.",
   "Use them with surround sound": "Auch mit Surround-Ton nutzen",
   "Turn on if Dolby and DTS still play in your apps with the bars on": "Einschalten, wenn Dolby und DTS mit den Balken in deinen Apps weiter laufen",
   "Style": "Stil",

@@ -339,7 +339,7 @@
   "Name the new row": "Назва нового ряду",
   "Rename {name}": "Перейменувати «{name}»",
   "Bars that move with the music while something plays": "Смуги, що рухаються в такт музиці, доки щось грає",
-  "This TV sends Dolby or DTS sound over HDMI. On some boxes the bars break that sound in other apps until a restart, so Home keeps them off.": "Цей телевізор виводить звук Dolby або DTS через HDMI. На деяких приставках смуги ламають цей звук в інших додатках до перезавантаження, тому Home тримає їх вимкненими.",
+  "This TV can play Dolby or DTS sound as it is, over HDMI or on its own speakers. On some TVs the bars break that sound in other apps until a restart, so Home keeps them off.": "Цей телевізор може відтворювати звук Dolby або DTS без змін, через HDMI або на власних динаміках. На деяких телевізорах смуги ламають цей звук в інших застосунках до перезавантаження, тому Home їх не вмикає.",
   "Use them with surround sound": "Вмикати й з об'ємним звуком",
   "Turn on if Dolby and DTS still play in your apps with the bars on": "Увімкніть, якщо Dolby і DTS грають у додатках навіть зі смугами",
   "Style": "Стиль",

@@ -53,10 +53,10 @@ fun VisualizerCustomization(config: HomeConfig, ctx: Context) {
             onCheckedChange = { ConfigStore.update(ctx, JSONObject().put("visualiser", it)) }
         )
 
-        // #154: on some boxes the bars break Dolby and DTS in other apps until a restart.
+        // #154, #226: on some TVs the bars break Dolby and DTS in other apps until a restart.
         if (remember { Surround.out(ctx) }) {
             Text(
-                tr("This TV sends Dolby or DTS sound over HDMI. On some boxes the bars break that sound in other apps until a restart, so Home keeps them off."),
+                tr("This TV can play Dolby or DTS sound as it is, over HDMI or on its own speakers. On some TVs the bars break that sound in other apps until a restart, so Home keeps them off."),
                 color = MUTED_COLOR, fontSize = 13.sp,
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Color(0x11FFFFFF)).padding(14.dp)
             )

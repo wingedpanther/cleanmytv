@@ -339,7 +339,7 @@
   "Name the new row": "Nazwij nowy rząd",
   "Rename {name}": "Zmień nazwę: {name}",
   "Bars that move with the music while something plays": "Paski poruszające się z muzyką, gdy coś gra",
-  "This TV sends Dolby or DTS sound over HDMI. On some boxes the bars break that sound in other apps until a restart, so Home keeps them off.": "Ten TV wysyła dźwięk Dolby lub DTS przez HDMI. Na niektórych urządzeniach paski psują ten dźwięk w innych aplikacjach aż do restartu, więc ekran główny trzyma je wyłączone.",
+  "This TV can play Dolby or DTS sound as it is, over HDMI or on its own speakers. On some TVs the bars break that sound in other apps until a restart, so Home keeps them off.": "Ten telewizor może odtwarzać dźwięk Dolby lub DTS bez zmian, przez HDMI lub na własnych głośnikach. Na niektórych telewizorach paski psują ten dźwięk w innych aplikacjach aż do ponownego uruchomienia, więc Home je wyłącza.",
   "Use them with surround sound": "Używaj ich z dźwiękiem przestrzennym",
   "Turn on if Dolby and DTS still play in your apps with the bars on": "Włącz, jeśli przy włączonych paskach Dolby i DTS nadal grają w aplikacjach",
   "Style": "Styl",

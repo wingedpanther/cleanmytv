@@ -53,7 +53,7 @@ class Visualiser {
         }
         if (!ConfigStore.config.value.vizSurround && Surround.out(ctx)) {
             _state.value = State.SURROUND
-            Log.i(TAG, "visualiser off: HDMI takes Dolby or DTS (#154)")
+            Log.i(TAG, "visualiser off: the TV takes Dolby or DTS as it is (#154, #226)")
             return
         }
         audio = ctx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
@@ -66,11 +66,13 @@ class Visualiser {
                 override fun onWaveFormDataCapture(v: Visualizer, w: ByteArray, r: Int) {}
                 override fun onFftDataCapture(v: Visualizer, fft: ByteArray, r: Int) = onFft(fft)
             }, rate, false, true)
+            Surround.listening = true
             v.enabled = true
             viz = v
             _state.value = State.WAITING
             Log.i(TAG, "visualiser on: capture ${v.captureSize}, rate ${rate / 1000}/s")
         } catch (t: Throwable) {
+            Surround.listening = false
             error = t.message ?: t.javaClass.simpleName
             _state.value = State.FAILED
             Log.w(TAG, "visualiser failed: $error")
@@ -80,6 +82,7 @@ class Visualiser {
     fun stop() {
         viz?.runCatching { enabled = false; release() }
         viz = null
+        Surround.listening = false
         _levels.value = FloatArray(0)
     }
 

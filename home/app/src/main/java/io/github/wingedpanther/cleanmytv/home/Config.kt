@@ -185,7 +185,7 @@ data class HomeConfig(
     val vizColour: String = "accent", // accent, rainbow, white
     val vizPeaks: Boolean = true,
     val vizSensitivity: Int = 100, // percent
-    val vizSurround: Boolean = false, // run the bars even when HDMI takes Dolby or DTS (#154)
+    val vizSurround: Boolean = false, // run the bars even when the TV takes Dolby or DTS as it is (#154, #226)
     val editOnTv: Boolean = false, // the on-TV editor (experimental), off until the owner turns it on in the desktop app
 ) {
     fun toJson(): JSONObject = JSONObject()

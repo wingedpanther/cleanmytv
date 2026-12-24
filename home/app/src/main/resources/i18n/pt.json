@@ -339,7 +339,7 @@
   "Name the new row": "Nome da nova linha",
   "Rename {name}": "Renomear {name}",
   "Bars that move with the music while something plays": "Barras que se movem com a música enquanto algo está tocando",
-  "This TV sends Dolby or DTS sound over HDMI. On some boxes the bars break that sound in other apps until a restart, so Home keeps them off.": "Esta TV envia som Dolby ou DTS pelo HDMI. Em alguns aparelhos, as barras interrompem esse som em outros apps até reiniciar, por isso a Tela inicial as mantém desativadas.",
+  "This TV can play Dolby or DTS sound as it is, over HDMI or on its own speakers. On some TVs the bars break that sound in other apps until a restart, so Home keeps them off.": "Esta TV pode tocar o som Dolby ou DTS do jeito que vem, pelo HDMI ou nos próprios alto-falantes. Em algumas TVs as barras estragam esse som em outros apps até reiniciar, então o Home as deixa desligadas.",
   "Use them with surround sound": "Usar com som surround",
   "Turn on if Dolby and DTS still play in your apps with the bars on": "Ative se o Dolby e o DTS ainda tocarem nos seus apps com as barras ativadas",
   "Style": "Estilo",
