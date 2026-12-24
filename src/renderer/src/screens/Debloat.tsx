@@ -565,6 +565,7 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
               {t('Leave {n} {n|app|apps} on that came back on: {pkgs}. CleanMyTV stops switching {n|it|them} off.', { n: toKeep.length, pkgs: toKeep.map((e) => e.pkg).join(', ') })}
             </p>
           )}
+          {plan.adbOff && toEnable.some((e) => e.pkg === plan.adbOff) && <div className="notice warn">{t("{pkg} switches Developer options and USB debugging off when it starts, so CleanMyTV can't reach the TV until you turn them on again.", { pkg: plan.adbOff })}</div>}
           <p className="muted small">
             {plan.record ? t('The restore point from the first run is kept.') : t('A restore point is saved first.')} {t('Apps you keep update through the Play Store as before.')}
           </p>
@@ -575,6 +576,7 @@ export function Debloat({ status, go, markDone }: ScreenProps): ReactNode {
           <p>
             {t('Every package from this list goes back to how it was on {date}. Packages that were already off then stay off. Home goes back to the launcher that owned it.', { date: fmtDate(plan.record?.created) })}
           </p>
+          {plan.adbOff && <div className="notice warn">{t("{pkg} switches Developer options and USB debugging off when it starts, so CleanMyTV can't reach the TV until you turn them on again.", { pkg: plan.adbOff })}</div>}
           <p className="muted small">{t("CleanMyTV Home stays installed. Remove it from the TV's Settings → Apps if you want it gone.")}</p>
         </Confirm>
       )}

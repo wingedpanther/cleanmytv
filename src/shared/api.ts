@@ -143,6 +143,8 @@ export interface DebloatPlan {
   homePackage: string | null
   /** A package on the TV, still on, that turns switched-off apps back on at every start (#210). */
   undoer?: string
+  /** A launcher on the TV that switches USB debugging off when it starts, like Snowa's Huma launcher (#137). */
+  adbOff?: string
 }
 
 /** Packages this app switched off on the connected TV with one list that are on again, like after a system update. */
@@ -231,6 +233,8 @@ export interface HomeStatus {
   googleKept?: boolean
   /** Another launcher the owner installed is Home, such as Projectivy (#82, #186). */
   otherHome?: string
+  /** A launcher on the TV that switches USB debugging off when it starts, like Snowa's Huma launcher (#137). */
+  adbOff?: string
 }
 
 export type HomeLayout = 'shelf' | 'split' | 'rail' | 'bau' | 'glass' | 'teletext' | 'carousel' | 'fan' | 'grid'

@@ -414,6 +414,7 @@ export function HomeLauncher({ markDone, refreshTvs, status, homeSeen, openTab }
           onCancel={() => setAskStock(false)}
         >
           <p>{home?.installed ? t("The app switches the TV's own launcher back on and makes it Home. CleanMyTV Home stays installed, so you can switch again.") : t("The app switches the TV's own launcher back on and makes it Home.")}</p>
+          {home?.adbOff && <div className="notice warn">{t("{pkg} switches Developer options and USB debugging off when it starts, so CleanMyTV can't reach the TV until you turn them on again.", { pkg: home.adbOff })}</div>}
         </Confirm>
       )}
     </>

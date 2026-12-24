@@ -20,11 +20,21 @@ export const SETUPWRAITH = 'com.google.android.tungsten.setupwraith'
 // They answer HOME too, but they are not launchers: setupwraith taking Home is the crash loop the
 // home guard exists to prevent.
 export const NOT_LAUNCHERS = [SETUPWRAITH, 'com.android.tv.settings', 'com.android.settings', 'com.android.provision']
+/**
+ * Android's setup app. On Snowa TVs it still answers Home, ahead of the Home setting, once the stock launcher
+ * is off (#137). Setup itself marks the TV as set up and switches it off when it finishes.
+ */
+export const PROVISION = 'com.android.provision'
+/**
+ * Launchers that switch Developer options and USB debugging off whenever they start, so CleanMyTV loses the
+ * TV: Snowa's Huma launcher (#137). The handover switches them off, and the app warns before turning one on.
+ */
+export const ADB_OFF_LAUNCHERS = ['ir.huma.android.launcher']
 /** CleanMyTV Home (launcher.ts HOME_PKG; launcher.ts imports this file, so it is repeated here). */
 const OUR_HOME = 'io.github.wingedpanther.cleanmytv.home'
 /** Google's launchers take Home back while they are on (#27), so the handover switches them off. */
 export const GOOGLE_LAUNCHERS = ['com.google.android.tvlauncher', 'com.google.android.apps.tv.launcherx', 'com.google.android.leanbacklauncher']
-export const KNOWN_STOCK_LAUNCHERS = [...GOOGLE_LAUNCHERS, 'com.mitv.tvhome', 'com.droidlogic.mboxlauncher']
+export const KNOWN_STOCK_LAUNCHERS = [...GOOGLE_LAUNCHERS, 'com.mitv.tvhome', 'com.droidlogic.mboxlauncher', ...ADB_OFF_LAUNCHERS]
 const CUSTOM_LAUNCHER = 'com.gathin.tvhome'
 // Core Android and TV middleware: with one of these off, the TV may not boot again (upstream #884, #1578).
 // Same patterns as upstream's tools/recovery.py, and no option overrides them.
@@ -710,7 +720,8 @@ export async function plan(listId: string): Promise<DebloatPlan> {
     entries,
     record: record ? { path: rpath, created: record.created } : undefined,
     homePackage,
-    undoer: installed.has(UNDOER) && !disabled.has(UNDOER) ? UNDOER : undefined
+    undoer: installed.has(UNDOER) && !disabled.has(UNDOER) ? UNDOER : undefined,
+    adbOff: ADB_OFF_LAUNCHERS.find((p) => installed.has(p))
   }
 }
 

@@ -1644,5 +1644,7 @@
   "Back to the built-in fire": "Revenir au feu d'origine",
   "Pick another video": "Choisir une autre vidéo",
   "Use my own video": "Utiliser ma propre vidéo",
-  "Any video up to 64 MB: MP4, MOV, MKV or WebM. An H.264 MP4 at 1080p plays on every TV. It loops without its own sound, with the crackle on top.": "N'importe quelle vidéo jusqu'à 64 Mo : MP4, MOV, MKV ou WebM. Un MP4 H.264 en 1080p passe sur tous les téléviseurs. Elle tourne en boucle sans son propre son, avec le crépitement par-dessus."
+  "Any video up to 64 MB: MP4, MOV, MKV or WebM. An H.264 MP4 at 1080p plays on every TV. It loops without its own sound, with the crackle on top.": "N'importe quelle vidéo jusqu'à 64 Mo : MP4, MOV, MKV ou WebM. Un MP4 H.264 en 1080p passe sur tous les téléviseurs. Elle tourne en boucle sans son propre son, avec le crépitement par-dessus.",
+  "{pkg} switches Developer options and USB debugging off when it starts, so CleanMyTV can't reach the TV until you turn them on again.": "{pkg} désactive les options pour les développeurs et le débogage USB à chaque démarrage : CleanMyTV ne peut plus joindre la TV tant que vous ne les réactivez pas.",
+  "{pkg} switches Developer options and USB debugging off when it starts. Turn them on again on the TV before you try again.": "{pkg} désactive les options pour les développeurs et le débogage USB à chaque démarrage. Réactivez-les sur la TV avant de réessayer."
 }

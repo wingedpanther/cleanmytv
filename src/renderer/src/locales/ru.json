@@ -1644,5 +1644,7 @@
   "Back to the built-in fire": "Вернуть встроенный камин",
   "Pick another video": "Выбрать другое видео",
   "Use my own video": "Своё видео",
-  "Any video up to 64 MB: MP4, MOV, MKV or WebM. An H.264 MP4 at 1080p plays on every TV. It loops without its own sound, with the crackle on top.": "Любое видео до 64 МБ: MP4, MOV, MKV или WebM. MP4 в H.264 и 1080p играет на любом телевизоре. Оно повторяется без своего звука, с треском поверх."
+  "Any video up to 64 MB: MP4, MOV, MKV or WebM. An H.264 MP4 at 1080p plays on every TV. It loops without its own sound, with the crackle on top.": "Любое видео до 64 МБ: MP4, MOV, MKV или WebM. MP4 в H.264 и 1080p играет на любом телевизоре. Оно повторяется без своего звука, с треском поверх.",
+  "{pkg} switches Developer options and USB debugging off when it starts, so CleanMyTV can't reach the TV until you turn them on again.": "{pkg} при запуске выключает параметры разработчика и отладку по USB, поэтому CleanMyTV не сможет подключиться к телевизору, пока вы их снова не включите.",
+  "{pkg} switches Developer options and USB debugging off when it starts. Turn them on again on the TV before you try again.": "{pkg} при запуске выключает параметры разработчика и отладку по USB. Включите их снова на телевизоре, прежде чем пробовать ещё раз."
 }

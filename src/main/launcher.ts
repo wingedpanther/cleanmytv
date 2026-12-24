@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import * as T from './tv'
 import { log } from './log'
 import { paths } from './paths'
-import { GOOGLE_LAUNCHERS, NOT_LAUNCHERS, OWN_LAUNCHERS, SETUPWRAITH, isOwnLauncher, lostNetworks, stockLaunchers, wifiOwner } from './debloat'
+import { ADB_OFF_LAUNCHERS, GOOGLE_LAUNCHERS, NOT_LAUNCHERS, OWN_LAUNCHERS, PROVISION, SETUPWRAITH, isOwnLauncher, lostNetworks, stockLaunchers, wifiOwner } from './debloat'
 import type { ApplyResult, InstallResult } from '@shared/api'
 import { t, UiError } from './i18n'
 import { checkUsers, mustKeep } from './kept'
@@ -74,6 +74,16 @@ export async function detectStock(chosen?: string): Promise<string> {
     }
     throw new StockUnknown(t("Home resolves to '{pkg}', so the app can't tell which app is the TV's own launcher.", { pkg: homePkg }), candidates)
   }
+  if (homePkg === PROVISION) {
+    // Snowa (#137): with the stock launcher already off, Android's setup app answers Home. The stock launcher
+    // is the one known launcher still on, if any; otherwise nothing is left to switch off.
+    const found = known.filter((k) => others.includes(k))
+    if (found.length <= 1) {
+      log(TASK, 'info', `Home is ${PROVISION}; the stock launcher is ${found[0] ?? 'already off'}.`)
+      return found[0] ?? 'none'
+    }
+    throw new StockUnknown(t("Home resolves to '{pkg}', so the app can't tell which app is the TV's own launcher.", { pkg: homePkg }), candidates)
+  }
   if (homePkg === 'android') {
     // Android's chooser: two launchers tie and no default is set. Take the one stock launcher among them.
     const found = known.filter((k) => others.includes(k))
@@ -108,9 +118,11 @@ export async function detectStock(chosen?: string): Promise<string> {
 /**
  * What the handover switches off. Google's launchers take Home back, so they go, except on a TV that falls
  * over without its launcher (#132). Vendor launchers stay on, as upstream's STOCK_LAUNCHER=none does: on
- * many TVs they also run the remote's buttons or the inputs, and lists say to keep them.
+ * many TVs they also run the remote's buttons or the inputs, and lists say to keep them. Snowa's Huma launcher
+ * goes too: it switches USB debugging off whenever it starts (#137).
  */
 export function toSwitchOff(stock: string): string {
+  if (ADB_OFF_LAUNCHERS.includes(stock)) return stock
   return GOOGLE_LAUNCHERS.includes(stock) && stock !== mustKeep() ? stock : 'none'
 }
 
@@ -147,24 +159,28 @@ export function rememberStock(stock: string): void {
   writeFileSync(stockFile(), JSON.stringify(all, null, 2))
 }
 
-// The TVs whose setupwraith the handover switched off, so giving Home back turns it on again.
-const wraithFile = (): string => join(paths.data, 'setupwraith-off.json')
+// The TVs whose setupwraith (or setup app, on Snowa) the handover switched off, so giving Home back turns it on again.
+type OffForHome = 'setupwraith' | 'provision'
+const offFile = (what: OffForHome): string => join(paths.data, `${what}-off.json`)
 
-function wraithOff(): string[] {
+function offOn(what: OffForHome): string[] {
   try {
-    return existsSync(wraithFile()) ? (JSON.parse(readFileSync(wraithFile(), 'utf8')) as string[]) : []
+    return existsSync(offFile(what)) ? (JSON.parse(readFileSync(offFile(what), 'utf8')) as string[]) : []
   } catch {
     return []
   }
 }
 
-function rememberWraith(off: boolean): void {
+function rememberOff(what: OffForHome, off: boolean): void {
   const key = tvKey()
   if (!key) return
-  const rest = wraithOff().filter((k) => k !== key)
+  const rest = offOn(what).filter((k) => k !== key)
   mkdirSync(paths.data, { recursive: true })
-  writeFileSync(wraithFile(), JSON.stringify(off ? [...rest, key] : rest, null, 2))
+  writeFileSync(offFile(what), JSON.stringify(off ? [...rest, key] : rest, null, 2))
 }
+
+const wraithOff = (): string[] => offOn('setupwraith')
+const rememberWraith = (off: boolean): void => rememberOff('setupwraith', off)
 
 /** Turns setupwraith back on if the handover switched it off on this TV. Google TV's own launcher needs it (#88). */
 export async function wraithBack(): Promise<void> {
@@ -216,7 +232,7 @@ export function keepsChooser(answer: string, setOut: string, claimants: string[]
 /** `failed` when Home didn't move; `notes` for the owner when it did. */
 export async function handOver(stock: string, main: string): Promise<{ failed: InstallResult | null; notes: string[] }> {
   const previous = await T.homeComponent().catch(() => null)
-  const wraith = { off: false }
+  const wraith = { off: false, provision: false }
   try {
     return await handOverSteps(stock, main, previous, wraith)
   } catch (e) {
@@ -224,6 +240,7 @@ export async function handOver(stock: string, main: string): Promise<{ failed: I
     // back what can be put back, so the TV isn't left with no Home, and say what to run if that fails too.
     log(TASK, 'error', `handover stopped: ${(e as Error).message}`)
     if (wraith.off) await T.sh(TASK, `pm enable --user 0 ${SETUPWRAITH}`).catch(() => '')
+    if (wraith.provision) await T.sh(TASK, `pm enable --user 0 ${PROVISION}`).catch(() => '')
     const back = stock !== 'none' && (await rollback(stock))
     return {
       failed: {
@@ -232,6 +249,7 @@ export async function handOver(stock: string, main: string): Promise<{ failed: I
         warnings: [
           back ? t('{pkg} was put back as Home.', { pkg: stock })
             : stock !== 'none' ? t('Could not give Home back automatically. Run: {command}', { command: `pm enable --user 0 ${stock}` }) : t('Could not put the previous Home back automatically.'),
+          ...adbOffNote(stock),
           (e as Error).message
         ]
       },
@@ -240,7 +258,14 @@ export async function handOver(stock: string, main: string): Promise<{ failed: I
   }
 }
 
-async function handOverSteps(stock: string, main: string, previous: string | null, wraithState: { off: boolean }): Promise<{ failed: InstallResult | null; notes: string[] }> {
+/** Said when a launcher that switches USB debugging off comes back as Home (#137). */
+function adbOffNote(stock: string): string[] {
+  return ADB_OFF_LAUNCHERS.includes(stock)
+    ? [t('{pkg} switches Developer options and USB debugging off when it starts. Turn them on again on the TV before you try again.', { pkg: stock })]
+    : []
+}
+
+async function handOverSteps(stock: string, main: string, previous: string | null, wraithState: { off: boolean; provision: boolean }): Promise<{ failed: InstallResult | null; notes: string[] }> {
   const pkg = main.split('/')[0]
   let [, , setOut] = await T.batch(TASK, [
     `cmd package compile -m speed -f ${pkg}`,
@@ -267,14 +292,30 @@ async function handOverSteps(stock: string, main: string, previous: string | nul
       wraith = owner
     }
   }
+  // Snowa (#137): with the stock launcher off, Android's setup app answers Home ahead of the Home setting. It
+  // goes too, after the TV is marked as set up, as the setup app does itself when it finishes: Android ignores
+  // the Home button on a TV that isn't.
+  if (now?.startsWith(PROVISION + '/')) {
+    log(TASK, 'info', `${PROVISION} took Home; marking setup as done and switching it off too`)
+    wraithState.provision = true
+    ;[, , , setOut] = await T.batch(TASK, [
+      'settings put global device_provisioned 1',
+      'settings put secure user_setup_complete 1',
+      `pm disable-user --user 0 ${PROVISION}`,
+      `cmd package set-home-activity --user 0 ${main}`
+    ])
+    try { now = await T.homeComponent() } catch { now = null }
+  }
   const chooser = !now?.startsWith(pkg + '/') && keepsChooser(now ?? (await T.homeAnswer().catch(() => '')), setOut ?? '', await T.homeClaimants().catch(() => []), pkg)
   if (now?.startsWith(pkg + '/') || chooser) {
     log(TASK, 'ok', chooser ? `Home is Android's chooser; set-home-activity said Success and ${pkg} is among the launchers, so the handover stays` : `Home now resolves to ${now}`)
     if (wraith === 'off') rememberWraith(true)
+    if (wraithState.provision) rememberOff('provision', true)
     const ask = chooser ? [t('Another launcher also claims Home, so the TV may ask which one to use when you press Home. Pick CleanMyTV Home, then Always.')] : []
     return { failed: null, notes: [...ask, ...(wraith === 'off' ? lostNetworks(lostWifi) : [])] }
   }
   if (wraith === 'off') await T.sh(TASK, `pm enable --user 0 ${SETUPWRAITH}`).catch(() => '')
+  if (wraithState.provision) await T.sh(TASK, `pm enable --user 0 ${PROVISION}`).catch(() => '')
   let back = false
   if (stock !== 'none') back = await rollback(stock)
   // No '$' here, unlike homeComponent(): the value goes into a shell command.
@@ -290,6 +331,7 @@ async function handOverSteps(stock: string, main: string, previous: string | nul
       back
         ? was ? t('{pkg} was put back as Home.', { pkg: was }) : t('the previous launcher was put back as Home.')
         : stock !== 'none' ? t('Could not give Home back automatically. Run: {command}', { command: `pm enable --user 0 ${stock}` }) : t('Could not put the previous Home back automatically.'),
+      ...(back && stock !== 'none' ? adbOffNote(stock) : []),
       ...(wraith === 'setupwraith'
         ? [t("Google TV's setup wizard (setupwraith) takes Home here, so it has to go, but your saved Wi-Fi network belongs to it and would be deleted with it. On the TV, forget the network and join it again in Settings > Network & Internet, then install again.")]
         : wraith === 'unknown'
@@ -409,7 +451,11 @@ export async function useStock(): Promise<ApplyResult> {
     await T.sh(TASK, `pm enable --user 0 ${SETUPWRAITH}`)
     rememberWraith(false)
   }
+  if (ok && offOn('provision').includes(tvKey()) && installed.has(PROVISION)) {
+    await T.sh(TASK, `pm enable --user 0 ${PROVISION}`).catch(() => '')
+    rememberOff('provision', false)
+  }
   return ok
-    ? { ok, summary: t('{pkg} is Home again. CleanMyTV Home stays installed; use it again from the Home screen step.', { pkg: stock }), warnings: [] }
+    ? { ok, summary: t('{pkg} is Home again. CleanMyTV Home stays installed; use it again from the Home screen step.', { pkg: stock }), warnings: adbOffNote(stock) }
     : { ok, summary: t("Could not make {pkg} Home. Pick it in the TV's home settings.", { pkg: stock }), warnings: [] }
 }

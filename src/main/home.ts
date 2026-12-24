@@ -9,7 +9,7 @@ import { GRID_DEFAULT, gridClean } from '@shared/grid'
 import { log } from './log'
 import * as T from './tv'
 import { FIRE_LAUNCHER, HOME_PKG, OLD_PKG, StockUnknown, addService, detectStock, dropServices, handOver, rememberStock, toSwitchOff, wraithBack } from './launcher'
-import { GOOGLE_LAUNCHERS, NOT_LAUNCHERS, SETUPWRAITH, stockLaunchers } from './debloat'
+import { ADB_OFF_LAUNCHERS, GOOGLE_LAUNCHERS, NOT_LAUNCHERS, SETUPWRAITH, stockLaunchers } from './debloat'
 import { checkUsers, keepLauncher, keptLauncher, mustKeep, mustKeepWhy } from './kept'
 import { themeName } from '@shared/themes'
 import { noteKeyboard } from './keyboard'
@@ -133,7 +133,8 @@ export async function status(): Promise<HomeStatus> {
     otherHome: other && !redirected ? homePkg : undefined,
     bundled: existsSync(paths.bundledHomeApk),
     bundledVersion: bundledVersion(),
-    unsupported: unsupported() ?? undefined
+    unsupported: unsupported() ?? undefined,
+    adbOff: ADB_OFF_LAUNCHERS.find((p) => installed.has(p))
   }
 }
 
