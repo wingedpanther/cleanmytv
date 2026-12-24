@@ -951,5 +951,6 @@
   "Today in {place}: day from {day}, night from {night}": "Сегодня ({place}): день с {day}, ночь с {night}",
   "Leave {app} out of Continue watching": "Не показывать {app} в «Продолжить просмотр»",
   "Show in Continue watching": "Показывать в «Продолжить просмотр»",
-  "Leave out of Continue watching": "Не показывать в «Продолжить просмотр»"
+  "Leave out of Continue watching": "Не показывать в «Продолжить просмотр»",
+  "Until the TV restarts": "До перезагрузки телевизора"
 }

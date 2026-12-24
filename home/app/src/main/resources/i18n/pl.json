@@ -951,5 +951,6 @@
   "Today in {place}: day from {day}, night from {night}": "Dziś w {place}: dzień od {day}, noc od {night}",
   "Leave {app} out of Continue watching": "Pomijaj {app} w Oglądaj dalej",
   "Show in Continue watching": "Pokazuj w Oglądaj dalej",
-  "Leave out of Continue watching": "Pomijaj w Oglądaj dalej"
+  "Leave out of Continue watching": "Pomijaj w Oglądaj dalej",
+  "Until the TV restarts": "Do ponownego uruchomienia TV"
 }

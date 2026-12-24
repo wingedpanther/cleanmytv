@@ -49,7 +49,7 @@ const CHOICES = {
   weather_unit: ['c', 'f'],
   icon_style: ['banner', 'colour', 'mono', 'duo'],
   tile_shape: ['wide', 'square', 'squircle', 'round'],
-  lock_for: ['sleep', '15', 'always'],
+  lock_for: ['sleep', 'boot', '15', 'always'],
   lock_show: ['badge', 'hide'],
   slide_from: ['mine', 'theme'],
   idle_style: ['corner', 'center', 'photos'],
@@ -431,7 +431,8 @@ export function clean(o: Record<string, unknown>, lenient = false): Partial<Home
     const ok = Array.isArray(v) && v.length <= max && v.every((g) =>
       g && typeof g === 'object' && typeof g.name === 'string' && plain(g.name, 30) !== '' &&
       Array.isArray(g.apps) && g.apps.length <= 60 && g.apps.every((p: unknown) => typeof p === 'string' && T.PACKAGE_RE.test(p)))
-    if (ok) out[k] = (v as HomeGroup[]).map((g) => ({ name: plain(g.name, 30), apps: [...new Set(g.apps)] }))
+    // Only rows wrap; a folder already opens as a grid.
+    if (ok) out[k] = (v as HomeGroup[]).map((g) => ({ name: plain(g.name, 30), apps: [...new Set(g.apps)], ...(k === 'rows' && g.grid === true ? { grid: true } : {}) }))
     else bad(`${k} must be up to ${max} named groups of package names`)
   }
   if (o.new_apps_to !== undefined) {

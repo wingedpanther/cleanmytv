@@ -275,6 +275,8 @@ export interface KeyPress {
 export interface HomeGroup {
   name: string
   apps: string[]
+  /** A row that wraps onto more lines like All apps, instead of scrolling sideways (Home 1.13.81). */
+  grid?: boolean
 }
 
 /** CleanMyTV Home's settings, as its ConfigProvider holds them. Snake case, as on the TV. */
@@ -427,8 +429,8 @@ export interface HomeConfig {
   lock_apps: string[]
   /** Settings, the Play Store, the uninstaller and Home's Quick settings ask for the PIN too. */
   lock_system: boolean
-  /** How long an unlock lasts: until the TV sleeps, 15 minutes, or until another app opens. */
-  lock_for: 'sleep' | '15' | 'always'
+  /** How long an unlock lasts: until the TV sleeps, until it restarts (Home 1.13.81), 15 minutes, or until another app opens. */
+  lock_for: 'sleep' | 'boot' | '15' | 'always'
   /** Locked apps on Home: with a small lock, or left out. */
   lock_show: 'badge' | 'hide'
   // Fireplace (launcher 1.6.0): a looping video CleanMyTV puts on the TV

@@ -126,7 +126,7 @@ function model(apps: TvApp[], cfg: HomeConfig) {
   const inFolders = new Set(cfg.folders.flatMap((f) => f.apps))
   const dock = ordered.filter((a) => !inFolders.has(a.pkg)).slice(0, cfg.dock_size)
   const grid = ordered.filter((a) => !inFolders.has(a.pkg) && !dock.includes(a))
-  const rows = cfg.rows.map((r) => ({ name: r.name, apps: r.apps.flatMap((p) => (by.has(p) ? [by.get(p)!] : [])) })).filter((r) => r.apps.length)
+  const rows = cfg.rows.map((r) => ({ name: r.name, grid: !!r.grid, apps: r.apps.flatMap((p) => (by.has(p) ? [by.get(p)!] : [])) })).filter((r) => r.apps.length)
   const folders = cfg.folders.map((f) => ({ name: f.name, apps: f.apps.flatMap((p) => (by.has(p) ? [by.get(p)!] : [])) })).filter((f) => f.apps.length)
   return { dock, grid, rows, folders }
 }
@@ -277,9 +277,15 @@ function Sections({ apps, cfg, width, dockW, showFolders = true }: { apps: TvApp
           return m.rows.map((r, ri) => (
             <div key={`row${ri}`}>
               <Title>{r.name}</Title>
-              <div style={{ display: 'flex', gap: GAP, padding: '6px 0' }}>
-                {r.apps.map((a, i) => <Tile key={a.pkg} app={a} w={rowW} names={cfg.show_names} focused={ri === 0 && i === 0 && focusOnce()} cfg={cfg} />)}
-              </div>
+              {r.grid ? (
+                <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cfg.columns}, ${gridW}px)`, gap: `14px ${GAP}px`, padding: '6px 0' }}>
+                  {r.apps.map((a, i) => <Tile key={a.pkg} app={a} w={gridW} names={cfg.show_names} focused={ri === 0 && i === 0 && focusOnce()} cfg={cfg} />)}
+                </div>
+              ) : (
+                <div style={{ display: 'flex', gap: GAP, padding: '6px 0' }}>
+                  {r.apps.map((a, i) => <Tile key={a.pkg} app={a} w={rowW} names={cfg.show_names} focused={ri === 0 && i === 0 && focusOnce()} cfg={cfg} />)}
+                </div>
+              )}
             </div>
           ))
         if (s === 'folders' && showFolders && m.folders.length)

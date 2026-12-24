@@ -112,7 +112,7 @@ object Lock {
     /** Whether [pkg] shows a lock on its tile. */
     fun isLocked(cfg: HomeConfig, pkg: String): Boolean = cfg.lockOn && pkg in cfg.lockApps
 
-    /** The TV went to sleep, or the PIN or the list changed: everything asks again. */
+    /** The TV went to sleep (unless an unlock lasts until a restart, #222), or the PIN or the list changed: everything asks again. */
     @Synchronized
     fun lockAll() { unlocked.clear(); untilLeft = null }
 

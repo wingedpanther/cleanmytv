@@ -75,6 +75,8 @@ export function installMock(): void {
   // ?nomatch: no bundled list fits the TV. ?applied: Clean up already ran.
   const noMatch = new URLSearchParams(location.search).has('nomatch')
   const back = new URLSearchParams(location.search).has('back')
+  // A Snowa TV, whose Huma launcher switches USB debugging off when it starts (#137).
+  const snowa = new URLSearchParams(location.search).has('snowa') ? 'ir.huma.android.launcher' : undefined
   const applied = back || new URLSearchParams(location.search).has('applied')
   // ?connected opens the mock already connected, for looking at the later steps.
   let status: ConnStatus = new URLSearchParams(location.search).has('connected')
@@ -352,7 +354,8 @@ export function installMock(): void {
           return { ...e, ...(warning ? { warning } : {}), ...(turned[e.pkg] ? { turnedOn: turned[e.pkg] } : {}) }
         }),
         record,
-        homePackage: launcherHome ? 'com.gathin.tvhome' : 'com.google.android.apps.tv.launcherx'
+        homePackage: launcherHome ? 'com.gathin.tvhome' : 'com.google.android.apps.tv.launcherx',
+        adbOff: snowa
       }
     },
     async applyDebloat(req) {
@@ -450,7 +453,7 @@ export function installMock(): void {
     },
     async homeStatus() {
       await wait(200)
-      return { oldLauncher: launcherInstalled, installed: homeInstalled, versionName: homeInstalled ? '0.2.0-preview' : undefined, isHome: homeIsHome, bundled: true, bundledVersion: '0.2.0-preview', googleLauncher: 'com.google.android.apps.tv.launcherx', googleKept }
+      return { oldLauncher: launcherInstalled, installed: homeInstalled, versionName: homeInstalled ? '0.2.0-preview' : undefined, isHome: homeIsHome, bundled: true, bundledVersion: '0.2.0-preview', googleLauncher: 'com.google.android.apps.tv.launcherx', googleKept, adbOff: snowa }
     },
     async removeOldLauncher() {
       await wait(800)

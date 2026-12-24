@@ -73,7 +73,7 @@ class KeyService : AccessibilityService() {
         override fun onReceive(c: Context, i: Intent) {
             when (i.action) {
                 // A TV switched off again inside the wait opens nothing.
-                Intent.ACTION_SCREEN_OFF -> { timer.removeCallbacks(wake); Lock.lockAll(); Guest.end(c); PowerOn.asleep(c, front); Limits.front(c, null) }
+                Intent.ACTION_SCREEN_OFF -> { timer.removeCallbacks(wake); if (ConfigStore.config.value.lockFor != "boot") Lock.lockAll(); Guest.end(c); PowerOn.asleep(c, front); Limits.front(c, null) }
                 Intent.ACTION_SCREEN_ON -> { PowerOn.screenOn(c); timer.removeCallbacks(wake); timer.postDelayed(wake, PowerOn.delayMs(ConfigStore.config.value)) }
             }
         }

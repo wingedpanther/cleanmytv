@@ -802,6 +802,13 @@ function Groups(props: { kind: 'rows' | 'folders'; title: string; hint: string; 
               </option>
             ))}
           </select>
+          {props.kind === 'rows' && (
+            <label className="row small" style={{ gap: 8, marginTop: 8, cursor: 'pointer' }}>
+              <input type="checkbox" checked={!!g.grid} onChange={(e) => update(i, { ...g, grid: e.target.checked })} />
+              <span>{t('Show as a grid, like All apps')}</span>
+              <span className="muted">{t('in Shelf, Split and Rail; Bauhaus always does')}</span>
+            </label>
+          )}
         </div>
       ))}
     </div>
@@ -2162,7 +2169,7 @@ function LockTab(props: { cfg: HomeConfig; set: SetFn; apps: TvApp[]; setCfg: (c
         <h2>{t('Options')}</h2>
         <p style={{ margin: '14px 0 8px', fontWeight: 600 }}>{t('An unlock lasts')}</p>
         <div className="seg">
-          {([['sleep', t('Until the TV sleeps')], ['15', t('15 minutes')], ['always', t('Until another app opens')]] as const).map(([id, label]) => (
+          {([['sleep', t('Until the TV sleeps')], ['boot', t('Until the TV restarts')], ['15', t('15 minutes')], ['always', t('Until another app opens')]] as const).map(([id, label]) => (
             <button key={id} className={cfg.lock_for === id ? 'on' : ''} onClick={() => set({ lock_for: id })}>{label}</button>
           ))}
         </div>
@@ -2270,7 +2277,7 @@ function FireplaceCard({ cfg, set, setCfg, onResult, sdk }: { cfg: HomeConfig; s
         />
       </div>
       <p className="small muted" style={{ marginTop: 0, marginBottom: 12 }}>
-        {t('Any video up to 64 MB: MP4, MOV, MKV or WebM. An H.264 MP4 at 1080p plays on every TV. It loops without its own sound, with the crackle on top.')}
+        {t("Any video up to 64 MB: MP4, MOV, MKV or WebM. An H.264 MP4 at 1080p plays on every TV. Its own sound never plays, so a video without sound is fine and smaller. The crackle plays on top.")}
       </p>
       {on && (
         <>

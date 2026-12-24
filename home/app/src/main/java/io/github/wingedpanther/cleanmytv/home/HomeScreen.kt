@@ -255,7 +255,10 @@ internal class Home(all: List<TvApp>, val cfg: HomeConfig, recentPkgs: List<Stri
     private val newcomers = NewApps.forDock(cfg, shown.associate { it.pkg to it.installed }, System.currentTimeMillis()).mapNotNull { byPkg[it] }
     val dock = newcomers + shown.filter { it.pkg !in inFolders && it !in other && it !in newcomers }.take(cfg.dockSize)
     val grid = shown.filter { it.pkg !in inFolders && it !in dock && it !in other }
-    val rows = cfg.rows.map { g -> g.name to g.apps.mapNotNull { byPkg[it] }.filter { it.pkg !in cfg.hidden } }.filter { it.second.isNotEmpty() }
+    private val shownRows = cfg.rows.map { g -> g to g.apps.mapNotNull { byPkg[it] }.filter { it.pkg !in cfg.hidden } }.filter { it.second.isNotEmpty() }
+    val rows = shownRows.map { (g, list) -> g.name to list }
+    /** For each of [rows]: whether it wraps like All apps instead of scrolling sideways. */
+    val rowGrid = shownRows.map { it.first.grid }
     // Hidden apps leave folders too: "Hide from Home" did nothing for an app in one (H8).
     val folders = (cfg.folders.map { g -> g.name to g.apps.mapNotNull { byPkg[it] }.filter { it.pkg !in cfg.hidden } } + listOf(tr("Other apps") to other)).filter { it.second.isNotEmpty() }
     val recent = recentPkgs.mapNotNull { byPkg[it] }.filter { it.pkg !in cfg.hidden }
@@ -615,7 +618,7 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
             Reorder.order(cfg.order, (home.dock + home.grid).map { it.pkg }, m.pkg, by) to cfg.rows
         } else {
             val (name, list) = home.rows.getOrNull(m.kind.removePrefix("row").toIntOrNull() ?: -1) ?: return
-            cfg.order to cfg.rows.map { g -> if (g.name == name) Group(g.name, Reorder.row(g.apps, list.map { it.pkg }, m.pkg, by)) else g }
+            cfg.order to cfg.rows.map { g -> if (g.name == name) g.copy(apps = Reorder.row(g.apps, list.map { it.pkg }, m.pkg, by)) else g }
         }
     }
     // Out of the dock, to just after the last app left in it.
@@ -678,7 +681,10 @@ fun HomeScreen(visualiser: Visualiser, appsVersion: Int, open: androidx.compose.
                 return@onPreviewKeyEvent true
             }
             if (moving != null) {
-                val inGrid = movingKey?.startsWith("grid:") == true
+                // Up and Down move by a line in All apps, in Bau's rows, and in a row that wraps like All apps.
+                val row = movingKey?.substringBefore(':')?.takeIf { it.startsWith("row") }?.removePrefix("row")?.toIntOrNull()
+                val rowLines = row != null && (cfg.layout == "bau" || (cfg.layout in setOf("shelf", "split", "rail") && home.rowGrid.getOrNull(row) == true))
+                val inGrid = movingKey?.startsWith("grid:") == true || rowLines
                 val glassDock = cfg.layout == "glass" && movingKey?.startsWith("dock:") == true
                 if (e.type == KeyEventType.KeyDown) when (e.key) {
                     Key.DirectionLeft -> step(-1)
@@ -1491,7 +1497,12 @@ private fun Sections(home: Home, ui: Ui, modifier: Modifier, padding: PaddingVal
         LaunchedEffect(ui.movingKey, home.grid.size) {
             val key = ui.movingKey ?: return@LaunchedEffect
             val (section, pkg) = key.split(':', limit = 2).let { it[0] to it.getOrElse(1) { "" } }
-            val target = if (section == "grid") "grid${home.grid.indexOfFirst { it.pkg == pkg } / cfg.columns}" else section
+            val gridRow = section.removePrefix("row").toIntOrNull()?.takeIf { home.rowGrid.getOrNull(it) == true }
+            val target = when {
+                section == "grid" -> "grid${home.grid.indexOfFirst { it.pkg == pkg } / cfg.columns}"
+                gridRow != null -> "row$gridRow-${home.rows[gridRow].second.indexOfFirst { it.pkg == pkg } / cfg.columns}"
+                else -> section
+            }
             if (list.layoutInfo.visibleItemsInfo.none { it.key == target }) {
                 val at = sectionKeys(home, ui, showFolders).indexOf(target)
                 if (at >= 0) list.scrollToItem(at)
@@ -1546,7 +1557,8 @@ private fun Sections(home: Home, ui: Ui, modifier: Modifier, padding: PaddingVal
                 }
                 "rows" -> home.rows.forEachIndexed { i, (name, list) ->
                     item("row$i-title") { SectionTitle(name, still) }
-                    item("row$i") { TileRow("row$i", list, ui, 148.dp * (cfg.tileScale / 100f), big = false, rowSpec, rowPad) }
+                    if (home.rowGrid[i]) tileLines("row$i", list, ui, gridW, still)
+                    else item("row$i") { TileRow("row$i", list, ui, 148.dp * (cfg.tileScale / 100f), big = false, rowSpec, rowPad) }
                 }
                 "folders" -> if (showFolders && home.folders.isNotEmpty()) {
                     item("folders-title") { SectionTitle(tr("Folders"), still) }
@@ -1573,7 +1585,10 @@ private fun sectionKeys(home: Home, ui: Ui, showFolders: Boolean): List<String> 
         "screentime" -> if (ui.screenTimeSeen) add("screentime")
         "dock" -> if (home.dock.isNotEmpty()) add("dock")
         "watchnext" -> if (home.watch.isNotEmpty()) { add("watchnext-title"); add("watchnext") }
-        "rows" -> home.rows.indices.forEach { add("row$it-title"); add("row$it") }
+        "rows" -> home.rows.forEachIndexed { i, (_, list) ->
+            add("row$i-title")
+            if (home.rowGrid[i]) list.chunked(ui.cfg.columns).indices.forEach { add("row$i-$it") } else add("row$i")
+        }
         "folders" -> if (showFolders && home.folders.isNotEmpty()) { add("folders-title"); add("folders") }
         "grid" -> if (home.grid.isNotEmpty()) { add("grid-title"); home.grid.chunked(ui.cfg.columns).indices.forEach { add("grid$it") } }
     }
@@ -1637,13 +1652,21 @@ private fun PaddingValues.calcHorizontal(): Dp = calculateLeftPadding(LayoutDire
 private fun LazyListScope.grid(home: Home, ui: Ui, w: Dp, still: Modifier) {
     val label = ui.cfg.names["all_apps"] ?: if (home.dock.isEmpty() && home.rows.isEmpty()) tr("Apps") else tr("All apps")
     if (label.isNotEmpty()) item("grid-title") { SectionTitle(label, still) }
+    tileLines("grid", home.grid, ui, w, still, key = "grid")
+}
+
+/**
+ * [list] as lines of tiles, [ui.cfg.columns] across, as All apps lays them out; a named row can ask for the same.
+ * Each line is its own item, keyed [key] and its number, so the list draws only the lines on screen.
+ */
+private fun LazyListScope.tileLines(section: String, list: List<TvApp>, ui: Ui, w: Dp, still: Modifier, key: String = "$section-") {
     // A square tile fills the middle 72% of its slot: the rows move left by the 14% before it, so the first
     // tile lines up with the heading and the dock above instead of sitting in from them.
     val inset = if (ui.shape == "wide") 0.dp else w * 0.14f
-    home.grid.chunked(ui.cfg.columns).forEachIndexed { i, row ->
-        item("grid$i") {
+    list.chunked(ui.cfg.columns).forEachIndexed { i, line ->
+        item("$key$i") {
             Row(still.padding(start = BLEED - inset, end = BLEED + inset, top = 10.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(GAP)) {
-                for (app in row) Tile("grid", app, ui, Modifier.width(w), big = false)
+                for (app in line) Tile(section, app, ui, Modifier.width(w), big = false)
             }
         }
     }

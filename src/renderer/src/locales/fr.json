@@ -1644,7 +1644,10 @@
   "Back to the built-in fire": "Revenir au feu d'origine",
   "Pick another video": "Choisir une autre vidéo",
   "Use my own video": "Utiliser ma propre vidéo",
-  "Any video up to 64 MB: MP4, MOV, MKV or WebM. An H.264 MP4 at 1080p plays on every TV. It loops without its own sound, with the crackle on top.": "N'importe quelle vidéo jusqu'à 64 Mo : MP4, MOV, MKV ou WebM. Un MP4 H.264 en 1080p passe sur tous les téléviseurs. Elle tourne en boucle sans son propre son, avec le crépitement par-dessus.",
+  "Any video up to 64 MB: MP4, MOV, MKV or WebM. An H.264 MP4 at 1080p plays on every TV. Its own sound never plays, so a video without sound is fine and smaller. The crackle plays on top.": "N'importe quelle vidéo jusqu'à 64 Mo : MP4, MOV, MKV ou WebM. Un MP4 H.264 en 1080p passe sur toutes les TV. Son propre son n'est jamais joué : une vidéo sans son convient et prend moins de place. Le crépitement joue par-dessus.",
   "{pkg} switches Developer options and USB debugging off when it starts, so CleanMyTV can't reach the TV until you turn them on again.": "{pkg} désactive les options pour les développeurs et le débogage USB à chaque démarrage : CleanMyTV ne peut plus joindre la TV tant que vous ne les réactivez pas.",
-  "{pkg} switches Developer options and USB debugging off when it starts. Turn them on again on the TV before you try again.": "{pkg} désactive les options pour les développeurs et le débogage USB à chaque démarrage. Réactivez-les sur la TV avant de réessayer."
+  "{pkg} switches Developer options and USB debugging off when it starts. Turn them on again on the TV before you try again.": "{pkg} désactive les options pour les développeurs et le débogage USB à chaque démarrage. Réactivez-les sur la TV avant de réessayer.",
+  "Until the TV restarts": "Jusqu'au redémarrage de la TV",
+  "Show as a grid, like All apps": "Afficher en grille, comme Toutes les applications",
+  "in Shelf, Split and Rail; Bauhaus always does": "dans Étagère, Divisé et Rail ; Bauhaus le fait toujours"
 }

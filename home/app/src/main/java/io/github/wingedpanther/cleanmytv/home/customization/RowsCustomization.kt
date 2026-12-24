@@ -93,7 +93,7 @@ private fun Groups(title: String, key: String, groups: List<Group>, max: Int, ct
     var removing by remember { mutableStateOf<Int?>(null) }
     val aside = stepAside(CARD_GOES)
     val save = { next: List<Group> ->
-        ConfigStore.update(ctx, JSONObject().put(key, JSONArray(next.map { JSONObject().put("name", it.name).put("apps", JSONArray(it.apps)) })))
+        ConfigStore.update(ctx, JSONObject().put(key, HomeConfig.groupsJson(next)))
     }
     val folders = key == "folders"
     // Up and Down take the focus along with the card they moved (S9): its name, and the button to land on.

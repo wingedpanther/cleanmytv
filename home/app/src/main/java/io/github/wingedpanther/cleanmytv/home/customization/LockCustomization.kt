@@ -130,7 +130,7 @@ fun LockCustomization(config: HomeConfig, ctx: Context, apps: List<TvApp>) {
         )
         TvRadioGroup(
             title = tr("An unlock lasts"),
-            options = listOf("sleep" to tr("Until the TV sleeps"), "15" to tr("15 minutes"), "always" to tr("Until another app opens")),
+            options = listOf("sleep" to tr("Until the TV sleeps"), "boot" to tr("Until the TV restarts"), "15" to tr("15 minutes"), "always" to tr("Until another app opens")),
             current = config.lockFor,
             onSelect = { set(JSONObject().put("lock_for", it)) }
         )

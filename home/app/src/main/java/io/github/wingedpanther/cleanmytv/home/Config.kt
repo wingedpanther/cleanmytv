@@ -33,7 +33,8 @@ fun List<ButtonMap>.forKey(code: Int, scan: Int): ButtonMap? {
 }
 
 /** A named group of apps: a row on the home screen, or a folder. */
-data class Group(val name: String, val apps: List<String>)
+/** A named row or folder. [grid]: a row that wraps onto more lines like All apps, instead of scrolling sideways. */
+data class Group(val name: String, val apps: List<String>, val grid: Boolean = false)
 
 /** Everything CleanMyTV can change. The desktop app sends any subset; the rest keeps its value. */
 data class HomeConfig(
@@ -107,7 +108,7 @@ data class HomeConfig(
     val lockOn: Boolean = false,
     val lockApps: List<String> = emptyList(),
     val lockSystem: Boolean = false, // Settings, the Play Store, the uninstaller and Quick settings too; off until ticked
-    val lockFor: String = "sleep", // sleep, 15, always: how long an unlock lasts
+    val lockFor: String = "sleep", // sleep, boot, 15, always: how long an unlock lasts; boot outlasts standby (#222)
     val lockShow: String = "badge", // badge, hide: locked apps on Home
     val lockEditor: Boolean = false, // the on-TV editor asks for the PIN too
     // Fireplace: a looping video CleanMyTV puts on the TV, as the screensaver, full screen, or the wallpaper
@@ -344,7 +345,7 @@ data class HomeConfig(
         const val MAX_QUICK_APPS = 6
         fun quickApp(entry: String): String? = entry.removePrefix("app:").takeIf { entry.startsWith("app:") && PKG.matches(it) }
 
-        fun groupsJson(gs: List<Group>) = JSONArray(gs.map { JSONObject().put("name", it.name).put("apps", JSONArray(it.apps)) })
+        fun groupsJson(gs: List<Group>) = JSONArray(gs.map { g -> JSONObject().put("name", g.name).put("apps", JSONArray(g.apps)).also { if (g.grid) it.put("grid", true) } })
 
         /** Unknown keys are ignored and bad values keep what was there, so an old or new desktop app can't break Home. */
         fun fromJson(o: JSONObject, base: HomeConfig = HomeConfig()): HomeConfig {
@@ -368,7 +369,7 @@ data class HomeConfig(
                     val g = a.optJSONObject(i) ?: return@mapNotNull null
                     val name = g.optString("name").replace(Regex("[\\p{Cntrl}]"), "").trim().take(30)
                     val apps = g.optJSONArray("apps")?.let { x -> (0 until minOf(x.length(), 60)).map { x.optString(it) }.filter { PKG.matches(it) }.distinct() } ?: emptyList()
-                    if (name.isEmpty()) null else Group(name, apps)
+                    if (name.isEmpty()) null else Group(name, apps, g.optBoolean("grid"))
                 }
             }
             fun buttons(): List<ButtonMap>? = o.optJSONArray("buttons")?.let { a ->
@@ -449,7 +450,7 @@ data class HomeConfig(
                 lockOn = bool("lock_on", base.lockOn),
                 lockApps = pkgs("lock_apps") ?: base.lockApps,
                 lockSystem = bool("lock_system", base.lockSystem),
-                lockFor = choice("lock_for", base.lockFor, setOf("sleep", "15", "always")),
+                lockFor = choice("lock_for", base.lockFor, setOf("sleep", "boot", "15", "always")),
                 lockShow = choice("lock_show", base.lockShow, setOf("badge", "hide")),
                 lockEditor = bool("lock_editor", base.lockEditor),
                 fireWall = bool("fire_wall", base.fireWall),

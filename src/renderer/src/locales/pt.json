@@ -1644,7 +1644,10 @@
   "Back to the built-in fire": "Voltar à lareira original",
   "Pick another video": "Escolher outro vídeo",
   "Use my own video": "Usar meu próprio vídeo",
-  "Any video up to 64 MB: MP4, MOV, MKV or WebM. An H.264 MP4 at 1080p plays on every TV. It loops without its own sound, with the crackle on top.": "Qualquer vídeo de até 64 MB: MP4, MOV, MKV ou WebM. Um MP4 H.264 em 1080p roda em qualquer TV. Ele fica em loop sem o próprio som, com os estalos por cima.",
+  "Any video up to 64 MB: MP4, MOV, MKV or WebM. An H.264 MP4 at 1080p plays on every TV. Its own sound never plays, so a video without sound is fine and smaller. The crackle plays on top.": "Qualquer vídeo de até 64 MB: MP4, MOV, MKV ou WebM. Um MP4 H.264 em 1080p roda em qualquer TV. O som do próprio vídeo nunca toca, então um vídeo sem som serve e fica menor. O crepitar toca por cima.",
   "{pkg} switches Developer options and USB debugging off when it starts, so CleanMyTV can't reach the TV until you turn them on again.": "{pkg} desliga as opções do desenvolvedor e a depuração USB quando inicia, então o CleanMyTV não consegue acessar a TV até você ligá-las de novo.",
-  "{pkg} switches Developer options and USB debugging off when it starts. Turn them on again on the TV before you try again.": "{pkg} desliga as opções do desenvolvedor e a depuração USB quando inicia. Ligue-as de novo na TV antes de tentar outra vez."
+  "{pkg} switches Developer options and USB debugging off when it starts. Turn them on again on the TV before you try again.": "{pkg} desliga as opções do desenvolvedor e a depuração USB quando inicia. Ligue-as de novo na TV antes de tentar outra vez.",
+  "Until the TV restarts": "Até a TV reiniciar",
+  "Show as a grid, like All apps": "Mostrar como grade, como Todos os apps",
+  "in Shelf, Split and Rail; Bauhaus always does": "em Prateleira, Dividido e Trilho; o Bauhaus sempre faz isso"
 }
