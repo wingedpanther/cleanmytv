@@ -15,19 +15,16 @@ Questions, help and home-screen setups: join the **[CleanMyTV Discord](https://d
 Bugs and feature requests go to [GitHub issues](https://github.com/wingedpanther/cleanmytv/issues).
 If CleanMyTV made your TV nicer to use, you can [buy me a coffee](https://buymeacoffee.com/wingedpanther).
 
-### New in 0.15.6
+### New in 0.15.7
 
-Your own fireplace video, a way to keep apps on that came back on, and launchers you installed start unticked
-in Clean up. CleanMyTV Home stays 1.13.79.
+Polish, rows that wrap like All apps, an unlock that lasts until the TV restarts, and Snowa TVs. CleanMyTV Home
+is now 1.13.81.
 
-- **Your own fireplace video (#131):** pick an MP4, MOV, MKV or WebM up to 64 MB. Home plays it muted, with
-  the usual crackle on top.
-- **Keep them on (#209):** when apps came back on after a TV update, you can leave them on, and CleanMyTV
-  stops switching them off.
-- **Orange TV (#209):** Hoppr is left to you in Clean up, since Orange TV's live channels need it.
-- **Launchers you installed (#221):** Projectivy, FLauncher, ATV Launcher and Wolf Launcher start unticked in
-  Clean up, under their real names, and so does any other launcher that is Home right now. CleanMyTV no longer
-  takes them for the TV's own launcher.
+- **Polish (#224):** CleanMyTV Home and the desktop app now speak Polish, thanks to tomsurtsey.
+- **Rows as a grid:** a named row can wrap onto more lines like All apps, in Shelf, Split and Rail.
+- **App lock (#222):** an unlock can last until the TV restarts, so waking from standby doesn't ask for the PIN.
+- **Snowa TVs (#137):** CleanMyTV Home can take over Home there, and the app warns before the Huma launcher
+  comes back, since it switches USB debugging off.
 
 Older releases: the [changelog](docs/CHANGELOG.md) or the [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 

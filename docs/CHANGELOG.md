@@ -4,6 +4,20 @@ What changed in each CleanMyTV release, newest first. The latest one is at the t
 [README](../README.md), and every release with its downloads is on the
 [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 
+## 0.15.6
+
+Your own fireplace video, a way to keep apps on that came back on, and launchers you installed start unticked
+in Clean up. CleanMyTV Home stays 1.13.79.
+
+- **Your own fireplace video (#131):** pick an MP4, MOV, MKV or WebM up to 64 MB. Home plays it muted, with
+  the usual crackle on top.
+- **Keep them on (#209):** when apps came back on after a TV update, you can leave them on, and CleanMyTV
+  stops switching them off.
+- **Orange TV (#209):** Hoppr is left to you in Clean up, since Orange TV's live channels need it.
+- **Launchers you installed (#221):** Projectivy, FLauncher, ATV Launcher and Wolf Launcher start unticked in
+  Clean up, under their real names, and so does any other launcher that is Home right now. CleanMyTV no longer
+  takes them for the TV's own launcher.
+
 ## 0.15.5
 
 Ukrainian, a real sky behind Glass, day and night looks that follow the sun, and an optional daily check for
