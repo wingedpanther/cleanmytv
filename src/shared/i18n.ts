@@ -62,10 +62,10 @@ export const pluralForms = (lang: Lang): number => pluralRules(lang).forms.lengt
 
 /**
  * Which plural form goes with n, in the language's own order: English has one and other, Russian one (21),
- * few (22) and many (25). A category outside the forms takes the last one. Russian and Ukrainian say 1.5 with the few form.
+ * few (22) and many (25). A category outside the forms takes the last one. Russian, Ukrainian and Polish say 1.5 with the few form.
  */
 export function pluralIndex(lang: Lang, n: number): number {
-  if ((lang === 'ru' || lang === 'uk') && !Number.isInteger(n)) return 1
+  if ((lang === 'ru' || lang === 'uk' || lang === 'pl') && !Number.isInteger(n)) return 1
   const r = pluralRules(lang)
   const i = r.forms.indexOf(r.select(n))
   return i < 0 ? r.forms.length - 1 : i
