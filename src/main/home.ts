@@ -15,6 +15,8 @@ import { themeName } from '@shared/themes'
 import { noteKeyboard } from './keyboard'
 import { englishOf, t, UiError } from './i18n'
 import type { ApplyResult, HomeButton, HomeConfig, HomeGroup, HomeSection, HomeStatus, InstallResult, KeyPress, LookSlot, QuickId, ScreenDay, ScreenTimeData, ThemePackItem, TvApp } from '@shared/api'
+import type { DesignDocument } from '@shared/design/schema'
+import { assertValidDesignDocument } from '@shared/design/validate'
 
 const TASK = 'install'
 const MAIN = `${HOME_PKG}/.MainActivity`
@@ -928,6 +930,53 @@ function pieces(data: Buffer): string[] {
 
 export async function readConfig(): Promise<HomeConfig> {
   return keep(parse(await T.tv().shell(`content call --uri ${URI} --method get`)))
+}
+
+const MAX_DESIGN_BYTES = 4 * 1024 * 1024
+
+/** Sends a Studio document independently of HomeConfig, in bounded ADB chunks. */
+export async function setDesignDocument(document: DesignDocument): Promise<void> {
+  const json = JSON.stringify(document)
+  const data = Buffer.from(json, 'utf8')
+  if (data.length > MAX_DESIGN_BYTES) throw new UiError('the Studio document is over 4 MB')
+  // Validate locally before opening an upload on the TV.
+  assertValidDesignDocument(JSON.parse(json) as unknown)
+  await call('design_begin')
+  for (const piece of pieces(data)) await call('design_chunk', piece)
+  await call('design_end', createHash('md5').update(data).digest('hex'))
+  log('theme', 'ok', `Studio document uploaded (${Math.round(data.length / 1024)} KB)`)
+}
+
+/** Reads the TV's private Studio document a piece at a time; null means none is saved. */
+export async function readDesignDocument(): Promise<DesignDocument | null> {
+  const chunks: Buffer[] = []
+  let size = -1
+  let at = 0
+  while (size < 0 || at < size) {
+    const out = await T.tv().shell(`content call --uri ${URI} --method design_read --arg ${at}`)
+    const match = /size=(\d+)/.exec(out)
+    if (!match) throw new UiError("CleanMyTV Home didn't return the Studio document size.")
+    size = Number(match[1])
+    if (size === 0) return null
+    if (size > MAX_DESIGN_BYTES) throw new UiError('the Studio document on the TV is over 4 MB')
+    const data = /data=([A-Za-z0-9+/=]+)/.exec(out)?.[1]
+    if (!data) throw new UiError("CleanMyTV Home returned an incomplete Studio document.")
+    const piece = Buffer.from(data, 'base64')
+    chunks.push(piece)
+    at += piece.length
+    if (piece.length === 0) throw new UiError('the Studio document transfer stopped early')
+  }
+  const parsed: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  try {
+    assertValidDesignDocument(parsed)
+  } catch (error) {
+    throw new UiError(`the Studio document on the TV is invalid: ${(error as Error).message}`)
+  }
+  return parsed
+}
+
+export async function clearDesignDocument(): Promise<void> {
+  await call('design_clear')
 }
 
 // Settings that only make sense on the TV they came from, or that the app sets itself.

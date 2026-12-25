@@ -9,6 +9,7 @@ import android.os.Binder
 import android.os.Bundle
 import android.os.Process
 import android.util.Base64
+import io.github.wingedpanther.cleanmytv.home.design.DesignStore
 import org.json.JSONObject
 import java.security.MessageDigest
 
@@ -76,6 +77,17 @@ class ConfigProvider : ContentProvider() {
             out.putString("apps", apps.toString())
             return out
         }
+        if (method == "design_read") {
+            val bytes = DesignStore.read(ctx)?.toByteArray(Charsets.UTF_8) ?: ByteArray(0)
+            val at = (arg?.toIntOrNull() ?: 0).coerceIn(0, bytes.size)
+            out.putLong("size", bytes.size.toLong())
+            if (at < bytes.size) {
+                out.putString("data", Base64.encodeToString(bytes, at, minOf(DESIGN_PIECE, bytes.size - at), Base64.NO_WRAP))
+            } else {
+                out.putString("data", "")
+            }
+            return out
+        }
         if (method == "wallpaper_read") {
             // Bundles cross a binder limit, so the picture comes back in pieces; the caller asks until done.
             val f = ConfigStore.wallpaper(ctx)
@@ -94,6 +106,30 @@ class ConfigProvider : ContentProvider() {
                 ConfigStore.update(ctx, change, remember = false)
                 // A new time or the switch turned on: the right look goes on at the next check, even mid-half.
                 if (listOf("day_night", "day_at", "night_at", "day_sun").any { change.has(it) }) DayNight.reset(ctx)
+            }
+            "design_begin" -> {
+                val f = designUpload(ctx)
+                f.writeBytes(ByteArray(0))
+                designFile = f
+            }
+            "design_chunk" -> {
+                val f = designUpload(ctx)
+                val bytes = Base64.decode(arg ?: "", Base64.DEFAULT)
+                if (f.length() + bytes.size > MAX_DESIGN) throw IllegalArgumentException("design document is over 4 MB")
+                f.appendBytes(bytes)
+            }
+            "design_end" -> {
+                val f = designUpload(ctx)
+                val got = MessageDigest.getInstance("MD5").digest(f.readBytes()).joinToString("") { "%02x".format(it) }
+                if (got != arg?.lowercase()) throw IllegalArgumentException("design upload is damaged (md5 $got)")
+                DesignStore.write(ctx, f.readText(Charsets.UTF_8))
+                f.delete()
+                designFile = null
+            }
+            "design_clear" -> {
+                DesignStore.clear(ctx)
+                designFile?.delete()
+                designFile = null
             }
             "wallpaper_begin" -> ConfigStore.wallpaperUpload(ctx).writeBytes(ByteArray(0))
             "wallpaper_chunk" -> {
@@ -204,6 +240,11 @@ class ConfigProvider : ContentProvider() {
             ?: throw IllegalStateException("fire_file_begin first")
     }
 
+    private fun designUpload(ctx: android.content.Context): java.io.File {
+        val target = java.io.File(ctx.filesDir, "studio-design.upload")
+        return (designFile ?: target.also { designFile = it })
+    }
+
     private fun themeUpload(ctx: android.content.Context): java.io.File =
         (packFile ?: Upload.resume(ThemePack.upload(ctx)) { f ->
             runCatching { ThemePack.target(ctx, "${f.parentFile?.name}:${f.name.removeSuffix(".jpg")}") }.getOrNull() == f
@@ -229,8 +270,12 @@ class ConfigProvider : ContentProvider() {
         const val MAX_WALLPAPER = 4 * 1024 * 1024
         const val READ_PIECE = 192 * 1024
         const val MAX_FIRE = 64 * 1024 * 1024
+        const val MAX_DESIGN = 4 * 1024 * 1024
+        const val DESIGN_PIECE = 64 * 1024
         /** The fireplace file being uploaded, between fire_file_begin and fire_file_end, while this process lives. */
         @Volatile var fireFile: java.io.File? = null
+        /** Studio document being uploaded, between design_begin and design_end. */
+        @Volatile var designFile: java.io.File? = null
         /** The picture being uploaded for the theme pack, between pack_file_begin and pack_file_end. */
         @Volatile var packFile: java.io.File? = null
     }

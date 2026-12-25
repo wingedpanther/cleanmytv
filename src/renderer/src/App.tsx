@@ -9,6 +9,7 @@ import Guided from './screens/Guided'
 import { Setup } from './screens/Setup'
 import { Debloat } from './screens/Debloat'
 import { HomeLauncher } from './screens/HomeLauncher'
+import { DesignStudio } from './screens/DesignStudio'
 import { Extras } from './screens/Extras'
 import { Sideload } from './screens/Sideload'
 import { Finish } from './screens/Finish'
@@ -19,7 +20,7 @@ import { version } from '../../../package.json'
 const REPO_URL = 'https://github.com/wingedpanther/cleanmytv'
 const COFFEE_URL = 'https://buymeacoffee.com/wingedpanther'
 
-export type StepId = 'guided' | 'setup' | 'debloat' | 'home' | 'extras' | 'sideload' | 'finish'
+export type StepId = 'guided' | 'setup' | 'debloat' | 'home' | 'studio' | 'extras' | 'sideload' | 'finish'
 
 const STEPS: { id: StepId; label: string; sub: string; needsTv: boolean }[] = [
   // The guided one-button run (#9): composes the same IPC the step screens
@@ -28,6 +29,7 @@ const STEPS: { id: StepId; label: string; sub: string; needsTv: boolean }[] = [
   { id: 'setup', label: t('Setup'), sub: t('Check and connect'), needsTv: false },
   { id: 'debloat', label: t('Clean up'), sub: t('Turn off the bloat'), needsTv: true },
   { id: 'home', label: t('Home screen'), sub: t('Install and customise'), needsTv: true },
+  { id: 'studio', label: 'Studio', sub: 'Visual design editor', needsTv: true },
   { id: 'extras', label: t('TV extras'), sub: t('DNS, animations, remote'), needsTv: true },
   { id: 'sideload', label: t('Install an app'), sub: t('From an .apk file'), needsTv: true },
   { id: 'finish', label: t('Finish'), sub: t('Close the debug port'), needsTv: false }
@@ -62,6 +64,7 @@ const JUMP_ITEMS: JumpItem[] = [
   { id: 'step:extras', title: t('Storage'), where: EXTRAS, words: 'space disk free' },
   { id: 'step:finish', title: t('Restart check'), where: t('Finish'), words: 'reboot' },
   { id: 'home:overview', title: t('Install or update CleanMyTV Home'), where: HOME, words: 'launcher stock give back' },
+  { id: 'step:studio', title: 'CleanMyTV Studio', where: t('Step'), words: 'visual design canvas layers typography gradients layout' },
   { id: 'home:layout', title: t('Layout'), where: HOME, words: 'sections quick settings sizes clock greeting idle screensaver' },
   { id: 'home:layout', title: t('Continue watching'), where: HOME, words: 'watch next resume films episodes series progress' },
   { id: 'home:apps', title: t('Apps, rows & folders'), where: HOME, words: 'dock order hide rename folder row' },
@@ -220,6 +223,7 @@ export default function App(): ReactNode {
   else if (current.id === 'setup') screen = <Setup {...props} />
   else if (current.id === 'debloat') screen = <Debloat {...props} />
   else if (current.id === 'home') screen = <HomeLauncher {...props} openTab={homeTab} />
+  else if (current.id === 'studio') screen = <DesignStudio {...props} />
   else if (current.id === 'extras') screen = <Extras {...props} />
   else if (current.id === 'sideload') screen = <Sideload {...props} />
   else screen = <Finish {...props} />

@@ -3,6 +3,7 @@
 import type { GridBlock } from './grid'
 import type { Lang } from './i18n'
 import type { SymptomId } from './symptoms'
+import type { DesignDocument } from './design/schema'
 
 export type { SymptomId } from './symptoms'
 
@@ -823,6 +824,10 @@ export interface CytvApi {
   /** The apps CleanMyTV Home shows, named as on the TV. */
   homeApps(): Promise<TvApp[]>
   readHomeConfig(): Promise<HomeConfig>
+  /** Studio design is stored separately from HomeConfig and transferred in bounded ADB chunks. */
+  readDesignDocument(): Promise<DesignDocument | null>
+  setDesignDocument(document: DesignDocument): Promise<void>
+  clearDesignDocument(): Promise<void>
   /** Applies on the TV straight away; returns what the launcher now has. */
   setHomeConfig(change: Partial<HomeConfig>): Promise<HomeConfig>
   /** Turns the remote-button service on or off on the TV. */
