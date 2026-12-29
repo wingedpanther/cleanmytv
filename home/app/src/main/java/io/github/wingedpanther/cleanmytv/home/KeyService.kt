@@ -320,8 +320,11 @@ class KeyService : AccessibilityService() {
             }
         } else if (pkg == LauncherRedirect.ASSISTANT) {
             cancelRedirect()
-            if (stock.isNotEmpty()) onPurpose.opened(now)
-        } else if (LauncherRedirect.cancels(activity, ownHome = pkg == packageName && cls == MainActivity::class.java.name)) cancelRedirect()
+            if (stock.isNotEmpty()) onPurpose.assistantUp(now)
+        } else {
+            if (activity) onPurpose.otherApp()
+            if (LauncherRedirect.cancels(activity, ownHome = pkg == packageName && cls == MainActivity::class.java.name)) cancelRedirect()
+        }
         Lock.seen(pkg, lockScreen = event.className?.toString()?.endsWith("LockActivity") == true)
         if (pkg == packageName || pkg == LockActivity.showing || Lock.justBackedOut(pkg)) return
         if (Lock.needsPin(this, pkg)) runCatching { startActivity(LockActivity.intent(this, pkg)) }.onFailure { Log.w(TAG, "lock $pkg: $it") }

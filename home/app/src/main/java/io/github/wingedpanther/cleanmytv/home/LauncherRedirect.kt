@@ -23,10 +23,25 @@ internal object LauncherRedirect {
      * within 5 s of either counts, and so do its repeats in the next 1.5 s while the results page settles. A
      * later one, Home pressed on the results page, goes back as usual.
      */
-    class OnPurpose(private val windowMs: Long = 5_000, private val burstMs: Long = 1_500) {
+    class OnPurpose(private val windowMs: Long = 5_000, private val burstMs: Long = 1_500, private val assistantMs: Long = 30_000) {
         private var until = 0L
+        private var assistantUntil = 0L
         fun opened(now: Long) { until = now + windowMs }
-        fun isOn(now: Long): Boolean = (now < until).also { if (it) until = minOf(until, now + burstMs) }
+
+        /**
+         * The Assistant's window. Gemini can take longer than 5 s to answer, and its results then came after the
+         * window had closed and Home covered them (#225). So the next home window counts however long it took,
+         * up to [assistantMs] after the Assistant's last window, unless another app came up first.
+         */
+        fun assistantUp(now: Long) { opened(now); assistantUntil = now + assistantMs }
+
+        /** Another app's screen: whatever the Assistant was doing is over. */
+        fun otherApp() { assistantUntil = 0L }
+
+        fun isOn(now: Long): Boolean {
+            if (now < assistantUntil) { assistantUntil = 0L; until = now + burstMs; return true }
+            return (now < until).also { if (it) until = minOf(until, now + burstMs) }
+        }
     }
 
     /**

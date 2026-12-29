@@ -54,6 +54,23 @@ class LauncherRedirectTest {
         assertFalse(p.isOn(15_000))
     }
 
+    @Test fun `Gemini's results count however long it took to answer`() {
+        val p = LauncherRedirect.OnPurpose()
+        p.assistantUp(10_000)                 // the Assistant opens, Gemini thinks
+        assertTrue(p.isOn(22_000))            // results 12 s later, in Google TV's home screen (#225)
+        assertTrue(p.isOn(23_000))            // the same page settling
+        assertFalse(p.isOn(30_000))           // Home pressed on the results page
+    }
+
+    @Test fun `the Assistant's wait ends with another app or after 30 seconds`() {
+        val p = LauncherRedirect.OnPurpose()
+        p.assistantUp(10_000)
+        p.otherApp()                          // it opened an app instead
+        assertFalse(p.isOn(20_000))           // a later Home press goes back to Home
+        p.assistantUp(40_000)
+        assertFalse(p.isOn(71_000))           // dismissed long ago
+    }
+
     @Test fun `only another app's screen stops Home coming back`() {
         assertTrue(LauncherRedirect.cancels(activity = true, ownHome = false))
         assertFalse(LauncherRedirect.cancels(activity = false, ownHome = false))  // a panel, toast or the volume bar
