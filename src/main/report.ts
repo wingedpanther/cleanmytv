@@ -6,6 +6,7 @@ import * as debloat from './debloat'
 import * as home from './home'
 import { HOME_PKG } from './launcher'
 import { sessionLog } from './log'
+import { parseGlobalKeys } from './globalkeys'
 import { lastLines, scrub } from './record'
 
 export async function bugReport(appVersion: string): Promise<string> {
@@ -90,6 +91,9 @@ export async function fullReport(appVersion: string): Promise<string> {
       if (notes.length) out.push('', 'Power on, what Home did lately:', ...notes)
     }
     out.push('', 'Focused window:', (await sh('dumpsys window | grep -E "mCurrentFocus|mFocusedApp"')).trimEnd() || 'unknown')
+    // Buttons such as Guide go to one app only (#161): which one, so a dead button can be traced to it.
+    const keys = parseGlobalKeys(await sh('dumpsys window policy'))
+    out.push('', 'Remote buttons only one app hears:', ...([...keys].map(([k, pkg]) => `${k} -> ${pkg}`)), ...(keys.size ? [] : ['none']))
   }
   out.push('', 'This session\'s activity:', sessionLog() || '(empty)')
   if (p) {
