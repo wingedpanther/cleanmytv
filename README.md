@@ -17,12 +17,15 @@ If CleanMyTV made your TV nicer to use, you can [buy me a coffee](https://buymea
 
 ### New in 0.15.8
 
-Fixes for Dolby with Music bars, Continue watching and the remote's Guide button. CleanMyTV Home is now 1.13.83.
+Fixes for Dolby with Music bars, Continue watching, voice search and the remote's Guide button. CleanMyTV Home is
+now 1.13.84.
 
 - **Dolby on the TV's speakers (#226):** Music bars stay off when the TV plays Dolby on its own speakers, not only
   over HDMI. Apps like JioHotstar stuttered on Dolby sound while the bars ran.
 - **Continue watching (#232, #229):** holding OK opens the menu without removing the tile, and pictures from
   media servers on your network, like Emby, show up.
+- **Voice search (#225):** with Google TV's launcher kept on, Gemini's results stay on screen however long it
+  takes to answer.
 - **Guide and other remote buttons (#161):** some buttons only reach one app on the TV. Clean up now leaves that
   app on and says which buttons it handles, and the Home screen step warns when it's off.
 
