@@ -4,6 +4,17 @@ What changed in each CleanMyTV release, newest first. The latest one is at the t
 [README](../README.md), and every release with its downloads is on the
 [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 
+## 0.15.7
+
+Polish, rows that wrap like All apps, an unlock that lasts until the TV restarts, and Snowa TVs. CleanMyTV Home
+is now 1.13.81.
+
+- **Polish (#224):** CleanMyTV Home and the desktop app now speak Polish, thanks to tomsurtsey.
+- **Rows as a grid:** a named row can wrap onto more lines like All apps, in Shelf, Split and Rail.
+- **App lock (#222):** an unlock can last until the TV restarts, so waking from standby doesn't ask for the PIN.
+- **Snowa TVs (#137):** CleanMyTV Home can take over Home there, and the app warns before the Huma launcher
+  comes back, since it switches USB debugging off.
+
 ## 0.15.6
 
 Your own fireplace video, a way to keep apps on that came back on, and launchers you installed start unticked

@@ -15,16 +15,16 @@ Questions, help and home-screen setups: join the **[CleanMyTV Discord](https://d
 Bugs and feature requests go to [GitHub issues](https://github.com/wingedpanther/cleanmytv/issues).
 If CleanMyTV made your TV nicer to use, you can [buy me a coffee](https://buymeacoffee.com/wingedpanther).
 
-### New in 0.15.7
+### New in 0.15.8
 
-Polish, rows that wrap like All apps, an unlock that lasts until the TV restarts, and Snowa TVs. CleanMyTV Home
-is now 1.13.81.
+Fixes for Dolby with Music bars, Continue watching and the remote's Guide button. CleanMyTV Home is now 1.13.83.
 
-- **Polish (#224):** CleanMyTV Home and the desktop app now speak Polish, thanks to tomsurtsey.
-- **Rows as a grid:** a named row can wrap onto more lines like All apps, in Shelf, Split and Rail.
-- **App lock (#222):** an unlock can last until the TV restarts, so waking from standby doesn't ask for the PIN.
-- **Snowa TVs (#137):** CleanMyTV Home can take over Home there, and the app warns before the Huma launcher
-  comes back, since it switches USB debugging off.
+- **Dolby on the TV's speakers (#226):** Music bars stay off when the TV plays Dolby on its own speakers, not only
+  over HDMI. Apps like JioHotstar stuttered on Dolby sound while the bars ran.
+- **Continue watching (#232, #229):** holding OK opens the menu without removing the tile, and pictures from
+  media servers on your network, like Emby, show up.
+- **Guide and other remote buttons (#161):** some buttons only reach one app on the TV. Clean up now leaves that
+  app on and says which buttons it handles, and the Home screen step warns when it's off.
 
 Older releases: the [changelog](docs/CHANGELOG.md) or the [Releases page](https://github.com/wingedpanther/cleanmytv/releases).
 
