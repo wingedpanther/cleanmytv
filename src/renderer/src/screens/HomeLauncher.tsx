@@ -575,6 +575,16 @@ function Overview(props: { home: HomeStatus; busy: boolean; run: (label: string,
               : t("If Apple TV or Netflix stops playing, or Google Photos albums won't load for the screensaver, keep Google TV's launcher on. Those apps need it. CleanMyTV Home then comes back in front a moment after you press Home.")}
           </p>
         )}
+        {home.lostButtons?.map((l) => (
+          // Guide, TV, Input...: buttons Android hands to this one app only, so they die with it (#161).
+          <div key={l.pkg} className="notice warn" style={{ marginTop: 16, marginBottom: 0 }}>
+            {l.pkg === home.googleLauncher
+              ? t("On this TV, only Google TV's launcher hears these remote buttons: {buttons}. CleanMyTV switches it off while Home is in charge, so they do nothing. Keeping Google TV's launcher on should bring them back.", { buttons: l.buttons.join(', ') })
+              : l.off
+                ? t("On this TV, only {pkg} hears these remote buttons: {buttons}. It's switched off, so they do nothing. Turn it back on in Clean up, under Already off.", { buttons: l.buttons.join(', '), pkg: l.pkg })
+                : t('On this TV, only {pkg} hears these remote buttons: {buttons}. CleanMyTV switches it off when Home takes over, so they stop working then.', { buttons: l.buttons.join(', '), pkg: l.pkg })}
+          </div>
+        ))}
         {othersError && <div className="notice error" style={{ marginTop: 16, marginBottom: 0 }}>{othersError}</div>}
         {others !== null && (
           <div className="notice" style={{ marginTop: 16, marginBottom: 0 }}>

@@ -13,6 +13,7 @@ import { keyboardPackages, noteKeyboard } from './keyboard'
 import { t, UiError } from './i18n'
 import { inEnglish } from './english'
 import { warningFor } from '@shared/symptoms'
+import { buttonsFor, buttonsPhrase, globalKeys } from './globalkeys'
 import type { ApplyResult, CameBack, DebloatApplyRequest, DebloatEntry, DebloatListSummary, DebloatPlan, PackageState, Probe, ShareList } from '@shared/api'
 
 const TASK = 'debloat'
@@ -706,6 +707,14 @@ export async function plan(listId: string): Promise<DebloatPlan> {
   // What this list keeps off: an app that is on again is still the owner's pick until they untick it (#209).
   const saved = record && !existsSync(restoredMark(rpath)) ? new Set(savedActive(file)) : new Set<string>()
   entries = entries.map((e) => (saved.has(e.pkg) ? { ...e, saved: true } : e))
+  // The app that alone hears a remote button on this TV (Guide, Input...): with it off, that button does nothing.
+  const keys = await globalKeys()
+  entries = entries.map((e) => {
+    const buttons = buttonsFor(e.pkg, keys)
+    if (!buttons.length) return e
+    const why = t('Turns off {feature}.', { feature: buttonsPhrase(buttons) })
+    return { ...e, choice: e.choice ? `${e.choice} ${why}` : why }
+  })
   const home = await T.homeComponent()
   const homePackage = home ? home.split('/')[0] : null
   // The launcher in use as Home, when it isn't the TV's own: never a default to switch off.

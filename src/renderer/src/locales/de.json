@@ -1649,5 +1649,10 @@
   "{pkg} switches Developer options and USB debugging off when it starts. Turn them on again on the TV before you try again.": "{pkg} schaltet beim Start die Entwickleroptionen und das USB-Debugging aus. Schalte beides am Fernseher wieder ein, bevor du es noch einmal versuchst.",
   "Until the TV restarts": "Bis der Fernseher neu startet",
   "Show as a grid, like All apps": "Als Raster zeigen, wie Alle Apps",
-  "in Shelf, Split and Rail; Bauhaus always does": "in Shelf, Geteilt und Rail; Bauhaus macht das immer"
+  "in Shelf, Split and Rail; Bauhaus always does": "in Shelf, Geteilt und Rail; Bauhaus macht das immer",
+  "the {button} button on the remote": "die Taste {button} auf der Fernbedienung",
+  "the {buttons} buttons on the remote": "die Tasten {buttons} auf der Fernbedienung",
+  "On this TV, only Google TV's launcher hears these remote buttons: {buttons}. CleanMyTV switches it off while Home is in charge, so they do nothing. Keeping Google TV's launcher on should bring them back.": "Auf diesem Fernseher hört nur der Launcher von Google TV diese Tasten der Fernbedienung: {buttons}. CleanMyTV schaltet ihn aus, solange Home zuständig ist, deshalb tun sie nichts. Wenn du den Launcher von Google TV aktiviert lässt, sollten sie wieder gehen.",
+  "On this TV, only {pkg} hears these remote buttons: {buttons}. It's switched off, so they do nothing. Turn it back on in Clean up, under Already off.": "Auf diesem Fernseher hört nur {pkg} diese Tasten der Fernbedienung: {buttons}. Die App ist ausgeschaltet, deshalb tun sie nichts. Schalte sie unter Bereinigen, bei Bereits aus, wieder ein.",
+  "On this TV, only {pkg} hears these remote buttons: {buttons}. CleanMyTV switches it off when Home takes over, so they stop working then.": "Auf diesem Fernseher hört nur {pkg} diese Tasten der Fernbedienung: {buttons}. CleanMyTV schaltet die App aus, wenn Home übernimmt, dann funktionieren sie nicht mehr."
 }

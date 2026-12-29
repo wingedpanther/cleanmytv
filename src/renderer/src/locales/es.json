@@ -1649,5 +1649,10 @@
   "{pkg} switches Developer options and USB debugging off when it starts. Turn them on again on the TV before you try again.": "{pkg} desactiva las opciones de desarrollador y la depuración USB al iniciarse. Vuelve a activarlas en la TV antes de intentarlo de nuevo.",
   "Until the TV restarts": "Hasta que la TV se reinicie",
   "Show as a grid, like All apps": "Mostrar como cuadrícula, como Todas las aplicaciones",
-  "in Shelf, Split and Rail; Bauhaus always does": "en Estante, Dividido y Barra lateral; Bauhaus siempre lo hace"
+  "in Shelf, Split and Rail; Bauhaus always does": "en Estante, Dividido y Barra lateral; Bauhaus siempre lo hace",
+  "the {button} button on the remote": "el botón {button} del mando",
+  "the {buttons} buttons on the remote": "los botones {buttons} del mando",
+  "On this TV, only Google TV's launcher hears these remote buttons: {buttons}. CleanMyTV switches it off while Home is in charge, so they do nothing. Keeping Google TV's launcher on should bring them back.": "En esta TV, solo el lanzador de Google TV recibe estos botones del mando: {buttons}. CleanMyTV lo desactiva mientras Home está al mando, así que no hacen nada. Si mantienes activado el lanzador de Google TV, deberían volver a funcionar.",
+  "On this TV, only {pkg} hears these remote buttons: {buttons}. It's switched off, so they do nothing. Turn it back on in Clean up, under Already off.": "En esta TV, solo {pkg} recibe estos botones del mando: {buttons}. Está desactivada, así que no hacen nada. Vuelve a activarla en Limpieza, en Ya desactivados.",
+  "On this TV, only {pkg} hears these remote buttons: {buttons}. CleanMyTV switches it off when Home takes over, so they stop working then.": "En esta TV, solo {pkg} recibe estos botones del mando: {buttons}. CleanMyTV la desactiva cuando Home toma el control, y entonces dejan de funcionar."
 }

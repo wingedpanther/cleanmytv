@@ -1649,5 +1649,10 @@
   "{pkg} switches Developer options and USB debugging off when it starts. Turn them on again on the TV before you try again.": "{pkg} przy starcie wyłącza opcje programisty i debugowanie USB. Włącz je znowu na telewizorze, zanim spróbujesz ponownie.",
   "Until the TV restarts": "Do ponownego uruchomienia telewizora",
   "Show as a grid, like All apps": "Pokaż jako siatkę, jak Wszystkie aplikacje",
-  "in Shelf, Split and Rail; Bauhaus always does": "w układach Shelf, Split i Rail; Bauhaus robi to zawsze"
+  "in Shelf, Split and Rail; Bauhaus always does": "w układach Shelf, Split i Rail; Bauhaus robi to zawsze",
+  "the {button} button on the remote": "przycisk {button} na pilocie",
+  "the {buttons} buttons on the remote": "przyciski {buttons} na pilocie",
+  "On this TV, only Google TV's launcher hears these remote buttons: {buttons}. CleanMyTV switches it off while Home is in charge, so they do nothing. Keeping Google TV's launcher on should bring them back.": "Na tym telewizorze tylko launcher Google TV odbiera te przyciski pilota: {buttons}. CleanMyTV wyłącza go, gdy rządzi Home, więc nic nie robią. Jeśli zostawisz launcher Google TV włączony, powinny wrócić.",
+  "On this TV, only {pkg} hears these remote buttons: {buttons}. It's switched off, so they do nothing. Turn it back on in Clean up, under Already off.": "Na tym telewizorze tylko {pkg} odbiera te przyciski pilota: {buttons}. Ta aplikacja jest wyłączona, więc nic nie robią. Włącz ją z powrotem w Porządkach, w sekcji Już wyłączone.",
+  "On this TV, only {pkg} hears these remote buttons: {buttons}. CleanMyTV switches it off when Home takes over, so they stop working then.": "Na tym telewizorze tylko {pkg} odbiera te przyciski pilota: {buttons}. CleanMyTV wyłącza tę aplikację, gdy Home przejmuje ekran główny, i wtedy przestają działać."
 }

@@ -13,6 +13,7 @@ import { ADB_OFF_LAUNCHERS, GOOGLE_LAUNCHERS, NOT_LAUNCHERS, SETUPWRAITH, stockL
 import { checkUsers, keepLauncher, keptLauncher, mustKeep, mustKeepWhy } from './kept'
 import { themeName } from '@shared/themes'
 import { noteKeyboard } from './keyboard'
+import { buttonsFor, globalKeys } from './globalkeys'
 import { englishOf, t, UiError } from './i18n'
 import type { ApplyResult, HomeButton, HomeConfig, HomeGroup, HomeSection, HomeStatus, InstallResult, KeyPress, LookSlot, QuickId, ScreenDay, ScreenTimeData, ThemePackItem, TvApp } from '@shared/api'
 
@@ -119,6 +120,13 @@ export async function status(): Promise<HomeStatus> {
   // That only works while the remote-button service runs; giving Home back switches it off.
   const redirected = !!versionName && (fireTv || keptOn) && !!home && (home.startsWith(HOME_PKG + '/') || home.startsWith((fireTv ? FIRE_LAUNCHER : kept) + '/')) &&
     (await T.tv().shell('settings get secure enabled_accessibility_services')).includes(HOME_PKG + '/')
+  // Remote buttons only one app hears (Guide, Input...), when that app is off, or is a launcher Home switches off.
+  const keys = await globalKeys()
+  const lostButtons = [...new Set(keys.values())].flatMap((pkg) => {
+    if (!installed.has(pkg) || pkg === HOME_PKG) return []
+    const off = disabled.has(pkg)
+    return off || toSwitchOff(pkg) === pkg ? [{ pkg, buttons: buttonsFor(pkg, keys), off }] : []
+  })
   const homePkg = home?.split('/')[0] ?? ''
   const other = !!homePkg && homePkg !== HOME_PKG && homePkg !== 'android' && homePkg !== SETUPWRAITH && homePkg !== FIRE_LAUNCHER &&
     !stockLaunchers().includes(homePkg) && !NOT_LAUNCHERS.includes(homePkg)
@@ -134,7 +142,8 @@ export async function status(): Promise<HomeStatus> {
     bundled: existsSync(paths.bundledHomeApk),
     bundledVersion: bundledVersion(),
     unsupported: unsupported() ?? undefined,
-    adbOff: ADB_OFF_LAUNCHERS.find((p) => installed.has(p))
+    adbOff: ADB_OFF_LAUNCHERS.find((p) => installed.has(p)),
+    lostButtons: lostButtons.length ? lostButtons : undefined
   }
 }
 

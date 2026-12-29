@@ -1649,5 +1649,10 @@
   "{pkg} switches Developer options and USB debugging off when it starts. Turn them on again on the TV before you try again.": "{pkg} при запуске выключает параметры разработчика и отладку по USB. Включите их снова на телевизоре, прежде чем пробовать ещё раз.",
   "Until the TV restarts": "До перезагрузки телевизора",
   "Show as a grid, like All apps": "Показывать сеткой, как «Все приложения»",
-  "in Shelf, Split and Rail; Bauhaus always does": "в макетах «Полка», «Две части» и «Боковая панель»; в Bauhaus всегда так"
+  "in Shelf, Split and Rail; Bauhaus always does": "в макетах «Полка», «Две части» и «Боковая панель»; в Bauhaus всегда так",
+  "the {button} button on the remote": "кнопку {button} на пульте",
+  "the {buttons} buttons on the remote": "кнопки {buttons} на пульте",
+  "On this TV, only Google TV's launcher hears these remote buttons: {buttons}. CleanMyTV switches it off while Home is in charge, so they do nothing. Keeping Google TV's launcher on should bring them back.": "На этом телевизоре эти кнопки пульта получает только лаунчер Google TV: {buttons}. CleanMyTV отключает его, пока главным экраном управляет Home, поэтому они ничего не делают. Если оставить лаунчер Google TV включённым, они должны заработать.",
+  "On this TV, only {pkg} hears these remote buttons: {buttons}. It's switched off, so they do nothing. Turn it back on in Clean up, under Already off.": "На этом телевизоре эти кнопки пульта получает только {pkg}: {buttons}. Это приложение отключено, поэтому они ничего не делают. Включите его снова в разделе Очистка, во вкладке Уже отключены.",
+  "On this TV, only {pkg} hears these remote buttons: {buttons}. CleanMyTV switches it off when Home takes over, so they stop working then.": "На этом телевизоре эти кнопки пульта получает только {pkg}: {buttons}. CleanMyTV отключает это приложение, когда Home становится главным экраном, и тогда они перестают работать."
 }

@@ -235,6 +235,11 @@ export interface HomeStatus {
   otherHome?: string
   /** A launcher on the TV that switches USB debugging off when it starts, like Snowa's Huma launcher (#137). */
   adbOff?: string
+  /**
+   * Remote buttons that only one app hears on this TV (Guide, TV, Input...), named, when that app is switched
+   * off ([off]) or is a launcher CleanMyTV switches off when Home takes over (#161).
+   */
+  lostButtons?: { pkg: string; buttons: string[]; off: boolean }[]
 }
 
 export type HomeLayout = 'shelf' | 'split' | 'rail' | 'bau' | 'glass' | 'teletext' | 'carousel' | 'fan' | 'grid'
