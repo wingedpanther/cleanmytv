@@ -132,7 +132,10 @@ class MainActivity : ComponentActivity() {
             }
             KeyEvent.ACTION_UP -> if (!pressed.remove(code)) return true
         }
-        return super.dispatchKeyEvent(event)
+        val handled = super.dispatchKeyEvent(event)
+        // Guide and TV, when nothing on Home took them: on to the TV's live TV app, as a stock launcher does.
+        if (!handled && event.action == KeyEvent.ACTION_UP && code in Guide.KEYS) return Guide.open(this, code)
+        return handled
     }
 
     // A mapped button can ask Home to open something, such as the Inputs picker. A Home press arrives here too,

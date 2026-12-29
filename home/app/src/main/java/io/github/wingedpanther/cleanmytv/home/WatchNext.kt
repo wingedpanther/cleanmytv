@@ -23,7 +23,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -295,14 +302,23 @@ object WatchNext {
 fun WatchMenu(item: WatchItem, accent: Color, onRemove: () -> Unit, skipApp: Pair<String, () -> Unit>?, onClose: () -> Unit) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    // The menu opens while OK is still held, and that press's repeats and release used to pick Remove (#232).
+    // Only a press that starts inside the menu counts, as in the app menu, and Cancel has focus first.
+    var fresh by remember { mutableStateOf(false) }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.7f)), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.7f)).onPreviewKeyEvent { e ->
+            when {
+                e.key !in OK_KEYS -> false
+                e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0 -> { fresh = true; false }
+                else -> !fresh
+            }
+        }, contentAlignment = Alignment.Center) {
             Column(Modifier.width(560.dp).background(HomeColours.panel.copy(alpha = 0.95f), RoundedCornerShape(20.dp)).padding(26.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(item.title, color = Color(0xFFF0EBE5), fontSize = 22.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(tr("It comes back if you watch it again."), color = Color(0xFFD7CFC4), fontSize = 15.sp)
                 Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    UpdateButton(tr("Remove from Continue watching"), accent, Modifier.focusRequester(first)) { onRemove() }
-                    UpdateButton(tr("Cancel"), accent) { onClose() }
+                    UpdateButton(tr("Remove from Continue watching"), accent) { onRemove() }
+                    UpdateButton(tr("Cancel"), accent, Modifier.focusRequester(first)) { onClose() }
                 }
                 skipApp?.let { (label, act) -> UpdateButton(label, accent) { act() } }
             }

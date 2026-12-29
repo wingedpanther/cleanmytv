@@ -80,6 +80,7 @@
         android:banner="@drawable/banner"
         android:icon="@drawable/banner"
         android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true">
 
         <activity

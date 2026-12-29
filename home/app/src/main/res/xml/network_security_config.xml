@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Continue watching pictures from media servers on the home network, such as Emby, Jellyfin or Plex, often come
+  over plain http, and Android blocks that by default (#229). Everything else Home fetches uses https.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
