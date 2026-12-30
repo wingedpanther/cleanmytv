@@ -1,6 +1,8 @@
 package io.github.wingedpanther.cleanmytv.home.customization
 
 import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import io.github.wingedpanther.cleanmytv.home.customization.components.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +51,19 @@ private fun BACKGROUNDS() = listOf("#1C2A1F" to tr("Forest"), "#08161E" to tr("N
 
 @Composable
 fun LookCustomization(config: HomeConfig, ctx: Context) {
+    val fontPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) runCatching {
+            val temp = java.io.File(ctx.filesDir, "custom-font.tmp")
+            ctx.contentResolver.openInputStream(uri)?.use { input -> temp.outputStream().use { output -> input.copyTo(output) } }
+                ?: error("Cannot open selected font")
+            android.graphics.Typeface.createFromFile(temp) // Validate before replacing the current font.
+            val target = java.io.File(ctx.filesDir, "custom-font.ttf")
+            if (!temp.renameTo(target)) { temp.copyTo(target, overwrite = true); temp.delete() }
+            ConfigStore.update(ctx, JSONObject().put("font", "custom"))
+        }.onFailure {
+            android.widget.Toast.makeText(ctx, tr("Could not load this font"), android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
     val hexAccents = listOf(
         0xFFFFFFFF.toInt() to tr("White"),
         0xFF4CAF50.toInt() to tr("Green"),
@@ -67,9 +82,14 @@ fun LookCustomization(config: HomeConfig, ctx: Context) {
         if (config.layout == "glass") Alert(text = tr("Glass keeps the TV's usual sans. The font here applies to the other layouts."), modifier = Modifier.fillMaxWidth())
         TvRadioGroup(
             title = tr("Font"),
-            options = listOf("default" to tr("Usual"), "condensed" to tr("Condensed"), "serif" to tr("Serif"), "casual" to tr("Casual")),
+            options = listOf("default" to tr("Usual"), "condensed" to tr("Condensed"), "serif" to tr("Serif"), "casual" to tr("Casual"), "custom" to tr("Custom")),
             current = config.font,
             onSelect = { ConfigStore.update(ctx, JSONObject().put("font", it)) }
+        )
+
+        TvSecondaryButton(
+            text = tr("Import a font (.ttf / .otf)"),
+            onClick = { fontPicker.launch(arrayOf("font/*", "application/octet-stream")) }
         )
 
         // --- 1. Wallpaper Dimming Overlay ---
