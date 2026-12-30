@@ -41,7 +41,10 @@ const CUSTOM_LAUNCHER = 'com.gathin.tvhome'
 // Same patterns as upstream's tools/recovery.py, and no option overrides them.
 export const CORE_RE = /^(android|android\.ext\.(services|shared)|com\.(google\.)?android\.sdksandbox|com\.android\.location\.fused|com\.android\.systemui|com\.android\.shell|com\.android\.phone|com\.android\.settings|com\.android\.tv\.settings|com\.(google\.)?android\.(permissioncontroller|packageinstaller|ext\.services|ext\.shared|modulemetadata)|com\.google\.android\.overlay\.modules.*|com\.android\.providers\..*|com\.cltv\.mal|com\.mediatek\.(tis|tv\.service|tv\.agent))$/
 export const CORE_OK = /^com\.android\.providers\.(calendar|contacts|userdictionary|blockednumber)$/
-export const isCore = (pkg: string): boolean => CORE_RE.test(pkg) && !CORE_OK.test(pkg)
+// Found on TVs here rather than upstream: the TV doesn't start with these off. CVTE's launcher on a Harper
+// 43F670TS, even with another launcher as Home (#240).
+export const NO_START_WITHOUT = ['com.cvte.tv.launcher.fall']
+export const isCore = (pkg: string): boolean => (CORE_RE.test(pkg) && !CORE_OK.test(pkg)) || NO_START_WITHOUT.includes(pkg)
 const SETTINGS = ['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'] as const
 const HOME_RE = /^[A-Za-z_][\w.]*\/[\w.$]+$/
 const SCALE_RE = /^-?\d+(\.\d+)?$/
