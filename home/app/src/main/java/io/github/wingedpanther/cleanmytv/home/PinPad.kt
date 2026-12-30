@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import androidx.tv.material3.LocalContentColor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -161,14 +162,15 @@ fun PinPad(title: String, what: String, accent: Color, onEntered: ((String) -> S
                                 scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f),
                                 colors = ClickableSurfaceDefaults.colors(
                                     containerColor = if (k == "ok") accent.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.07f),
-                                    focusedContainerColor = accent
+                                    focusedContainerColor = accent,
+                                    contentColor = PAD_TEXT, focusedContentColor = inkOn(accent, PAD_TEXT)
                                 )
                             ) {
                                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                     when (k) {
-                                        "del" -> Image(Icons.Outlined.Backspace, tr("Delete"), Modifier.size(22.dp), colorFilter = ColorFilter.tint(PAD_TEXT))
-                                        "ok" -> Text("OK", color = PAD_TEXT, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                                        else -> Text(k, color = PAD_TEXT, fontSize = 22.sp)
+                                        "del" -> Image(Icons.Outlined.Backspace, tr("Delete"), Modifier.size(22.dp), colorFilter = ColorFilter.tint(LocalContentColor.current))
+                                        "ok" -> Text("OK", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                                        else -> Text(k, fontSize = 22.sp)
                                     }
                                 }
                             }
@@ -199,8 +201,8 @@ private fun TimeUp(title: String, accent: Color, onBack: () -> Unit) {
             Surface(
                 onClick = onBack, modifier = Modifier.focusRequester(back).size(width = 180.dp, height = 52.dp),
                 shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(14.dp)), scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f),
-                colors = ClickableSurfaceDefaults.colors(containerColor = Color.White.copy(alpha = 0.07f), focusedContainerColor = accent)
-            ) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(tr("Back"), color = PAD_TEXT, fontSize = 18.sp) } }
+                colors = ClickableSurfaceDefaults.colors(containerColor = Color.White.copy(alpha = 0.07f), focusedContainerColor = accent, contentColor = PAD_TEXT, focusedContentColor = inkOn(accent, PAD_TEXT))
+            ) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(tr("Back"), fontSize = 18.sp) } }
         }
     }
     LaunchedEffect(Unit) { runCatching { back.requestFocus() } }

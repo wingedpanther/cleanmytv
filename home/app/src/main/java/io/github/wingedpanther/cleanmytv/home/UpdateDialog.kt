@@ -45,6 +45,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import androidx.compose.ui.graphics.luminance
 import kotlinx.coroutines.launch
 
 private val UPDATE_PANEL: Color get() = HomeColours.panel.copy(alpha = 0.95f)
@@ -121,6 +122,9 @@ fun UpdateDialog(release: HomeRelease, accent: Color, onClose: () -> Unit) {
     }
 }
 
+/** Text on a focused accent fill: dark on a light accent like white, which light text can't be read on (#232). */
+internal fun inkOn(accent: Color, light: Color): Color = if (accent.luminance() > 0.36f) Color(0xFF1C1C1C) else light
+
 @Composable
 internal fun UpdateButton(text: String, accent: Color, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     Surface(
@@ -128,10 +132,14 @@ internal fun UpdateButton(text: String, accent: Color, modifier: Modifier = Modi
         modifier = modifier,
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(12.dp)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f),
-        colors = ClickableSurfaceDefaults.colors(containerColor = Color.White.copy(alpha = 0.08f), focusedContainerColor = accent)
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = Color.White.copy(alpha = 0.08f), focusedContainerColor = accent,
+            contentColor = UPDATE_TEXT.copy(alpha = if (enabled) 1f else 0.5f),
+            focusedContentColor = inkOn(accent, UPDATE_TEXT).copy(alpha = if (enabled) 1f else 0.5f)
+        )
     ) {
         Box(Modifier.height(46.dp).padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
-            Text(text, color = UPDATE_TEXT.copy(alpha = if (enabled) 1f else 0.5f), fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text(text, fontSize = 15.sp, fontWeight = FontWeight.Medium)
         }
     }
 }

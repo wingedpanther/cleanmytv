@@ -310,10 +310,12 @@ private fun Chip(label: String, on: Boolean, accent: Color, modifier: Modifier =
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (on) accent.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.06f),
             focusedContainerColor = accent,
+            contentColor = if (on) ST_TEXT else ST_TEXT.copy(alpha = 0.9f),
+            focusedContentColor = inkOn(accent, ST_TEXT),
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
     ) {
-        Text(label, color = if (on) ST_TEXT else ST_TEXT.copy(alpha = 0.9f), fontSize = 15.sp, maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp))
+        Text(label, fontSize = 15.sp, maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp))
     }
 }
 
