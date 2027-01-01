@@ -183,8 +183,14 @@ fun loadApps(ctx: Context, glyphs: Boolean): List<TvApp> {
             val key = AppCache.Key("${ai.name}|$isTv", updated?.lastUpdateTime ?: 0L, glyphs, locale)
             AppCache.get(ai.packageName, key)?.let { out += it; continue }
             val banner: Drawable? = if (isTv) ai.loadBanner(pm) ?: ai.applicationInfo.loadBanner(pm) else null
+            // Avoid stretching square/portrait drawables declared as TV banners into 16:9.
+            val bannerRatio = banner?.let { d ->
+                if (d.intrinsicWidth > 0 && d.intrinsicHeight > 0) d.intrinsicWidth.toFloat() / d.intrinsicHeight.toFloat() else 16f / 9f
+            } ?: 0f
+            val isWideBanner = banner != null && bannerRatio >= 1.35f
             val art = runCatching {
-                (banner ?: ai.loadIcon(pm)).toBitmap(if (banner != null) 320 else 128, if (banner != null) 180 else 128)
+                if (isWideBanner) banner.toBitmap(320, 180)
+                else ai.loadIcon(pm).toBitmap(128, 128)
             }.getOrNull() ?: continue
             val launch = Intent(Intent.ACTION_MAIN).addCategory(category)
                 .setClassName(ai.packageName, ai.name)
@@ -192,7 +198,7 @@ fun loadApps(ctx: Context, glyphs: Boolean): List<TvApp> {
             val colour = tileTint(art)
             val glyph = if (glyphs) IconArt.glyph(ctx, ai.packageName, ai.loadIcon(pm)) else null
             val installed = updated?.firstInstallTime ?: 0L
-            val app = TvApp(ai.packageName, ri.loadLabel(pm).toString(), art.asImageBitmap(), banner != null, launch, if (banner == null) colour else null, colour, glyph, installed)
+            val app = TvApp(ai.packageName, ri.loadLabel(pm).toString(), art.asImageBitmap(), isWideBanner, launch, if (!isWideBanner) colour else null, colour, glyph, installed)
             AppCache.put(ai.packageName, key, app)
             out += app
             read++
