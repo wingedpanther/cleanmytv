@@ -20,11 +20,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.zIndex
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.SkipNext
@@ -74,8 +80,9 @@ object GridBlocks {
     const val ROWS = 6
     /** The smallest each block still reads at, as columns to rows. The desktop app's editor keeps the same list. */
     val MIN: Map<String, Pair<Int, Int>> = mapOf(
-        "clock" to (3 to 1), "weather" to (3 to 1), "quick" to (2 to 1), "playing" to (3 to 2), "continue" to (4 to 2),
+        "clock" to (3 to 1), "weather" to (3 to 1), "quick" to (1 to 1), "playing" to (3 to 2), "continue" to (4 to 2),
         "apps" to (3 to 2), "recent" to (3 to 2), "screentime" to (3 to 2), "allapps" to (2 to 1),
+        "folders" to (3 to 2), "music" to (3 to 1),
         "row1" to (3 to 2), "row2" to (3 to 2), "row3" to (3 to 2),
     )
     val DEFAULT = listOf(
@@ -155,6 +162,7 @@ internal fun GridLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (
             else -> true
         } }
         val doors = remember(blocks) { blocks.associate { it.id to FocusRequester() } }
+        val ctx = LocalContext.current
         // All apps is drawn the size of a Favourites tile, so it reads as one more app (Discord, 8 Dec).
         val appsBlock = blocks.firstOrNull { it.id == "apps" }
         val appsTile = appsBlock?.let { appsFit(cw * it.w - GRID_GAP, rh * it.h - GRID_GAP, ui).tile }
@@ -170,8 +178,20 @@ internal fun GridLayout(home: Home, ui: Ui, quick: List<QuickAction>, onQuick: (
                         WeatherLine(ui, 15.sp)
                         if (b.h >= 2) HourLine(ui, 13.sp, Modifier.padding(top = 8.dp))
                     }
-                    "quick" -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
-                        quick.take(((w + 10.dp) / 50.dp).toInt().coerceAtLeast(1)).forEach { QuickButton(it, ui, onQuick) }
+                    "quick" -> GridQuick(quick, b, w, h, ui, onQuick)
+                    "folders" -> if (home.folders.isNotEmpty()) GridTitled(tr("Folders")) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
+                            home.folders.take(((w + GAP) / 140.dp).toInt().coerceAtLeast(1)).forEach { f ->
+                                Box(Modifier.width(128.dp)) { FolderTile(f, ui, Modifier.fillMaxWidth()) }
+                            }
+                        }
+                    }
+                    "music" -> GridCard(ui, onClick = {
+                        ConfigStore.update(ctx, org.json.JSONObject().put("visualiser", !ui.cfg.visualiser))
+                    }) {
+                        Row(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(if (ui.cfg.visualiser) tr("Music bars: On") else tr("Music bars: Off"), color = TEXT, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
                     }
                     "playing" -> ui.track?.let { GridPlaying(it, ui) }
                     "screentime" -> GridScreenTime(ui)
@@ -223,8 +243,27 @@ private fun appsFit(w: Dp, h: Dp, ui: Ui): AppsFit {
 @Composable
 private fun GridApps(title: String, section: String, apps: List<TvApp>, ui: Ui, w: Dp, h: Dp) {
     if (apps.isEmpty()) return
+    val fit = appsFit(w, h, ui)
+    // Single-row/compact blocks (h <= 2 or fit.rows == 1) slide horizontally like a carousel so Right past the
+    // last visible tile brings the next app in from the right while the first slides out to the left.
+    val slideHorizontal = fit.rows <= 1 || apps.size <= fit.cols
     GridTitled(title) {
-        val fit = appsFit(w, h, ui)
+        if (slideHorizontal) {
+            val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
+            BackToStart(rowState)
+            val rowHeight = fit.tile * (if (ui.shape == "wide") 9f / 16f else 1f) + (if (ui.cfg.showNames) 30.dp else 4.dp) + RING * 2
+            LazyRow(
+                Modifier.fillMaxWidth().reachUp(RING).height(rowHeight),
+                state = rowState,
+                contentPadding = PaddingValues(top = RING, start = 4.dp, end = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(GAP)
+            ) {
+                items(apps.size, key = { apps[it].pkg }) { idx ->
+                    Tile(section, apps[idx], ui, Modifier.width(fit.tile), big = false)
+                }
+            }
+            return@GridTitled
+        }
         val lines = apps.chunked(fit.cols)
         val list = androidx.compose.foundation.lazy.rememberLazyListState()
         BackToStart(list)
@@ -314,6 +353,108 @@ private fun GridAllApps(ui: Ui, tile: Dp, w: Dp, h: Dp, beside: Boolean, onClick
                 LiftLight(ui, focused)
             }
             if (under) Text(tr("All apps"), color = TEXT, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 7.dp, start = 2.dp))
+        }
+    }
+}
+
+/**
+ * Quick actions block inside Grid: stacks vertically when tall (h > w), keeps horizontal otherwise, shows
+ * an automatic "More" button when items exceed the block's room, and shows each item's icon only at rest —
+ * revealing the label cleanly ONLY while focused.
+ */
+@Composable
+private fun GridQuick(quick: List<QuickAction>, b: GridBlock, w: Dp, h: Dp, ui: Ui, onQuick: (QuickAction) -> Unit) {
+    if (quick.isEmpty()) return
+    var showMore by remember { mutableStateOf(false) }
+    val vertical = b.h > b.w
+    val maxItems = if (vertical) ((h + 6.dp) / 50.dp).toInt().coerceAtLeast(1) else ((w + 10.dp) / 50.dp).toInt().coerceAtLeast(1)
+    val overflow = quick.size > maxItems
+    val shown = if (overflow) quick.take((maxItems - 1).coerceAtLeast(1)) else quick
+
+    if (vertical) {
+        Column(
+            Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.Start
+        ) {
+            shown.forEach { a -> QuickIconFocusLabel(iconFor(a, ui.cfg), a.label, ui, vertical = true) { onQuick(a) } }
+            if (overflow) QuickIconFocusLabel(Icons.Outlined.MoreHoriz, tr("More"), ui, vertical = true) { showMore = true }
+        }
+    } else {
+        Row(
+            Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            shown.forEach { a -> QuickIconFocusLabel(iconFor(a, ui.cfg), a.label, ui, vertical = false) { onQuick(a) } }
+            if (overflow) QuickIconFocusLabel(Icons.Outlined.MoreHoriz, tr("More"), ui, vertical = false) { showMore = true }
+        }
+    }
+
+    if (showMore) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { showMore = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
+                Column(
+                    Modifier.width(380.dp)
+                        .background(HomeColours.panel.copy(alpha = 0.96f), RoundedCornerShape(22.dp))
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(tr("All options"), color = TEXT, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 4.dp))
+                    quick.forEach { a ->
+                        QuickRow(a, ui, { act -> showMore = false; onQuick(act) }, expanded = true)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Round icon button at rest; reveals its name cleanly ONLY while focused (beside when vertical, below when horizontal). */
+@Composable
+private fun QuickIconFocusLabel(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, ui: Ui, vertical: Boolean, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = CircleShape
+    val (scale, glow, border) = focusStyle(ui, shape, zoom = 1.1f)
+    val ink = if (focused) androidx.compose.ui.graphics.Color(0xFF141820) else TEXT
+    val pillBg = if (focused) ui.accent.copy(alpha = 0.94f) else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.10f)
+    Box(Modifier.zIndex(if (focused) 2f else 0f), contentAlignment = if (vertical) Alignment.CenterStart else Alignment.TopCenter) {
+        Surface(
+            onClick = onClick,
+            modifier = Modifier.pointer(onClick = onClick)
+                .height(42.dp)
+                .then(if (focused && vertical) Modifier.wrapContentWidth(Alignment.Start, unbounded = true) else Modifier.width(42.dp))
+                .onFocusChanged { focused = it.isFocused },
+            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(21.dp)),
+            scale = scale, glow = glow, border = border,
+            colors = ClickableSurfaceDefaults.colors(containerColor = pillBg, focusedContainerColor = ui.accent.copy(alpha = 0.94f))
+        ) {
+            Row(
+                Modifier.padding(horizontal = if (focused && vertical) 12.dp else 0.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Box(if (focused && vertical) Modifier.size(22.dp) else Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+                    Image(icon, label, Modifier.size(21.dp), colorFilter = ColorFilter.tint(ink))
+                }
+                if (focused && vertical) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(label, color = ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                }
+            }
+        }
+        if (focused && !vertical) {
+            Box(
+                Modifier.offset(y = 48.dp)
+                    .wrapContentWidth(Alignment.CenterHorizontally, unbounded = true)
+                    .background(HomeColours.panel.copy(alpha = 0.95f), RoundedCornerShape(8.dp))
+                    .padding(horizontal = 8.dp, vertical = 3.dp)
+            ) {
+                Text(label, color = TEXT, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
+            }
         }
     }
 }

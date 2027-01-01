@@ -2029,7 +2029,7 @@ private fun GeneratedTile(app: TvApp, big: Boolean, named: Boolean) {
 
 /** A folder: a 2x2 peek at its apps, the name underneath. OK opens it over the home screen. */
 @Composable
-private fun FolderTile(folder: Pair<String, List<TvApp>>, ui: Ui, size: Modifier) {
+internal fun FolderTile(folder: Pair<String, List<TvApp>>, ui: Ui, size: Modifier) {
     val shape = RoundedCornerShape(10.dp)
     val (scale, glow, border) = focusStyle(ui, shape, lifted = true)
     var focused by remember { mutableStateOf(false) }
@@ -2284,11 +2284,11 @@ private fun QuickGlyph(a: QuickAction, ui: Ui, focused: Boolean, size: Dp, ink: 
 }
 
 @Composable
-private fun QuickRow(a: QuickAction, ui: Ui, onQuick: (QuickAction) -> Unit, expanded: Boolean) =
+internal fun QuickRow(a: QuickAction, ui: Ui, onQuick: (QuickAction) -> Unit, expanded: Boolean) =
     RailItem(iconFor(a, ui.cfg), a.label, ui, expanded, glyph = { focused -> QuickGlyph(a, ui, focused, 22.dp) }) { onQuick(a) }
 
 @Composable
-private fun RailItem(icon: ImageVector, label: String, ui: Ui, expanded: Boolean, glyph: (@Composable (Boolean) -> Unit)? = null, onClick: () -> Unit) {
+internal fun RailItem(icon: ImageVector, label: String, ui: Ui, expanded: Boolean, glyph: (@Composable (Boolean) -> Unit)? = null, onClick: () -> Unit) {
     val shape = RoundedCornerShape(22.dp)
     val (_, glow, border) = focusStyle(ui, shape, white = blackOnWhite(ui))
     var focused by remember { mutableStateOf(false) }

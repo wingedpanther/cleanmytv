@@ -384,14 +384,25 @@ export function GridFace({ b, w, h, cfg, apps }: { b: GridBlock; w: number; h: n
       return <div style={{ height: '100%', display: 'flex', alignItems: 'center' }}><Clock cfg={cfg} size={b.h >= 2 ? 64 : 34} dateSize={b.h >= 2 ? 15 : 12} align="left" weather={false} /></div>
     case 'weather':
       return <div style={{ height: '100%', display: 'flex', alignItems: 'center', fontSize: 15, color: muted, whiteSpace: 'nowrap' }}>14°&nbsp;&nbsp;16° / 9°&nbsp;&nbsp;{cfg.weather_place || 'Dublin'}</div>
-    case 'quick':
+    case 'quick': {
+      const vertical = b.h > b.w
+      const labelled = vertical && b.w >= 2
+      const maxItems = vertical ? Math.max(1, Math.floor((h + 6) / 50)) : Math.max(1, Math.floor((w + 10) / 50))
+      const overflow = cfg.quick.length > maxItems
+      const shown = overflow ? cfg.quick.slice(0, Math.max(1, maxItems - 1)) : cfg.quick
       return (
-        <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10 }}>
-          {cfg.quick.slice(0, Math.max(1, Math.floor((w + 10) / 50))).map((q) => (
-            <span key={q} style={{ width: 40, height: 40, borderRadius: 20, background: 'rgba(45,58,46,0.9)', display: 'grid', placeItems: 'center', flex: 'none' }}><QuickMark q={q} apps={apps} size={18} /></span>
-          ))}
+        <div style={{ height: '100%', display: 'flex', flexDirection: vertical ? 'column' : 'row', alignItems: labelled ? 'stretch' : 'center', justifyContent: vertical ? 'center' : 'flex-end', gap: vertical ? 6 : 10 }}>
+          {shown.map((q) => labelled
+            ? <span key={q} style={{ height: 40, borderRadius: 20, padding: '0 12px', background: 'rgba(45,58,46,0.9)', display: 'flex', alignItems: 'center', gap: 10, fontSize: 13 }}><QuickMark q={q} apps={apps} size={18} /><span>{q}</span></span>
+            : <span key={q} style={{ width: 40, height: 40, borderRadius: 20, background: 'rgba(45,58,46,0.9)', display: 'grid', placeItems: 'center', flex: 'none' }}><QuickMark q={q} apps={apps} size={18} /></span>)}
+          {overflow && <span style={{ height: 40, minWidth: 40, borderRadius: 20, padding: labelled ? '0 12px' : 0, background: 'rgba(232,213,176,0.28)', display: 'flex', alignItems: 'center', justifyContent: labelled ? 'flex-start' : 'center', fontSize: 13 }}>…</span>}
         </div>
       )
+    }
+    case 'folders':
+      return <div style={{ height: '100%' }}>{title('Folders')}<div style={{ opacity: 0.7, fontSize: 13 }}>Folders block</div></div>
+    case 'music':
+      return <div style={{ height: '100%', display: 'flex', alignItems: 'center', padding: '0 14px', borderRadius: 12, background: 'rgba(45,58,46,0.85)', fontSize: 14 }}>Music bars: {cfg.visualiser ? 'On' : 'Off'}</div>
     case 'playing':
       return (
         <div style={GRID_PANEL}>
