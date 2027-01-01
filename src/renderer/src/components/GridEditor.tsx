@@ -11,7 +11,8 @@ const H = 540
 
 const NAMES: Record<Exclude<GridBlockId, 'row1' | 'row2' | 'row3'>, string> = {
   clock: t('Clock'), weather: t('Weather'), quick: t('Top bar icons'), playing: t('Now playing'), continue: t('Continue watching'),
-  apps: t('Favourites'), recent: t('Recently used'), screentime: t('Screen time'), allapps: t('All apps')
+  apps: t('Favourites'), recent: t('Recently used'), screentime: t('Screen time'), allapps: t('All apps'),
+  folders: t('Folders'), music: t('Music bars')
 }
 
 /** A block's name; a row block goes by the row it shows (#191). */

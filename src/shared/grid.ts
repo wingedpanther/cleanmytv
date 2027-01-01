@@ -2,7 +2,7 @@
 // block sits on whole cells. The launcher keeps the same list and the same rules (Grid.kt).
 
 // row1 to row3 show the owner's first three named rows, as Shelf does (#191).
-export const GRID_IDS = ['clock', 'weather', 'quick', 'playing', 'continue', 'apps', 'recent', 'screentime', 'allapps', 'row1', 'row2', 'row3'] as const
+export const GRID_IDS = ['clock', 'weather', 'quick', 'playing', 'continue', 'apps', 'recent', 'screentime', 'allapps', 'folders', 'music', 'row1', 'row2', 'row3'] as const
 export type GridBlockId = (typeof GRID_IDS)[number]
 
 /** One block: its top-left cell (from 1), and how many cells wide and tall. */
@@ -13,14 +13,14 @@ export const GRID_ROWS = 6
 
 /** The smallest each block still reads at: columns, rows. */
 export const GRID_MIN: Record<GridBlockId, [number, number]> = {
-  clock: [3, 1], weather: [3, 1], quick: [2, 1], playing: [3, 2], continue: [4, 2], apps: [3, 2], recent: [3, 2], screentime: [3, 2], allapps: [2, 1],
-  row1: [3, 2], row2: [3, 2], row3: [3, 2]
+  clock: [3, 1], weather: [3, 1], quick: [1, 1], playing: [3, 2], continue: [4, 2], apps: [3, 2], recent: [3, 2], screentime: [3, 2], allapps: [2, 1],
+  folders: [3, 2], music: [3, 1], row1: [3, 2], row2: [3, 2], row3: [3, 2]
 }
 
 /** The size a block starts at when it is added. */
 export const GRID_START: Record<GridBlockId, [number, number]> = {
   clock: [4, 2], weather: [4, 1], quick: [3, 1], playing: [4, 2], continue: [8, 2], apps: [8, 2], recent: [6, 2], screentime: [4, 3], allapps: [2, 1],
-  row1: [8, 2], row2: [8, 2], row3: [8, 2]
+  folders: [6, 2], music: [3, 1], row1: [8, 2], row2: [8, 2], row3: [8, 2]
 }
 
 /** Which of the owner's named rows a row block shows, from 0; null for the other blocks. */
